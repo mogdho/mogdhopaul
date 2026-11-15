@@ -20,14 +20,14 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DESIGN = "glass-dark-1"  # change this to remake every card after a design change
+DESIGN = "glass-dark-2"  # change this to remake every card after a design change
 TOPIC_LABEL = {"windows": "Windows", "chrome": "Chrome", "money": "Money", "other": "Life"}
-# the site's greens glowing through a near-black background, placed a little differently per topic
+# the site's blues glowing through a near-black background, placed a little differently per topic
 GLOWS = {
-    "windows": ["#1f7a5a", "#0f4d3a", "#3fa37c"],
-    "chrome": ["#0f4d3a", "#2f8a68", "#3fa37c"],
-    "money": ["#2f8a68", "#1f7a5a", "#9db5a8"],
-    "other": ["#3fa37c", "#0f4d3a", "#2f8a68"],
+    "windows": ["#0099ff", "#0a3a66", "#4db8ff"],
+    "chrome": ["#0a3a66", "#0070c9", "#4db8ff"],
+    "money": ["#0070c9", "#0099ff", "#b5cce2"],
+    "other": ["#4db8ff", "#0a3a66", "#0070c9"],
 }
 SIZE, THUMB = (1200, 630), (480, 252)
 
@@ -36,7 +36,7 @@ CSS = """
 @font-face { font-family: "Card Sans"; src: url("FONTS/schibsted-grotesk.woff2"); font-weight: 400 700; }
 @font-face { font-family: "Card Mono"; src: url("FONTS/share-tech-mono-400.woff2"); }
 html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
-body { position: relative; background: #0b100e; font-family: "Card Sans"; color: #f4f6ef; }
+body { position: relative; background: #060d18; font-family: "Card Sans"; color: #fdfdfe; }
 .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .7; }
 .b1 { width: 560px; height: 560px; left: -120px; top: -160px; }
 .b2 { width: 620px; height: 620px; right: -160px; bottom: -260px; }
@@ -46,19 +46,19 @@ body { position: relative; background: #0b100e; font-family: "Card Sans"; color:
   display: flex; flex-direction: column;
   background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 28px;
   backdrop-filter: blur(26px) saturate(140%);
-  box-shadow: 0 20px 60px rgba(5, 25, 18, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 20px 60px rgba(4, 16, 36, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .kicker { font-family: "Card Mono"; font-size: 24px; letter-spacing: .14em; text-transform: uppercase;
-          color: rgba(244, 246, 239, .85); }
+          color: rgba(253, 253, 254, .85); }
 h1 { margin: auto 0; font-family: "Card Serif"; font-weight: 400; line-height: 1.05; letter-spacing: -0.015em;
-     text-shadow: 0 2px 18px rgba(5, 25, 18, 0.25); }
+     text-shadow: 0 2px 18px rgba(4, 16, 36, 0.25); }
 .foot { display: flex; align-items: center; justify-content: space-between; padding-top: 24px;
         border-top: 1px solid rgba(255, 255, 255, 0.28); }
 .author { display: flex; align-items: center; gap: 16px; font-size: 26px; font-weight: 600; }
 .mark { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
         background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .45);
         font-family: "Card Mono"; font-size: 19px; letter-spacing: .04em; }
-.site { font-family: "Card Mono"; font-size: 22px; letter-spacing: .08em; color: rgba(244, 246, 239, .8); }
+.site { font-family: "Card Mono"; font-size: 22px; letter-spacing: .08em; color: rgba(253, 253, 254, .8); }
 """
 
 

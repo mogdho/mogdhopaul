@@ -90,6 +90,15 @@ class CommonPageRules:
             self.assertIn(f'action="{POPUP_ACTION}"', self.p.html)
             self.assertIn('<label class="visually-hidden" for="nlp-email">', self.p.html)
 
+    def test_theme_toggle_in_menu(self):
+        nav = self.p.html.split('<nav class="site-nav"', 1)[1].split("</nav>", 1)[0]
+        self.assertIn("data-theme-toggle", nav)
+        for word in (">Dark</span>", ">Light</span>"):  # the pill says what a tap switches to
+            self.assertIn(word, nav)
+        self.assertIn('<meta name="theme-color" content="#0072ce">', self.p.html.lower())
+        # the label says what a tap does, so the button must not also claim to be "pressed"
+        self.assertNotIn("aria-pressed", nav)
+
     def test_nav(self):
         for u in NAV_URLS:
             self.assertIn(u, self.p.hrefs)
@@ -284,6 +293,11 @@ class Copilot2GeminiPage(ToolPageRules, unittest.TestCase):
 
 class NNTabPage(ToolPageRules, unittest.TestCase):
     page_key = "nn-tab"
+
+    def test_screenshot_follows_the_site_theme(self):
+        # the site ignores the computer's dark mode, so the screenshot must follow the toggle instead
+        self.assertNotIn("prefers-color-scheme", self.p.html)
+        self.assertIn("only-dark", self.p.html)
 
 
 class YtMiniPipPage(ToolPageRules, unittest.TestCase):

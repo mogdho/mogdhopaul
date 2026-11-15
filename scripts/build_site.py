@@ -212,6 +212,7 @@ def _admin_page():
     assets = (
         f'  <link rel="stylesheet" href="/style.css{_version("style.css")}">\n'
         f'  <link rel="stylesheet" href="/admin/admin.css{_version("admin/admin.css")}">\n'
+        f'  <script src="/script.js{_version("script.js")}"></script>\n'
         f'  <script type="importmap">{json.dumps({"imports": imports})}</script>\n'
         f'  <script type="module" src="/admin/app.js{_version("admin/app.js")}"></script>\n'
     )
@@ -837,6 +838,23 @@ def _main_block(page, content):
     return _template("photos").substitute(photos=render_items(photos, None))
 
 
+# The light/dark switch at the end of the menu. Light is the default; script.js shows the button,
+# flips the theme and remembers the choice. Without JavaScript the button stays hidden.
+THEME_TOGGLE = "\n".join([
+    '<li class="site-nav__theme">',
+    '  <button class="theme-toggle" type="button" data-theme-toggle '
+    'aria-label="Switch to dark mode">',
+    '    <svg class="theme-toggle__moon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" '
+    'aria-hidden="true"><path d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.7.7 0 0 0-.9-.9 9.9 9.9 0 1 0 12.7 12.7.7.7 0 0 0-.9-.9z"/></svg>',
+    '    <svg class="theme-toggle__sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/>'
+    '<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>',
+    '    <span class="theme-toggle__to-dark" aria-hidden="true">Dark</span>'
+    '<span class="theme-toggle__to-light" aria-hidden="true">Light</span>',
+    '  </button>',
+    '</li>'])
+
+
 def _nav(path):
     """The main menu: the main pages, then a "More" dropdown. A plain <details> menu, so it opens
     without JavaScript; script.js only closes it on an outside click or Escape."""
@@ -856,6 +874,7 @@ def _nav(path):
         '    </ul>',
         '  </details>',
         '</li>']))
+    items.append(THEME_TOGGLE)
     return "\n".join(items)
 
 

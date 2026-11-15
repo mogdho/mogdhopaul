@@ -5,18 +5,18 @@
 # mogdhopaul.com
 
 **The personal site of Mogdho Paul**, a developer and SEO specialist from Bangladesh,<br>
-designed like a passport notebook: a green cover, visa-page paper and green entry stamps.
+designed like a passport notebook: a sky-blue cover, cloudy-white visa paper, blue entry stamps and red buttons.
 
-[**Visit the site →**](https://mogdhopaul.com) &nbsp;·&nbsp; [Admin guide](docs/admin-guide.md)
+[**Visit the site →**](https://mogdhopaul.com) &nbsp;·&nbsp; [Design](docs/design.md) &nbsp;·&nbsp; [Admin guide](docs/admin-guide.md)
 
 <br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/home-dark.jpg">
-  <img src="docs/readme/home-light.jpg" width="900" alt="The home page of mogdhopaul.com: the name Mogdho Paul on a green cover, a passport-style profile photo, and travel photos printed with ink stamps">
+  <img src="docs/readme/home-light.jpg" width="900" alt="The home page of mogdhopaul.com: the name Mogdho Paul on a sky-blue cover, a passport-style profile photo, and travel photos printed with ink stamps">
 </picture>
 
-<sub>The screenshot follows your GitHub theme: switch to dark mode to see the night cover.</sub>
+<sub>The screenshot follows your GitHub theme. On the site itself, light is the default and the toggle in the menu switches to dark.</sub>
 
 </div>
 
@@ -30,24 +30,27 @@ and the footer ends with a real **passport code line**.
 
 ### Colour palette
 
-<img src="docs/readme/palette.png" width="100%" alt="Colour palette in light and dark mode: cover green, paper, print, ink, soft ink and stamp green">
+Three colours carry the site: **Sky Blue** for the cover, **Cloudy White** for the paper and
+**Amber Red** for every button. The full rules are in [docs/design.md](docs/design.md).
+
+<img src="docs/readme/palette.png" width="100%" alt="Colour palette in light and dark mode: sky-blue cover, cloudy-white paper, print, navy ink, soft ink, stamp blue and amber-red buttons">
 
 | | Role | Light | | Dark |
 |:-:|:--|:--|:-:|:--|
-| <img src="docs/readme/swatches/0f4d3a.svg" width="44"> | **Cover**: header and footer band | `#0F4D3A` | <img src="docs/readme/swatches/0a2e23.svg" width="44"> | `#0A2E23` |
-| <img src="docs/readme/swatches/eef1e7.svg" width="44"> | **Text on the cover** | `#EEF1E7` | <img src="docs/readme/swatches/e3e8dd.svg" width="44"> | `#E3E8DD` |
-| <img src="docs/readme/swatches/b7cbbf.svg" width="44"> | **Soft text on the cover**: menu links | `#B7CBBF` | <img src="docs/readme/swatches/9db5a8.svg" width="44"> | `#9DB5A8` |
-| <img src="docs/readme/swatches/eef1e7.svg" width="44"> | **Paper**: page background | `#EEF1E7` | <img src="docs/readme/swatches/121a17.svg" width="44"> | `#121A17` |
-| <img src="docs/readme/swatches/e2e7da.svg" width="44"> | **Deep paper**: image placeholders | `#E2E7DA` | <img src="docs/readme/swatches/18221e.svg" width="44"> | `#18221E` |
-| <img src="docs/readme/swatches/f8faf4.svg" width="44"> | **Print**: photo cards | `#F8FAF4` | <img src="docs/readme/swatches/e9ece3.svg" width="44"> | `#E9ECE3` |
-| <img src="docs/readme/swatches/17201c.svg" width="44"> | **Ink**: main text | `#17201C` | <img src="docs/readme/swatches/e3e8dd.svg" width="44"> | `#E3E8DD` |
-| <img src="docs/readme/swatches/46534d.svg" width="44"> | **Soft ink**: secondary text | `#46534D` | <img src="docs/readme/swatches/a8b3ac.svg" width="44"> | `#A8B3AC` |
-| <img src="docs/readme/swatches/c9d1c2.svg" width="44"> | **Rule**: divider lines | `#C9D1C2` | <img src="docs/readme/swatches/2c3833.svg" width="44"> | `#2C3833` |
-| <img src="docs/readme/swatches/0f4d3a.svg" width="44"> | **Stamp green**: buttons, stamps, links, skill badges | `#0F4D3A` | <img src="docs/readme/swatches/86c9a8.svg" width="44"> | `#86C9A8` |
-| <img src="docs/readme/swatches/86c9a8.svg" width="44"> | **Mint**: logo underline | `#86C9A8` | | same |
+| <img src="docs/readme/swatches/0072ce.svg" width="44"> | **Cover**: header and footer band | `#0072CE` | <img src="docs/readme/swatches/0a3a66.svg" width="44"> | `#0A3A66` |
+| <img src="docs/readme/swatches/fdfdfe.svg" width="44"> | **Text on the cover** | `#FDFDFE` | <img src="docs/readme/swatches/f1f6fb.svg" width="44"> | `#F1F6FB` |
+| <img src="docs/readme/swatches/eef7ff.svg" width="44"> | **Soft text on the cover**: menu links | `#EEF7FF` | <img src="docs/readme/swatches/b5cce2.svg" width="44"> | `#B5CCE2` |
+| <img src="docs/readme/swatches/fdfdfe.svg" width="44"> | **Paper**: page background | `#FDFDFE` | <img src="docs/readme/swatches/0b1626.svg" width="44"> | `#0B1626` |
+| <img src="docs/readme/swatches/eef4fa.svg" width="44"> | **Deep paper**: note boxes, image placeholders | `#EEF4FA` | <img src="docs/readme/swatches/101f33.svg" width="44"> | `#101F33` |
+| <img src="docs/readme/swatches/ffffff.svg" width="44"> | **Print**: photo cards | `#FFFFFF` | <img src="docs/readme/swatches/fdfdfe.svg" width="44"> | `#FDFDFE` |
+| <img src="docs/readme/swatches/0b2545.svg" width="44"> | **Ink**: main text | `#0B2545` | <img src="docs/readme/swatches/e8eef5.svg" width="44"> | `#E8EEF5` |
+| <img src="docs/readme/swatches/44546a.svg" width="44"> | **Soft ink**: secondary text | `#44546A` | <img src="docs/readme/swatches/a9b7c8.svg" width="44"> | `#A9B7C8` |
+| <img src="docs/readme/swatches/d5dfea.svg" width="44"> | **Rule**: divider lines | `#D5DFEA` | <img src="docs/readme/swatches/22344a.svg" width="44"> | `#22344A` |
+| <img src="docs/readme/swatches/0070c9.svg" width="44"> | **Stamp blue**: links, stamps, skill badges | `#0070C9` | <img src="docs/readme/swatches/4db8ff.svg" width="44"> | `#4DB8FF` |
+| <img src="docs/readme/swatches/de230d.svg" width="44"> | **Amber red**: every button, and the logo underline | `#DE230D` | <img src="docs/readme/swatches/de230d.svg" width="44"> | `#DE230D` |
 
-Prints stay light paper in both themes, like real photographs. In light mode the stamp ink is
-blended into the paper (`multiply`) so it reads as pressed ink rather than a flat colour.
+Prints stay light paper in both themes, like real photographs. Light is always the default; dark is
+chosen with the toggle at the end of the menu and remembered on that device.
 
 ### Typography
 
@@ -73,10 +76,10 @@ Sizes that say "52–96 px" grow smoothly with the screen width.
 
 ### Details
 
-- **Photos** are paper prints with a soft shadow, each tilted a little (−1.2° to +1.4°), and a green stamp with the place and date.
+- **Photos** are paper prints with a soft shadow, each tilted a little (−1.2° to +1.4°), and a blue stamp with the place and date.
 - **Skills** are round double-ring entry stamps, pressed slightly crooked, holding single-colour icons.
 - **Profile photo** sits on the cover like a passport photo, tilted −1.5°.
-- **Logo** is “MP” in Share Tech Mono, cream on cover green, with a lilac underline.
+- **Logo** is “MP” in Share Tech Mono, cloudy white on sky blue, with an amber-red underline.
 - **Motion** is kept small: prints fade in as you scroll, and nothing moves for visitors who ask for reduced motion.
 
 <br>

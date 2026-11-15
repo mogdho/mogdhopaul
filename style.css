@@ -1,5 +1,5 @@
 /* mogdhopaul.com — passport notebook
-   Cover green, visa-page paper, violet entry stamps. */
+   Sky-blue cover, cloudy-white visa-page paper, blue entry stamps, amber-red buttons. */
 
 /* ---------- Fonts (self-hosted) ---------- */
 @font-face {
@@ -32,25 +32,29 @@
 }
 
 /* ---------- Tokens ---------- */
+/* Light is always the default. Dark is chosen with the toggle in the menu, which sets
+   data-theme="dark" on <html> (script.js remembers the choice on the device). */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --cover: #0f4d3a;
-  --on-cover: #eef1e7;
-  --on-cover-soft: #b7cbbf;
-  --paper: #eef1e7;
-  --paper-deep: #e2e7da;
-  --print: #f8faf4;
-  --ink: #17201c;
-  --ink-soft: #46534d;
-  --rule: #c9d1c2;
-  --stamp: #0f4d3a; /* accent: cover green (buttons, stamps, links) */
-  --stamp-on-print: #0f4d3a; /* prints stay light paper in both modes */
-  --ink-on-print: #17201c;
-  --soft-on-print: #46534d;
-  --rule-on-print: #c9d1c2;
-  --shadow: 0 1px 2px rgb(23 32 28 / 0.12), 0 6px 16px -6px rgb(23 32 28 / 0.22);
-  --stamp-blend: multiply;
+  --cover: #0072ce;          /* sky blue, deepened so white text on it reads at 4.8:1 */
+  --on-cover: #fdfdfe;       /* cloudy white */
+  --on-cover-soft: #eef7ff;  /* 4.5:1 on the cover */
+  --paper: #fdfdfe;          /* cloudy white: the page */
+  --paper-deep: #eef4fa;
+  --print: #ffffff;
+  --ink: #0b2545;            /* navy text */
+  --ink-soft: #44546a;
+  --rule: #d5dfea;
+  --stamp: #0070c9;          /* accent: links, stamps, step numbers (sky blue, deepened to stay readable) */
+  --stamp-on-print: #0070c9; /* prints stay light paper in both modes */
+  --ink-on-print: #0b2545;
+  --soft-on-print: #44546a;
+  --rule-on-print: #d5dfea;
+  --button: #de230d;         /* amber red, a touch deeper so the white label reads at 4.75:1 */
+  --on-button: #fdfdfe;
+  --shadow: 0 1px 2px rgb(11 37 69 / 0.1), 0 6px 16px -6px rgb(11 37 69 / 0.2);
+  --stamp-blend: normal;
 
   --serif: "Young Serif", Georgia, "Times New Roman", serif;
   --sans: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
@@ -72,21 +76,20 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --cover: #0a2e23;
-    --on-cover: #e3e8dd;
-    --on-cover-soft: #9db5a8;
-    --paper: #121a17;
-    --paper-deep: #18221e;
-    --print: #e9ece3;
-    --ink: #e3e8dd;
-    --ink-soft: #a8b3ac;
-    --rule: #2c3833;
-    --stamp: #86c9a8;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -8px rgb(0 0 0 / 0.6);
-    --stamp-blend: normal;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --cover: #0a3a66;
+  --on-cover: #f1f6fb;
+  --on-cover-soft: #b5cce2;
+  --paper: #0b1626;          /* night navy */
+  --paper-deep: #101f33;
+  --print: #fdfdfe;
+  --ink: #e8eef5;
+  --ink-soft: #a9b7c8;
+  --rule: #22344a;
+  --stamp: #4db8ff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -8px rgb(0 0 0 / 0.6);
 }
 
 /* ---------- Base ---------- */
@@ -106,7 +109,7 @@ body {
   margin: 0;
   background-color: var(--paper);
   /* faint security grid, like a visa page */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M28 0H0v28' fill='none' stroke='%230f4d3a' stroke-opacity='0.07'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M28 0H0v28' fill='none' stroke='%230072ce' stroke-opacity='0.08'/%3E%3C/svg%3E");
   color: var(--ink);
   font-family: var(--sans);
   font-size: 1.0625rem;
@@ -115,10 +118,8 @@ body {
   overflow-wrap: break-word;
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M28 0H0v28' fill='none' stroke='%23e3e8dd' stroke-opacity='0.05'/%3E%3C/svg%3E");
-  }
+:root[data-theme="dark"] body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M28 0H0v28' fill='none' stroke='%23e8eef5' stroke-opacity='0.05'/%3E%3C/svg%3E");
 }
 
 ::selection {
@@ -702,7 +703,7 @@ main {
   font-size: 1.6rem;
 }
 
-/* newsletter signup at the top of the back cover: cream field and button on green */
+/* newsletter signup at the top of the back cover: white field and red button on blue */
 .newsletter {
   display: grid;
   gap: var(--s4);
@@ -757,21 +758,21 @@ main {
   padding: 0 var(--s4);
   border: 1px solid transparent;
   border-radius: 4px;
-  background: var(--on-cover);
-  color: var(--cover);
+  background: var(--print);
+  color: var(--ink-on-print);
   font-family: var(--sans);
   font-size: 1.05rem;
 }
 
 .newsletter__row input::placeholder {
-  color: var(--cover);
-  opacity: 0.6;
+  color: var(--soft-on-print);
+  opacity: 1;
 }
 
 .newsletter__row .button {
   border: 1px solid var(--on-cover-soft);
-  background: var(--on-cover);
-  color: var(--cover);
+  background: var(--button);
+  color: var(--on-button);
   cursor: pointer;
 }
 
@@ -810,7 +811,7 @@ main {
 }
 
 .nl-popup::backdrop {
-  background: rgb(10 30 24 / 0.55);
+  background: rgb(6 20 40 / 0.55);
 }
 
 .nl-popup__card {
@@ -882,8 +883,8 @@ main {
 
 .nl-popup .newsletter__row .button {
   border: 0;
-  background: var(--stamp-on-print);
-  color: var(--print);
+  background: var(--button);
+  color: var(--on-button);
 }
 
 .nl-popup .newsletter__note {
@@ -1091,7 +1092,7 @@ html.js .fade.is-visible .photo__label {
   color: var(--on-cover-soft);
 }
 
-/* the download button: a solid stamp-green block; on the cover it turns cream on green */
+/* the download button: a solid amber-red block, on paper and on the cover alike */
 .button {
   display: inline-flex;
   align-items: center;
@@ -1099,8 +1100,8 @@ html.js .fade.is-visible .photo__label {
   min-height: 3rem;
   padding: var(--s3) var(--s5);
   border-radius: 4px;
-  background: var(--stamp);
-  color: var(--paper);
+  background: var(--button);
+  color: var(--on-button);
   font-family: var(--sans);
   font-size: 1.05rem;
   font-weight: 700;
@@ -1123,8 +1124,8 @@ html.js .fade.is-visible .photo__label {
 }
 
 .cover a.button--cover {
-  background: var(--on-cover);
-  color: var(--cover);
+  background: var(--button);
+  color: var(--on-button);
 }
 
 /* before / after rows, the "after" inked as an entry stamp */
@@ -2124,8 +2125,8 @@ kbd {
 /* the card is a light print in both themes, so its button keeps the light-mode stamp colour */
 .toolcard .button {
   justify-self: start;
-  background: var(--stamp-on-print);
-  color: #eef1e7;
+  background: var(--button);
+  color: var(--on-button);
 }
 
 .more-posts ul {
@@ -2321,8 +2322,8 @@ html.js .ask-ai__panel + .ask-ai__panel {
 
 .ask-ai__actions .button {
   border: 0;
-  background: var(--stamp-on-print);
-  color: var(--print);
+  background: var(--button);
+  color: var(--on-button);
   cursor: pointer;
 }
 
@@ -2335,4 +2336,68 @@ html.js .ask-ai__panel + .ask-ai__panel {
   .ask-ai {
     padding: var(--s4);
   }
+}
+
+/* ---------- Light / dark toggle in the menu ---------- */
+/* a pill with an icon and a word: "Dark" with a moon in light mode, "Light" with a sun in dark mode */
+.theme-toggle {
+  display: none; /* needs JavaScript */
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0 0.85rem 0 0.65rem;
+  border: 1px solid var(--on-cover-soft);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--on-cover);
+  font: 600 0.85rem var(--sans);
+  cursor: pointer;
+}
+
+html.js .theme-toggle {
+  display: inline-flex;
+}
+
+.theme-toggle:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.site-nav ul {
+  align-items: center;
+}
+
+.theme-toggle__sun,
+.theme-toggle__to-light,
+:root[data-theme="dark"] .theme-toggle__moon,
+:root[data-theme="dark"] .theme-toggle__to-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle__sun,
+:root[data-theme="dark"] .theme-toggle__to-light {
+  display: block;
+}
+
+/* on phones and small tablets the menu takes its own row under the name, and the pill sits
+   beside the name at the top right, so it can never wrap alone or overlap a link */
+@media (max-width: 47.99rem) {
+  .site-nav {
+    flex-basis: 100%;
+  }
+
+  .site-nav__theme {
+    position: absolute;
+    top: calc(var(--s5) - 0.35rem);
+    right: 0;
+  }
+}
+
+/* an image with a light and a dark version (e.g. a screenshot): only the one for the chosen theme shows */
+.only-dark,
+:root[data-theme="dark"] .only-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .only-dark {
+  display: block;
 }

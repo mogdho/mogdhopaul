@@ -19,8 +19,17 @@ class StyleRules(unittest.TestCase):
     def test_reduced_motion(self):
         self.assertIn("prefers-reduced-motion: reduce", self.css)
 
-    def test_dark_mode(self):
-        self.assertIn("prefers-color-scheme: dark", self.css)
+    def test_dark_mode_only_by_the_toggle(self):
+        # light is always the default; dark comes from the menu toggle (data-theme="dark"), never the OS
+        self.assertIn(':root[data-theme="dark"]', self.css)
+        self.assertNotIn("prefers-color-scheme", self.css)
+        self.assertIn("mp-theme", self.js)
+
+    def test_palette(self):
+        # blue cover, cloudy white paper, red buttons, each deep enough for white text (4.5:1); no green left
+        for colour in ("#0072ce", "#fdfdfe", "#de230d"):
+            self.assertIn(colour, self.css.lower())
+        self.assertNotIn("0f4d3a", self.css.lower())
 
     def test_fade_hidden_only_with_js(self):
         for m in re.finditer(r"([^{}]*\.fade[^{}]*)\{([^}]*)\}", self.css):
@@ -49,3 +58,9 @@ class StyleRules(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AdminTheme(unittest.TestCase):
+    def test_admin_follows_the_chosen_theme(self):
+        # the admin has no toggle of its own, so it loads script.js to apply the theme chosen on the site
+        self.assertIn('src="/script.js', (ROOT / "admin" / "index.html").read_text(encoding="utf-8"))

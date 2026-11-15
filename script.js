@@ -2,6 +2,41 @@
 // Loaded in <head> (not deferred) so the js class is set before first paint.
 document.documentElement.classList.add('js');
 
+// Theme: light unless the reader chose dark with the toggle in the menu. Set here, before the page
+// paints, so a dark page never flashes light.
+var THEME_KEY = 'mp-theme';
+function applyTheme(theme) {
+  var root = document.documentElement;
+  if (theme === 'dark') root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+  // the browser's address bar takes the cover colour, read from style.css so it's defined in one place
+  var bar = document.querySelector('meta[name="theme-color"]');
+  var cover = getComputedStyle(root).getPropertyValue('--cover').trim();
+  if (bar && cover) bar.setAttribute('content', cover);
+}
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* private mode: stay light */ }
+  if (saved === 'dark') applyTheme('dark');
+})();
+
+document.addEventListener('DOMContentLoaded', function () {
+  var toggle = document.querySelector('[data-theme-toggle]');
+  if (!toggle) return;
+  function show() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+  }
+  show();
+  toggle.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* not remembered, still switched */ }
+    show();
+  });
+});
+
 document.addEventListener('DOMContentLoaded', function () {
   var items = document.querySelectorAll('.fade');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

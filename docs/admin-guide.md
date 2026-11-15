@@ -62,7 +62,7 @@ The device remembers you until you press **Log out**.
 - In the **Article** box: a blank line starts a new paragraph. `## ` at the start of a line makes a
   heading, lines starting with `- ` or `1. ` make a list, `**bold**` is bold, `` `Num Lock` `` shows a
   key, and `[text](https://…)` is a link.
-- Each article gets its cover image (the dark green card with its title and your name) by itself when
+- Each article gets its cover image (the dark blue card with its title and your name) by itself when
   you publish. It is made again if you change the title or topic.
 - **Delete** removes the article, its page and its image.
 
