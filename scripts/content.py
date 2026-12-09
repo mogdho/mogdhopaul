@@ -199,6 +199,7 @@ def validate(content):
 
     _validate_posts(content.get("posts", []))
     _validate_faq(_get(content, "faq", "faq"))
+    _validate_services(_get(content, "services", "services"))
 
 
 def _validate_faq_list(entries, field):
@@ -225,6 +226,58 @@ def _validate_faq(faq):
         raise ContentError("faq.tools: must map each tool page to its questions")
     for slug, entries in tools.items():
         _validate_faq_list(entries, f"faq.tools.{slug}")
+
+
+SAMPLE_MARKERS = ("client name", "sample", "lorem")  # placeholder review text must never reach the site
+
+
+def _check_slug(value, field, seen):
+    if not isinstance(value, str) or not SLUG.match(value):
+        raise ContentError(f"{field}: use lowercase letters, numbers and dashes, like chatgpt-seo")
+    if value in seen:
+        raise ContentError(f"{field}: the id {value!r} is used twice")
+    seen.add(value)
+
+
+def _validate_services(services):
+    """content/services.json: SEO services in groups, a case study, real reviews only, and questions."""
+    _check_text(_get(services, "intro", "services.intro"), "services.intro")
+    groups = _get(services, "groups", "services.groups")
+    if not isinstance(groups, list):
+        raise ContentError("services.groups: must be a list")
+    ids = set()
+    for g, group in enumerate(groups):
+        f = f"services.groups[{g}]"
+        _check_slug(_get(group, "id", f"{f}.id"), f"{f}.id", ids)
+        for key in ("heading", "lead"):
+            _check_text(_get(group, key, f"{f}.{key}"), f"{f}.{key}")
+        items = _get(group, "services", f"{f}.services")
+        if not isinstance(items, list):
+            raise ContentError(f"{f}.services: must be a list")
+        for s, service in enumerate(items):
+            sf = f"{f}.services[{s}]"
+            _check_slug(_get(service, "id", f"{sf}.id"), f"{sf}.id", ids)
+            for key in ("name", "problem", "work", "result"):
+                _check_text(_get(service, key, f"{sf}.{key}"), f"{sf}.{key}")
+    case = _get(services, "case_study", "services.case_study")
+    for key in ("heading", "text"):
+        _check_text(_get(case, key, f"services.case_study.{key}"), f"services.case_study.{key}")
+    reviews = _get(services, "reviews", "services.reviews")
+    if not isinstance(reviews, list):
+        raise ContentError("services.reviews: must be a list")
+    for r, review in enumerate(reviews):
+        f = f"services.reviews[{r}]"
+        for key in ("name", "field", "project", "quote"):
+            _check_text(_get(review, key, f"{f}.{key}"), f"{f}.{key}")
+        for key in ("price", "dates"):
+            if key in review:
+                _check_text(review[key], f"{f}.{key}")
+        if "source" in review:
+            _check_url(review["source"], f"{f}.source")
+        said = f"{review['name']} {review['quote']}".lower()
+        if any(marker in said for marker in SAMPLE_MARKERS):
+            raise ContentError(f"{f}: looks like sample text; only real reviews go on the site")
+    _validate_faq_list(_get(services, "faq", "services.faq"), "services.faq")
 
 
 def _validate_posts(posts):
@@ -268,7 +321,7 @@ def _is_focus(focus):
 def load_content(root):
     root = Path(root)
     content = {}
-    for name in ("site", "projects", "photos", "posts", "faq"):
+    for name in ("site", "projects", "photos", "posts", "faq", "services"):
         try:
             content[name] = json.loads((root / "content" / f"{name}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:

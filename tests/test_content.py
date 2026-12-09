@@ -88,6 +88,61 @@ class FaqValidate(unittest.TestCase):
         self.assertRejects("faq")
 
 
+def a_service(sid="ai-seo"):
+    return {"id": sid, "name": "AI SEO", "problem": "A problem.", "work": "What I do.", "result": "What you get."}
+
+
+class ServicesValidate(unittest.TestCase):
+    def setUp(self):
+        self.c = copy.deepcopy(load_content(ROOT))
+        self.c["services"] = {
+            "intro": "Intro.",
+            "groups": [{"id": "ai-search", "heading": "AI answers", "lead": "Lead.", "services": [a_service()]}],
+            "case_study": {"heading": "This site", "text": "Text."},
+            "reviews": [], "faq": []}
+        self.s = self.c["services"]
+
+    def assertRejects(self, pattern):
+        with self.assertRaisesRegex(ContentError, pattern):
+            validate(self.c)
+
+    def test_services_loaded(self):
+        services = load_content(ROOT)["services"]
+        self.assertIn("groups", services)
+        self.assertIn("reviews", services)
+
+    def test_sample_setup_is_valid(self):
+        validate(self.c)
+
+    def test_service_needs_result(self):
+        del self.s["groups"][0]["services"][0]["result"]
+        self.assertRejects(r"services\.groups\[0\]\.services\[0\]\.result")
+
+    def test_duplicate_id(self):
+        self.s["groups"].append({"id": "speed", "heading": "Speed", "lead": "Lead.", "services": [a_service()]})
+        self.assertRejects("twice")
+
+    def test_id_must_be_slug(self):
+        self.s["groups"][0]["services"][0]["id"] = "Chat GPT"
+        self.assertRejects(r"services\.groups\[0\]\.services\[0\]\.id")
+
+    def test_sample_review_refused(self):
+        review = {"name": "Client name", "field": "Shop", "project": "Audit", "quote": "Great."}
+        self.s["reviews"] = [review]
+        self.assertRejects("sample")
+        review.update(name="Real Person", quote="Lorem ipsum dolor.")
+        self.assertRejects("sample")
+
+    def test_review_source_must_be_safe_link(self):
+        self.s["reviews"] = [{"name": "Real Person", "field": "Shop", "project": "Audit", "quote": "Great.",
+                              "source": "javascript:x"}]
+        self.assertRejects(r"services\.reviews\[0\]\.source")
+
+    def test_html_refused(self):
+        self.s["groups"][0]["lead"] = "A <b>lead</b>."
+        self.assertRejects(r"services\.groups\[0\]\.lead: HTML")
+
+
 class AboutFaq(unittest.TestCase):
     """The questions about Mogdho Paul: written in the third person so search and AI tools can quote them."""
     def setUp(self):

@@ -1,0 +1,16 @@
+{
+  "intro": "Placeholder intro, replaced with the real copy before this goes live.",
+  "groups": [
+    {
+      "id": "ai-search",
+      "heading": "Get found in AI answers",
+      "lead": "Placeholder lead.",
+      "services": [
+        {"id": "ai-seo", "name": "AI SEO", "problem": "Placeholder.", "work": "Placeholder.", "result": "Placeholder."}
+      ]
+    }
+  ],
+  "case_study": {"heading": "This website", "text": "Placeholder."},
+  "reviews": [],
+  "faq": [{"q": "What is AEO?", "a": "Placeholder."}]
+}
