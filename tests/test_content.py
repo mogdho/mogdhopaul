@@ -103,6 +103,11 @@ class AboutFaq(unittest.TestCase):
         self.assertTrue(sentence.startswith("Mogdho Paul is"), sentence)
         self.assertIn("Bangladesh", sentence)
 
+    def test_about_faq_uses_tool_page_names(self):
+        built = next(i["a"] for i in self.about if i["q"] == "What has Mogdho Paul built?")
+        self.assertIsNone(re.search(r"How Many Time\b", built), "the app is called How Many Times")
+        self.assertIn("(/currency-converter/)", built)
+
     def test_about_faq_third_person(self):
         for item in self.about:
             words = LINK.sub(r"\1", item["a"])  # only the words people read, not link addresses like wa.me

@@ -51,6 +51,19 @@ class EveryToolHasFaq(unittest.TestCase):
         for key in [*TOOLS, "currency-converter"]:
             self.assertTrue(4 <= len(_FAQ["tools"].get(key, [])) <= 6, key)
 
+    def test_windows_remove_answers_say_where(self):
+        # Quoted on its own by search or an AI, a removal answer must say where the menu is.
+        for key, tool in TOOLS.items():
+            if tool["kind"] != "windows":
+                continue
+            remove = [i["a"] for i in _FAQ["tools"][key] if i["q"].startswith("How do I remove")]
+            self.assertEqual(len(remove), 1, key)
+            self.assertIn("by the clock", remove[0], key)
+
+    def test_nn_tab_privacy_claims_no_more_than_sources(self):
+        privacy = next(i["a"] for i in _FAQ["tools"]["nn-tab"] if "private" in i["q"])
+        self.assertNotIn("Only Sharper icons", privacy)
+
 
 class CommonPageRules:
     page_key = None

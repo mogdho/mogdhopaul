@@ -14,7 +14,7 @@
     },
     {
       "q": "What has Mogdho Paul built?",
-      "a": "Free tools for small everyday annoyances: Windows apps such as QuickNotes, Desk Widgets, AlwaysNumLock and Copilot2Gemini, Chrome extensions such as ytModify and NN-tab, and web apps such as How Many Time, a habit tracker, and a leu and euro to taka converter. They are all on his [projects page](/projects/)."
+      "a": "Free tools for small everyday annoyances: Windows apps such as QuickNotes, Desk Widgets, AlwaysNumLock and Copilot2Gemini, Chrome extensions such as ytModify and NN-tab, and web apps such as How Many Times, a habit tracker, and a [leu and euro to taka converter](/currency-converter/). Most are on his [projects page](/projects/)."
     },
     {
       "q": "Where did Mogdho Paul study?",
@@ -109,7 +109,7 @@
       },
       {
         "q": "How do I remove AlwaysNumLock?",
-        "a": "Untick Start with Windows, and Num Lock on at sign-in screen if you like, then click Exit. Delete AlwaysNumLock.exe and the small settings file next to it."
+        "a": "Right-click the 1-2-3 icon by the clock, untick Start with Windows, and Num Lock on at sign-in screen if you like, then click Exit. Delete AlwaysNumLock.exe and the small settings file next to it."
       }
     ],
     "capslock-copypaste": [
@@ -179,7 +179,7 @@
       },
       {
         "q": "Are my bookmarks and notes private?",
-        "a": "Yes. Bookmarks, notes and settings stay on your computer, with no account and no tracking. Only Sharper icons looks up clearer icons online, and it's off at first."
+        "a": "Yes. Bookmarks, notes and settings stay on your computer, with no account and no tracking. Sharper icons, which is off at first, looks up clearer icons online."
       },
       {
         "q": "How do I update or remove NN-tab?",

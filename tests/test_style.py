@@ -62,6 +62,9 @@ class StyleRules(unittest.TestCase):
             self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,6}\b", body))
         self.assertRegex(self.css, r"\.faq__item summary::-webkit-details-marker[^{]*\{[^}]*display: none")
         self.assertRegex(self.css, r"\.faq__item summary:focus-visible")
+        # the +/− marker is decoration: alt text "" keeps screen readers from reading "plus" after each question
+        self.assertRegex(self.css, r'\.faq__item summary::after \{[^}]*content: "\+" / "";')
+        self.assertRegex(self.css, r'\.faq__item\[open\] summary::after \{[^}]*content: "\\2212" / "";')
 
     def test_gitignore_has_claude(self):
         self.assertIn(".claude/", (ROOT / ".gitignore").read_text())
