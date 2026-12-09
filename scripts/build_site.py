@@ -28,8 +28,9 @@ SITE = "https://mogdhopaul.com"
 PAGES = {"index.html": "home", "about/index.html": "about",
          "projects/index.html": "projects", "photos/index.html": "photos",
          "currency-converter/index.html": "converter", "blog/index.html": "blog"}
-NAV = [("/", "Home"), ("/about/", "About"), ("/photos/", "Photos"), ("/projects/", "Projects"), ("/blog/", "Blog")]
-MORE = [("/currency-converter/", "Currency converter")]  # the "More" dropdown at the end of the menu
+NAV = [("/", "Home"), ("/about/", "About"), ("/photos/", "Photos"), ("/projects/", "Projects"),
+       ("/services/", "Services")]
+MORE = [("/blog/", "Blog"), ("/currency-converter/", "Currency converter")]  # the "More" dropdown at the end of the menu
 STRIP_COUNT = 3  # newest photos on the home page; all of them are on the Photos page
 PORTRAIT_FILES = ("mogdhopaul.webp", "mogdhopaul.jpeg")  # replaced by the admin's Profile photo
 AUTHOR = {"@type": "Person", "name": "Mogdho Paul", "url": f"{SITE}/"}  # for structured data
@@ -909,7 +910,7 @@ def _nav(path):
             return ' aria-current="page"'
         return ' aria-current="true"' if href != "/" and path.startswith(href) else ""  # e.g. Blog on a post
     items = [f'<li><a href="{href}"{current(href)}>{label}</a></li>' for href, label in NAV]
-    inside = any(href == path for href, _ in MORE)
+    inside = any(current(href) for href, _ in MORE)  # e.g. a blog post, now that Blog is in More
     links = [f'      <li><a href="{href}"{current(href)}>{label}</a></li>' for href, label in MORE]
     items.append("\n".join([
         f'<li class="site-nav__more{" is-current" if inside else ""}">',

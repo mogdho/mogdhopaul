@@ -22,7 +22,7 @@ URLS = {"home": "/", "about": "/about/", "projects": "/projects/", "photos": "/p
 _POSTS = json.loads((ROOT / "content" / "posts.json").read_text(encoding="utf-8"))
 if _POSTS:
     URLS["post"] = f"/blog/{_POSTS[0]['slug']}/"
-NAV_URLS = ("/", "/about/", "/photos/", "/projects/", "/blog/")
+NAV_URLS = ("/", "/about/", "/photos/", "/projects/", "/services/")
 NEWSLETTER_ACTION = "https://assets.mailerlite.com/jsonp/2766333/forms/203146168597743038/subscribe"
 POPUP_ACTION = "https://assets.mailerlite.com/jsonp/2766333/forms/203507418593756671/subscribe"
 POPUP_PAGES = {"projects", "converter", "post", *TOOLS}
@@ -140,10 +140,11 @@ class CommonPageRules:
         for u in NAV_URLS:
             self.assertIn(u, self.p.hrefs)
 
-    def test_more_menu_has_converter(self):
+    def test_more_menu_has_blog_and_converter(self):
         self.assertIn('<summary><span>More</span></summary>', self.p.html)
         menu = self.p.html[self.p.html.index('class="site-nav__menu"'):]
-        self.assertIn('href="/currency-converter/"', menu[:menu.index("</ul>")])
+        menu = menu[:menu.index("</ul>")]
+        self.assertLess(menu.index('href="/blog/"'), menu.index('href="/currency-converter/"'))
 
     def test_images_have_alt_and_size(self):
         for img in self.p.imgs:
@@ -419,6 +420,10 @@ class BlogPage(CommonPageRules, unittest.TestCase):
 @unittest.skipUnless(_POSTS, "no blog posts")
 class PostPage(CommonPageRules, unittest.TestCase):
     page_key = "post"
+
+    def test_more_menu_marked_current_on_post(self):
+        # Blog lives in the More menu, so a post marks More as the current section
+        self.assertIn('site-nav__more is-current', self.p.html)
 
     def setUp(self):
         super().setUp()
