@@ -17,22 +17,22 @@
           "id": "google-ai-overviews",
           "name": "Google AI Overviews",
           "problem": "Google now answers many searches with an AI summary at the top, and your page isn't one of the sources it links to.",
-          "work": "AI Overviews draw on pages Google has already indexed and trusts. I find the questions in your field that bring up a summary, then shape your pages to answer each one early and in plain words, with headings, lists and FAQ markup that Google can lift.",
+          "work": "AI Overviews draw on pages Google has already indexed and trusts. I find the questions in your field that bring up a summary, then shape your pages to answer each one early and in plain words, with clear headings, short lists and direct answers Google can quote.",
           "result": "Pages built to be quoted in the summary, not just listed somewhere below it."
         },
         {
           "id": "chatgpt-seo",
           "name": "ChatGPT SEO",
           "problem": "Customers ask ChatGPT which provider to choose, and it names your competitors instead of you.",
-          "work": "ChatGPT answers from what it learned in training and, more and more often, from live web searches. Both reward a business that is described consistently in many places. I tidy up how you appear on your site, your profiles, directories and articles, and make sure ChatGPT's search can reach and read your pages.",
+          "work": "ChatGPT answers from what it learned in training and, more and more often, from live web searches. Both reward a business that is described consistently in many places. I tidy up how you appear on your site, your profiles, directories and articles, and make sure ChatGPT's search can reach and read your pages, starting with letting OpenAI's crawler, OAI-SearchBot, in through your robots.txt file.",
           "result": "A clear, consistent picture of your business that gives ChatGPT good reasons to mention you."
         },
         {
           "id": "gemini-seo",
           "name": "Gemini SEO",
           "problem": "Gemini is built into Android, Chrome and Google's apps, and when people ask it about your kind of business, you're missing.",
-          "work": "Gemini leans on Google Search and on what Google knows about businesses. I strengthen the parts it reads: your Google Business Profile, your indexed pages, the reviews you've earned, and the facts about you that Google can confirm from more than one place.",
-          "result": "Your business shows up correctly wherever people meet Google's assistant."
+          "work": "Gemini leans on Google Search and on what Google knows about businesses. I strengthen the parts it reads: your indexed pages, your Google Business Profile if you serve customers locally, the reviews you've earned, and the facts about you that Google can confirm from more than one place.",
+          "result": "The facts Gemini reads about you are complete, consistent and easy for Google to confirm."
         },
         {
           "id": "copilot-seo",
@@ -81,7 +81,7 @@
           "name": "Core Web Vitals",
           "problem": "Search Console says your pages fail Core Web Vitals, and you're not sure what that means.",
           "work": "Core Web Vitals are Google's measures of what real visitors experience: how fast the main content appears (LCP), how quickly the page reacts to a tap (INP), and how much the layout jumps around (CLS). I trace each failing measure to its cause and fix it.",
-          "result": "Passing scores in Search Console, based on real visitors, not just lab tests."
+          "result": "Fixes aimed at passing Search Console's real-visitor scores, measured before and after. If your site is too new for that data, I measure in the lab instead."
         }
       ]
     },
@@ -123,7 +123,7 @@
   ],
   "case_study": {
     "heading": "Case study: this website",
-    "text": "This site is my first client. It is built to answer one question well, \"who is Mogdho Paul?\", for Google and for AI tools.\n\nEvery tool page has questions written the way people search, with matching FAQ markup. Search engines get structured data about me and about each app, a sitemap lists every page, and the pages are plain, fast HTML. It's the same work I do for clients, done first on my own name."
+    "text": "My own site is my first case study. It is built to answer one question well, \"who is Mogdho Paul?\", for Google and for AI tools.\n\nEvery tool page has questions written the way people search, with matching FAQ markup. Search engines get structured data about me and about each app, a sitemap lists every page, and the pages are plain, fast HTML. It's the same work I do for clients, done first on my own name."
   },
   "reviews": [],
   "faq": [

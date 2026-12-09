@@ -373,10 +373,18 @@ class ServicesPage(FaqRules, CommonPageRules, unittest.TestCase):
         self.assertIn(f"mailto:{_SITE['contact']['email']}", self.p.hrefs)
 
     def test_service_markup_lists_every_service(self):
-        block = next(d for d in self.p.jsonld if d.get("@type") == "ProfessionalService")
-        urls = [o["itemOffered"]["url"] for o in block["hasOfferCatalog"]["itemListElement"]]
-        self.assertEqual(urls, [f"https://mogdhopaul.com/services/#{sid}" for sid in self.service_ids()])
-        self.assertEqual(block["provider"]["name"], "Mogdho Paul")
+        # Service (not ProfessionalService, a local-business type where provider isn't allowed)
+        self.assertFalse(any(d.get("@type") == "ProfessionalService" for d in self.p.jsonld))
+        block = next(d for d in self.p.jsonld if d.get("@type") == "Service")
+        offers = block["hasOfferCatalog"]["itemListElement"]
+        self.assertEqual([o["itemOffered"]["url"] for o in offers],
+                         [f"https://mogdhopaul.com/services/#{sid}" for sid in self.service_ids()])
+        self.assertEqual(block["provider"]["@type"], "Person")
+        works = [s["work"] for g in _SERVICES["groups"] for s in g["services"]]
+        self.assertEqual([o["itemOffered"]["description"] for o in offers], works)
+
+    def test_card_labels_read_with_a_pause(self):
+        self.assertIn('The problem<span class="visually-hidden">:</span>', self.p.html)
 
     def test_no_review_markup(self):
         text = json.dumps(self.p.jsonld)

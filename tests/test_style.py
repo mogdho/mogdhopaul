@@ -79,6 +79,9 @@ class StyleRules(unittest.TestCase):
         self.assertNotIn("repeat(", grid)
         self.assertRegex(self.css, r"@media \(min-width: 48rem\) \{\s*\.service-grid \{[^}]*repeat\(")
 
+    def test_lone_service_card_spans_the_row(self):
+        self.assertRegex(self.css, r"\.service:only-child \{\s*grid-column: 1 / -1;")
+
     def test_gitignore_has_claude(self):
         self.assertIn(".claude/", (ROOT / ".gitignore").read_text())
 

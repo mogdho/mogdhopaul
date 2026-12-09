@@ -228,7 +228,9 @@ def _validate_faq(faq):
         _validate_faq_list(entries, f"faq.tools.{slug}")
 
 
-SAMPLE_MARKERS = ("client name", "sample", "lorem")  # placeholder review text must never reach the site
+# Placeholder review text must never reach the site. A real quote may still say "a sample report".
+SAMPLE_WHO = re.compile(r"\bsample\b|client name|lorem|your industry", re.I)
+SAMPLE_SAID = re.compile(r"lorem|sample (review|quote|text)|placeholder", re.I)
 
 
 def _check_slug(value, field, seen):
@@ -274,8 +276,8 @@ def _validate_services(services):
                 _check_text(review[key], f"{f}.{key}")
         if "source" in review:
             _check_url(review["source"], f"{f}.source")
-        said = f"{review['name']} {review['quote']}".lower()
-        if any(marker in said for marker in SAMPLE_MARKERS):
+        about = " ".join(str(review.get(k, "")) for k in ("name", "field", "project", "price", "dates"))
+        if SAMPLE_WHO.search(about) or SAMPLE_SAID.search(review["quote"]):
             raise ContentError(f"{f}: looks like sample text; only real reviews go on the site")
     _validate_faq_list(_get(services, "faq", "services.faq"), "services.faq")
 

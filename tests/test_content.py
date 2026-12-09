@@ -133,6 +133,15 @@ class ServicesValidate(unittest.TestCase):
         review.update(name="Real Person", quote="Lorem ipsum dolor.")
         self.assertRejects("sample")
 
+    def test_real_review_mentioning_sample_accepted(self):
+        self.s["reviews"] = [{"name": "Real Person", "field": "Shop", "project": "Audit",
+                              "quote": "He sent me a sample report before we started."}]
+        validate(self.c)
+
+    def test_sample_name_refused(self):
+        self.s["reviews"] = [{"name": "Sample Client", "field": "Shop", "project": "Audit", "quote": "Great."}]
+        self.assertRejects("sample")
+
     def test_review_source_must_be_safe_link(self):
         self.s["reviews"] = [{"name": "Real Person", "field": "Shop", "project": "Audit", "quote": "Great.",
                               "source": "javascript:x"}]
@@ -206,6 +215,26 @@ class ServicesContent(unittest.TestCase):
 
     def test_faq_size(self):
         self.assertTrue(4 <= len(self.s["faq"]) <= 6)
+
+    def card(self, sid):
+        return next(c for c in self.cards if c["id"] == sid)
+
+    def test_ai_overviews_claims_no_special_markup(self):
+        # Google: AI Overviews need no special markup; FAQ rich results are limited to gov/health sites
+        self.assertNotIn("markup", " ".join(self.card("google-ai-overviews").values()).lower())
+
+    def test_no_outcome_promises_on_cards(self):
+        self.assertNotIn("Passing scores", self.card("core-web-vitals")["result"])
+        self.assertNotIn("wherever", self.card("gemini-seo")["result"])
+
+    def test_gemini_business_profile_only_for_local(self):
+        self.assertIn("if you serve customers locally", self.card("gemini-seo")["work"])
+
+    def test_chatgpt_names_its_crawler(self):
+        self.assertIn("OAI-SearchBot", self.card("chatgpt-seo")["work"])
+
+    def test_case_study_does_not_count_a_client(self):
+        self.assertNotIn("first client", self.s["case_study"]["text"])
 
 
 class AboutFaq(unittest.TestCase):

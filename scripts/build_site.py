@@ -626,7 +626,8 @@ SERVICE_PARTS = (("problem", "The problem"), ("work", "What I do"), ("result", "
 def _service_cards(group):
     cards = []
     for s in group["services"]:
-        parts = "\n".join(f'    <p><span class="service__label">{label}</span> {inline(s[key])}</p>'
+        parts = "\n".join(f'    <p><span class="service__label">{label}<span class="visually-hidden">:</span></span> '
+                          f'{inline(s[key])}</p>'
                           for key, label in SERVICE_PARTS)
         cards.append(f'  <article class="service" id="{s["id"]}">\n    <h3>{e(s["name"], quote=False)}</h3>\n'
                      f'{parts}\n  </article>')
@@ -664,13 +665,15 @@ def _reviews(reviews):
 
 
 def services_jsonld(services):
-    """The services as an offer catalogue. No review markup: Google ignores reviews a business marks up about itself."""
+    """The services as an offer catalogue. A Service (not ProfessionalService, which is a local-business type
+    where provider isn't allowed). No review markup: Google ignores reviews a business marks up about itself."""
     offers = [{"@type": "Offer", "itemOffered": {
-                  "@type": "Service", "name": s["name"], "description": LINK.sub(r"\1", s["problem"]),
+                  "@type": "Service", "name": s["name"], "description": LINK.sub(r"\1", s["work"]),
                   "url": f"{SITE}/services/#{s['id']}"}}
               for g in services["groups"] for s in g["services"]]
-    return {"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Mogdho Paul, SEO services",
-            "url": f"{SITE}/services/", "provider": AUTHOR, "areaServed": "Worldwide",
+    return {"@context": "https://schema.org", "@type": "Service", "name": "SEO services by Mogdho Paul",
+            "serviceType": "Search engine optimization", "url": f"{SITE}/services/", "provider": AUTHOR,
+            "areaServed": "Worldwide",
             "hasOfferCatalog": {"@type": "OfferCatalog", "name": "SEO services", "itemListElement": offers}}
 
 

@@ -2279,6 +2279,11 @@ kbd {
   #ai-search .service:first-child {
     grid-column: 1 / -1;
   }
+
+  /* a group with a single card (Link building) uses the whole row */
+  .service:only-child {
+    grid-column: 1 / -1;
+  }
 }
 
 /* FAQ: questions on tool pages and the About page, ruled like a form, each folding open */
