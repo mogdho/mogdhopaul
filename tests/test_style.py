@@ -87,6 +87,20 @@ class StyleRules(unittest.TestCase):
         for sel in (".shift__panes", ".service-steps", ".audit", ".service-group--lead .service-grid"):
             self.assertIn(sel, wide)
 
+    def test_audit_fields_visible_and_colours_fall_back(self):
+        # field borders strong enough to see (3:1), not the faint rule colour
+        fields = re.search(r"\.audit__form input,\s*\.audit__form textarea \{([^}]*)\}", self.css).group(1)
+        self.assertIn("border: 1px solid var(--ink-soft)", fields)
+        # every color-mix() has a plain colour on the line before, for browsers without it
+        for m in re.finditer(r"\n(\s*)background: color-mix\(", self.css):
+            before = self.css[:m.start()].rsplit("\n", 1)[1]
+            self.assertIn("background: var(", before)
+        # real reviews keep their quote marks
+        self.assertIn(".review blockquote p::before", self.css)
+
+    def test_audit_form_makes_no_reply_time_promise(self):
+        self.assertNotIn("two days", self.js)
+
     def test_audit_form_sent_in_place(self):
         # like the newsletter: post FormData to the form's action, keep the fields if it fails
         block = self.js[self.js.index("[data-audit-form]"):]

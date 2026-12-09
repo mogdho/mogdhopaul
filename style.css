@@ -2216,6 +2216,7 @@ kbd {
 .bar--link {
   width: 55%;
   height: 8px;
+  background: var(--rule-on-print);
   background: color-mix(in srgb, var(--stamp-on-print) 35%, var(--print));
 }
 
@@ -2228,6 +2229,7 @@ kbd {
   margin: var(--s3) 0;
   padding: var(--s2) var(--s3);
   border-radius: 14px 14px 14px 4px;
+  background: var(--print);
   background: color-mix(in srgb, var(--rule-on-print) 50%, var(--print));
   font-size: 0.95rem;
 }
@@ -2235,6 +2237,7 @@ kbd {
 .pane__answer {
   padding: var(--s3);
   border-radius: 8px;
+  background: var(--print);
   background: color-mix(in srgb, var(--rule-on-print) 50%, var(--print));
   font-size: 0.95rem;
 }
@@ -2438,6 +2441,16 @@ kbd {
   font-style: italic;
 }
 
+.review blockquote p::before {
+  content: open-quote;
+  color: var(--stamp);
+}
+
+.review blockquote p::after {
+  content: close-quote;
+  color: var(--stamp);
+}
+
 .review figcaption {
   color: var(--ink-soft);
   font-size: 0.95rem;
@@ -2476,7 +2489,7 @@ kbd {
 .audit__form textarea {
   width: 100%;
   padding: var(--s3);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--ink-soft);
   border-radius: 4px;
   background: var(--paper);
   color: var(--ink);
@@ -2499,6 +2512,11 @@ kbd {
   margin: var(--s3) 0 0;
 }
 
+.audit__status:empty {
+  display: none;
+}
+
+.audit__status,
 .audit__note {
   margin: 0;
   font-size: 0.9rem;

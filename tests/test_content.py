@@ -241,6 +241,11 @@ class ServicesContent(unittest.TestCase):
         for c in self.cards:
             self.assertTrue(4 <= word_count(c["short"]) <= 14, f"{c['id']}: {c['short']}")
 
+    def test_case_study_points_stay_true(self):
+        # only tool pages, About and Services carry questions, so "every page" would overclaim
+        first = self.s["case_study"]["points"][0]
+        self.assertIn("every tool page", first)
+
     def test_three_badges_four_points(self):
         self.assertEqual(len(self.s["badges"]), 3)
         self.assertEqual(len(self.s["case_study"]["points"]), 4)

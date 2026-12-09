@@ -685,17 +685,18 @@ def _audit_section(services, site):
         <input type="hidden" name="access_key" value="{WEB3FORMS_KEY}">
         <input type="hidden" name="subject" value="New SEO audit request from mogdhopaul.com">
         <input type="hidden" name="from_name" value="mogdhopaul.com">
-        <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="checkbox" name="botcheck" hidden>
         <label for="audit-name">Your name</label>
         <input id="audit-name" type="text" name="name" autocomplete="name" required>
         <label for="audit-email">Email</label>
         <input id="audit-email" type="email" name="email" autocomplete="email" required>
         <label for="audit-website">Website address</label>
-        <input id="audit-website" type="url" name="website" placeholder="https://" inputmode="url" required>
+        <input id="audit-website" type="text" name="website" placeholder="yoursite.com" inputmode="url" autocomplete="url" required>
         <label for="audit-message">What would you like to improve? <span class="audit__optional">(optional)</span></label>
         <textarea id="audit-message" name="message" rows="3"></textarea>
         <p class="audit__actions"><button class="button" type="submit">Send my audit request</button></p>
-        <p class="audit__note" data-audit-status aria-live="polite">Your details are only used to reply to you.</p>
+        <p class="audit__status" data-audit-status aria-live="polite"></p>
+        <p class="audit__note">Your details are only used to reply to you.</p>
       </form>
     </section>'''
 

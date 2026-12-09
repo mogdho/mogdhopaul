@@ -424,9 +424,19 @@ class ServicesPage(FaqRules, CommonPageRules, unittest.TestCase):
             field_id = re.search(r'id="([^"]+)"', field).group(1)
             self.assertIn(f'<label for="{field_id}"', form, name)
         self.assertRegex(form, r'<textarea[^>]*name="message"')
+        # Web3Forms' own spam trap: a checkbox with the hidden attribute (no box that could widen the page)
         trap = re.search(r'<input[^>]*name="botcheck"[^>]*>', form).group(0)
-        self.assertIn('tabindex="-1"', trap)
-        self.assertRegex(form, r'data-audit-status[^>]*aria-live="polite"')
+        self.assertRegex(trap, r'\shidden[\s>]')
+        self.assertNotIn("class=", trap)
+        # people type "mysite.com": a text field with a URL keyboard, not type="url" that rejects it
+        website = re.search(r'<input[^>]*name="website"[^>]*>', form).group(0)
+        self.assertIn('type="text"', website)
+        self.assertIn('inputmode="url"', website)
+        # the result appears in its own line, so the privacy note stays
+        status = re.search(r'<p[^>]*data-audit-status[^>]*>(.*?)</p>', form, re.S)
+        self.assertRegex(status.group(0), r'aria-live="polite"')
+        self.assertEqual(status.group(1).strip(), "")
+        self.assertIn("Your details are only used to reply to you.", form)
         self.assertIn('id="audit"', self.p.html)
 
     def test_no_review_markup(self):

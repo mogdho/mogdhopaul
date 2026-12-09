@@ -125,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(function (data) {
           if (!data.success) throw new Error('rejected');
           form.reset();
-          status.textContent = 'Thanks! Your request is on its way. I\'ll reply by email, usually within two days.';
+          status.textContent = 'Thanks! Your request is on its way, and I\'ll reply by email.';
         })
         .catch(function () {
           status.textContent = 'That did not go through. Please try again, or message me on WhatsApp.';
