@@ -1,7 +1,8 @@
 import copy
+import re
 import unittest
 
-from scripts.content import ContentError, inline, load_content, render_article, render_text, validate
+from scripts.content import LINK, ContentError, inline, load_content, render_article, render_text, validate
 from tests.helpers import ROOT
 
 
@@ -85,6 +86,27 @@ class FaqValidate(unittest.TestCase):
     def test_faq_missing(self):
         del self.c["faq"]
         self.assertRejects("faq")
+
+
+class AboutFaq(unittest.TestCase):
+    """The questions about Mogdho Paul: written in the third person so search and AI tools can quote them."""
+    def setUp(self):
+        self.about = load_content(ROOT)["faq"]["about"]
+
+    def test_about_faq_size(self):
+        self.assertTrue(6 <= len(self.about) <= 8, len(self.about))
+
+    def test_about_faq_first_answer(self):
+        first = self.about[0]
+        self.assertEqual(first["q"], "Who is Mogdho Paul?")
+        sentence = first["a"].split(". ")[0]
+        self.assertTrue(sentence.startswith("Mogdho Paul is"), sentence)
+        self.assertIn("Bangladesh", sentence)
+
+    def test_about_faq_third_person(self):
+        for item in self.about:
+            words = LINK.sub(r"\1", item["a"])  # only the words people read, not link addresses like wa.me
+            self.assertIsNone(re.search(r"\bI\b|\bI'm\b|\b[Mm]y\b|\b[Mm]e\b", words), item["q"])
 
 
 class Validate(unittest.TestCase):

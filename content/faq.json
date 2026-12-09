@@ -1,4 +1,37 @@
 {
-  "about": [],
+  "about": [
+    {
+      "q": "Who is Mogdho Paul?",
+      "a": "Mogdho Paul is a developer and SEO specialist from Bangladesh. He builds small web tools and automations, helps websites get found on Google, and edits video. mogdhopaul.com is his personal website."
+    },
+    {
+      "q": "Where is Mogdho Paul from?",
+      "a": "Mogdho Paul is from Bangladesh. He was born in Brahmanbaria, a small town on the east side of the country, and later moved to Dhaka. Studying abroad took him to Europe, where most of the travel photos on his [photos page](/photos/) were taken."
+    },
+    {
+      "q": "What does Mogdho Paul do?",
+      "a": "He works in three areas: building small web tools and automations; SEO, including on-page SEO, site audits, guest posts and content writing; and video editing for YouTube videos and podcast shorts, mostly in Premiere Pro and After Effects. He is building all of this into a freelance career, one small project at a time."
+    },
+    {
+      "q": "What has Mogdho Paul built?",
+      "a": "Free tools for small everyday annoyances: Windows apps such as QuickNotes, Desk Widgets, AlwaysNumLock and Copilot2Gemini, Chrome extensions such as ytModify and NN-tab, and web apps such as How Many Time, a habit tracker, and a leu and euro to taka converter. They are all on his [projects page](/projects/)."
+    },
+    {
+      "q": "Where did Mogdho Paul study?",
+      "a": "He went to Annada Government High School in Brahmanbaria, then Government Laboratory High School in Dhanmondi, Dhaka, and Birshrestha Munshi Abdur Rouf Public College. He later studied at the University of Chittagong, and then abroad in Europe."
+    },
+    {
+      "q": "Is mogdhopaul.com Mogdho Paul's official website?",
+      "a": "Yes. mogdhopaul.com is his own website, with [his story](/about/), his projects, his travel photos and a blog. His profiles on GitHub, LinkedIn, YouTube, Facebook and Instagram are linked at the bottom of every page."
+    },
+    {
+      "q": "How can I contact or hire Mogdho Paul?",
+      "a": "The quickest way to reach him is [WhatsApp](https://wa.me/+8801998955221). You can also email him, using the link at the bottom of every page. He is building a freelance career around web tools, SEO and video editing."
+    },
+    {
+      "q": "Why is there Morse code on Mogdho Paul's website?",
+      "a": "He is learning Morse code, so his name is written in dots and dashes on the home page. Like his try at calligraphy, it isn't useful in any practical way, and that is exactly why he likes it."
+    }
+  ],
   "tools": {}
 }
