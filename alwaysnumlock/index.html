@@ -87,6 +87,63 @@
     ]
   }
   </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Will Num Lock stay on after sleep and at the sign-in screen?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. AlwaysNumLock switches Num Lock back on after an accidental press, after sleep and after the lock screen. On first run it asks whether Num Lock should also be on at the Windows sign-in screen, which helps if you sign in with a number PIN."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What do the Windows warnings mean when I first run AlwaysNumLock?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "AlwaysNumLock isn't code-signed, so Windows may show \"Windows protected your PC\". This happens with many small apps from independent makers: click More info, then Run anyway. When it first starts, Windows also asks whether the app may make changes: click Yes."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I turn Num Lock off for a while, for example in a game?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Right-click the 1-2-3 icon by the clock and choose Pause, or just double-click the icon."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I make AlwaysNumLock start with Windows?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Right-click the 1-2-3 icon by the clock and tick Start with Windows. The same menu has Num Lock on at sign-in screen."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does AlwaysNumLock use much memory?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. It uses about 3.7 MB of memory (Task Manager shows about 10.5 MB) and almost no CPU."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I remove AlwaysNumLock?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Untick Start with Windows, and Num Lock on at sign-in screen if you like, then click Exit. Delete AlwaysNumLock.exe and the small settings file next to it."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -281,6 +338,46 @@ Steps:
       <p>Free, for Windows 10 and 11.</p>
       <a class="button" href="https://github.com/mogdho/AlwaysNumLock/releases/latest/download/AlwaysNumLock.exe" download><svg class="button__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download AlwaysNumLock</a>
       <p class="muted more-link">Made by Mogdho Paul. Curious how it works? <a href="https://github.com/mogdho/AlwaysNumLock">See it on GitHub</a>.</p>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details class="faq__item">
+        <summary>Will Num Lock stay on after sleep and at the sign-in screen?</summary>
+        <div class="faq__answer">
+          <p>Yes. AlwaysNumLock switches Num Lock back on after an accidental press, after sleep and after the lock screen. On first run it asks whether Num Lock should also be on at the Windows sign-in screen, which helps if you sign in with a number PIN.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>What do the Windows warnings mean when I first run AlwaysNumLock?</summary>
+        <div class="faq__answer">
+          <p>AlwaysNumLock isn't code-signed, so Windows may show &quot;Windows protected your PC&quot;. This happens with many small apps from independent makers: click More info, then Run anyway. When it first starts, Windows also asks whether the app may make changes: click Yes.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>How do I turn Num Lock off for a while, for example in a game?</summary>
+        <div class="faq__answer">
+          <p>Right-click the 1-2-3 icon by the clock and choose Pause, or just double-click the icon.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>How do I make AlwaysNumLock start with Windows?</summary>
+        <div class="faq__answer">
+          <p>Right-click the 1-2-3 icon by the clock and tick Start with Windows. The same menu has Num Lock on at sign-in screen.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>Does AlwaysNumLock use much memory?</summary>
+        <div class="faq__answer">
+          <p>No. It uses about 3.7 MB of memory (Task Manager shows about 10.5 MB) and almost no CPU.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>How do I remove AlwaysNumLock?</summary>
+        <div class="faq__answer">
+          <p>Untick Start with Windows, and Num Lock on at sign-in screen if you like, then click Exit. Delete AlwaysNumLock.exe and the small settings file next to it.</p>
+        </div>
+      </details>
     </section>
 
     <section aria-labelledby="from-blog-title" class="more-posts">

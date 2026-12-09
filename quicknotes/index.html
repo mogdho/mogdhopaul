@@ -87,6 +87,63 @@
     ]
   }
   </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Windows says \"Windows protected your PC\". Is QuickNotes safe to run?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "QuickNotes isn't code-signed, so Windows may show \"Windows protected your PC\". This happens with many small apps from independent makers: click More info, then Run anyway. QuickNotes is free and open source, so its code is public on GitHub."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does QuickNotes need a Gemini API key?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "QuickNotes reads text by sending only the area you selected to Google Gemini. That needs a free Gemini API key from Google AI Studio. Setting it up takes about a minute, in a setup window that opens by itself the first time."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is it safe to scan private information with QuickNotes?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nothing is saved to disk. But on Google's free plan, Google may use what is sent to improve its products, so don't scan passwords, bank details or other private information."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why isn't QuickNotes copying any text?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Check that you're online: every scan is read by Gemini and takes about 2 seconds. Then right-click the scan icon by the clock and make sure QuickNotes isn't paused. If your key has changed, choose Change Gemini API key in the same menu."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I change the shortcut or start QuickNotes with Windows?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Right-click the scan icon by the clock. The menu has Change shortcut, Start with Windows, Sound when copied and Pause. The shortcut can be another key or a key combination."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I remove QuickNotes?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Right-click the scan icon by the clock, untick Start with Windows and click Exit. Then delete QuickNotes.exe and the %AppData%\\QuickNotes folder, which holds its settings and your encrypted key."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -317,6 +374,46 @@ Steps:
       <p>Free, for Windows 10 and 11.</p>
       <a class="button" href="https://github.com/mogdho/QuickNotes/releases/latest/download/QuickNotes.exe" download><svg class="button__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download QuickNotes</a>
       <p class="muted more-link">Made by Mogdho Paul. Curious how it works? <a href="https://github.com/mogdho/QuickNotes">See it on GitHub</a>.</p>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details class="faq__item">
+        <summary>Windows says "Windows protected your PC". Is QuickNotes safe to run?</summary>
+        <div class="faq__answer">
+          <p>QuickNotes isn't code-signed, so Windows may show &quot;Windows protected your PC&quot;. This happens with many small apps from independent makers: click More info, then Run anyway. QuickNotes is free and open source, so its code is public on GitHub.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>Why does QuickNotes need a Gemini API key?</summary>
+        <div class="faq__answer">
+          <p>QuickNotes reads text by sending only the area you selected to Google Gemini. That needs a free Gemini API key from Google AI Studio. Setting it up takes about a minute, in a setup window that opens by itself the first time.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>Is it safe to scan private information with QuickNotes?</summary>
+        <div class="faq__answer">
+          <p>Nothing is saved to disk. But on Google's free plan, Google may use what is sent to improve its products, so don't scan passwords, bank details or other private information.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>Why isn't QuickNotes copying any text?</summary>
+        <div class="faq__answer">
+          <p>Check that you're online: every scan is read by Gemini and takes about 2 seconds. Then right-click the scan icon by the clock and make sure QuickNotes isn't paused. If your key has changed, choose Change Gemini API key in the same menu.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>How do I change the shortcut or start QuickNotes with Windows?</summary>
+        <div class="faq__answer">
+          <p>Right-click the scan icon by the clock. The menu has Change shortcut, Start with Windows, Sound when copied and Pause. The shortcut can be another key or a key combination.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>How do I remove QuickNotes?</summary>
+        <div class="faq__answer">
+          <p>Right-click the scan icon by the clock, untick Start with Windows and click Exit. Then delete QuickNotes.exe and the %AppData%\QuickNotes folder, which holds its settings and your encrypted key.</p>
+        </div>
+      </details>
     </section>
 
     <section aria-labelledby="from-blog-title" class="more-posts">

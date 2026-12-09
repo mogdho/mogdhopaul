@@ -88,6 +88,63 @@
     ]
   }
   </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Windows says \"Windows protected your PC\". Is Desk Widgets safe to run?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Desk Widgets isn't code-signed, so Windows may show \"Windows protected your PC\". This happens with many small apps from independent makers: click More info, then Run anyway. Each release also has a SHA256SUMS.txt file next to the download, if you want to check the file."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I add a widget to my desktop?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Open the Desk Widgets window from the Start menu, from the icon by the clock, or by running the app again. Then drag a widget onto the desktop, or double-click it. Closing the window keeps your widgets running."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I move, resize or lock a widget?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Drag a widget to move it, and drag a corner to resize it. Right-click it for Appearance, Size, Opacity, Lock Position, Lock Menu and Remove Widget."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Will Desk Widgets slow down my PC?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It uses about 80 to 130 MB of memory, depending on how many widgets and photos are open, and almost no CPU while idle. Drawing pauses while the PC is locked."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Desk Widgets send my data anywhere?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No account, no tracking and no ads. Only the weather in At a Glance goes online: your city is looked up once with the free Open-Meteo service, then only its map position is sent every 15 minutes."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I remove Desk Widgets?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Switch off Start with Windows in the app's Settings and quit it from the icon by the clock. Then delete DeskWidgets.exe and the %AppData%\\DeskWidgets folder."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -310,6 +367,46 @@ Steps:
       <p>Free, for Windows 10 and 11.</p>
       <a class="button" href="https://github.com/mogdho/deskwidget/releases/latest/download/DeskWidgets.exe" download><svg class="button__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download Desk Widgets</a>
       <p class="muted more-link">Made with love by Mogdho Paul. Curious how it works? <a href="https://github.com/mogdho/deskwidget">See it on GitHub</a>.</p>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details class="faq__item">
+        <summary>Windows says "Windows protected your PC". Is Desk Widgets safe to run?</summary>
+        <div class="faq__answer">
+          <p>Desk Widgets isn't code-signed, so Windows may show &quot;Windows protected your PC&quot;. This happens with many small apps from independent makers: click More info, then Run anyway. Each release also has a SHA256SUMS.txt file next to the download, if you want to check the file.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>How do I add a widget to my desktop?</summary>
+        <div class="faq__answer">
+          <p>Open the Desk Widgets window from the Start menu, from the icon by the clock, or by running the app again. Then drag a widget onto the desktop, or double-click it. Closing the window keeps your widgets running.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>How do I move, resize or lock a widget?</summary>
+        <div class="faq__answer">
+          <p>Drag a widget to move it, and drag a corner to resize it. Right-click it for Appearance, Size, Opacity, Lock Position, Lock Menu and Remove Widget.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>Will Desk Widgets slow down my PC?</summary>
+        <div class="faq__answer">
+          <p>It uses about 80 to 130 MB of memory, depending on how many widgets and photos are open, and almost no CPU while idle. Drawing pauses while the PC is locked.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>Does Desk Widgets send my data anywhere?</summary>
+        <div class="faq__answer">
+          <p>No account, no tracking and no ads. Only the weather in At a Glance goes online: your city is looked up once with the free Open-Meteo service, then only its map position is sent every 15 minutes.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>How do I remove Desk Widgets?</summary>
+        <div class="faq__answer">
+          <p>Switch off Start with Windows in the app's Settings and quit it from the icon by the clock. Then delete DeskWidgets.exe and the %AppData%\DeskWidgets folder.</p>
+        </div>
+      </details>
     </section>
 
     <section aria-labelledby="more-tools-title" class="related">

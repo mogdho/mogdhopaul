@@ -1,3 +1,4 @@
+import html
 import json
 import re
 import unittest
@@ -26,6 +27,29 @@ NEWSLETTER_ACTION = "https://assets.mailerlite.com/jsonp/2766333/forms/203146168
 POPUP_ACTION = "https://assets.mailerlite.com/jsonp/2766333/forms/203507418593756671/subscribe"
 POPUP_PAGES = {"projects", "converter", "post", *TOOLS}
 MORSE = "-- --- --. -.. .... --- / .--. .- ..- .-.."
+
+
+_FAQ = json.loads((ROOT / "content" / "faq.json").read_text(encoding="utf-8"))
+
+
+class FaqRules:
+    """A page with questions: one FAQ section, and the same questions, in order, as FAQPage data."""
+    min_questions = 4
+
+    def test_faq_matches_structured_data(self):
+        self.assertEqual(self.p.html.count('<section class="faq"'), 1)
+        section = re.search(r'<section class="faq".*?</section>', self.p.html, re.S).group(0)
+        shown = [html.unescape(s) for s in re.findall(r"<summary>(.*?)</summary>", section, re.S)]
+        self.assertGreaterEqual(len(shown), self.min_questions)
+        blocks = [d for d in self.p.jsonld if d.get("@type") == "FAQPage"]
+        self.assertEqual(len(blocks), 1)
+        self.assertEqual([q["name"] for q in blocks[0]["mainEntity"]], shown)
+
+
+class EveryToolHasFaq(unittest.TestCase):
+    def test_every_tool_has_faq(self):
+        for key in [*TOOLS, "currency-converter"]:
+            self.assertTrue(4 <= len(_FAQ["tools"].get(key, [])) <= 6, key)
 
 
 class CommonPageRules:
@@ -150,7 +174,7 @@ class HomePage(CommonPageRules, unittest.TestCase):
         self.assertIn('href="/blog/">All articles</a>', section)
 
 
-class AboutPage(CommonPageRules, unittest.TestCase):
+class AboutPage(FaqRules, CommonPageRules, unittest.TestCase):
     page_key = "about"
 
     def test_sections_listed(self):
@@ -177,7 +201,7 @@ class ProjectsPage(CommonPageRules, unittest.TestCase):
             self.assertEqual(project["group"] == "extensions", f'>{project["name"]}</a>' in section, project["name"])
 
 
-class ToolPageRules(CommonPageRules):
+class ToolPageRules(FaqRules, CommonPageRules):
     def test_download_goes_straight_to_the_file(self):
         # The button downloads the newest release's file; no stop on the GitHub page.
         tool = TOOLS[self.page_key]
@@ -338,7 +362,7 @@ class PhotosPage(CommonPageRules, unittest.TestCase):
 
 
 
-class ConverterPage(CommonPageRules, unittest.TestCase):
+class ConverterPage(FaqRules, CommonPageRules, unittest.TestCase):
     page_key = "converter"
 
     def test_both_currencies(self):

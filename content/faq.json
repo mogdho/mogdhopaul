@@ -33,5 +33,254 @@
       "a": "He is learning Morse code, so his name is written in dots and dashes on the home page. Like his try at calligraphy, it isn't useful in any practical way, and that is exactly why he likes it."
     }
   ],
-  "tools": {}
+  "tools": {
+    "quicknotes": [
+      {
+        "q": "Windows says \"Windows protected your PC\". Is QuickNotes safe to run?",
+        "a": "QuickNotes isn't code-signed, so Windows may show \"Windows protected your PC\". This happens with many small apps from independent makers: click More info, then Run anyway. QuickNotes is free and open source, so its code is public on GitHub."
+      },
+      {
+        "q": "Why does QuickNotes need a Gemini API key?",
+        "a": "QuickNotes reads text by sending only the area you selected to Google Gemini. That needs a free Gemini API key from Google AI Studio. Setting it up takes about a minute, in a setup window that opens by itself the first time."
+      },
+      {
+        "q": "Is it safe to scan private information with QuickNotes?",
+        "a": "Nothing is saved to disk. But on Google's free plan, Google may use what is sent to improve its products, so don't scan passwords, bank details or other private information."
+      },
+      {
+        "q": "Why isn't QuickNotes copying any text?",
+        "a": "Check that you're online: every scan is read by Gemini and takes about 2 seconds. Then right-click the scan icon by the clock and make sure QuickNotes isn't paused. If your key has changed, choose Change Gemini API key in the same menu."
+      },
+      {
+        "q": "How do I change the shortcut or start QuickNotes with Windows?",
+        "a": "Right-click the scan icon by the clock. The menu has Change shortcut, Start with Windows, Sound when copied and Pause. The shortcut can be another key or a key combination."
+      },
+      {
+        "q": "How do I remove QuickNotes?",
+        "a": "Right-click the scan icon by the clock, untick Start with Windows and click Exit. Then delete QuickNotes.exe and the %AppData%\\QuickNotes folder, which holds its settings and your encrypted key."
+      }
+    ],
+    "deskwidget": [
+      {
+        "q": "Windows says \"Windows protected your PC\". Is Desk Widgets safe to run?",
+        "a": "Desk Widgets isn't code-signed, so Windows may show \"Windows protected your PC\". This happens with many small apps from independent makers: click More info, then Run anyway. Each release also has a SHA256SUMS.txt file next to the download, if you want to check the file."
+      },
+      {
+        "q": "How do I add a widget to my desktop?",
+        "a": "Open the Desk Widgets window from the Start menu, from the icon by the clock, or by running the app again. Then drag a widget onto the desktop, or double-click it. Closing the window keeps your widgets running."
+      },
+      {
+        "q": "How do I move, resize or lock a widget?",
+        "a": "Drag a widget to move it, and drag a corner to resize it. Right-click it for Appearance, Size, Opacity, Lock Position, Lock Menu and Remove Widget."
+      },
+      {
+        "q": "Will Desk Widgets slow down my PC?",
+        "a": "It uses about 80 to 130 MB of memory, depending on how many widgets and photos are open, and almost no CPU while idle. Drawing pauses while the PC is locked."
+      },
+      {
+        "q": "Does Desk Widgets send my data anywhere?",
+        "a": "No account, no tracking and no ads. Only the weather in At a Glance goes online: your city is looked up once with the free Open-Meteo service, then only its map position is sent every 15 minutes."
+      },
+      {
+        "q": "How do I remove Desk Widgets?",
+        "a": "Switch off Start with Windows in the app's Settings and quit it from the icon by the clock. Then delete DeskWidgets.exe and the %AppData%\\DeskWidgets folder."
+      }
+    ],
+    "alwaysnumlock": [
+      {
+        "q": "Will Num Lock stay on after sleep and at the sign-in screen?",
+        "a": "Yes. AlwaysNumLock switches Num Lock back on after an accidental press, after sleep and after the lock screen. On first run it asks whether Num Lock should also be on at the Windows sign-in screen, which helps if you sign in with a number PIN."
+      },
+      {
+        "q": "What do the Windows warnings mean when I first run AlwaysNumLock?",
+        "a": "AlwaysNumLock isn't code-signed, so Windows may show \"Windows protected your PC\". This happens with many small apps from independent makers: click More info, then Run anyway. When it first starts, Windows also asks whether the app may make changes: click Yes."
+      },
+      {
+        "q": "How do I turn Num Lock off for a while, for example in a game?",
+        "a": "Right-click the 1-2-3 icon by the clock and choose Pause, or just double-click the icon."
+      },
+      {
+        "q": "How do I make AlwaysNumLock start with Windows?",
+        "a": "Right-click the 1-2-3 icon by the clock and tick Start with Windows. The same menu has Num Lock on at sign-in screen."
+      },
+      {
+        "q": "Does AlwaysNumLock use much memory?",
+        "a": "No. It uses about 3.7 MB of memory (Task Manager shows about 10.5 MB) and almost no CPU."
+      },
+      {
+        "q": "How do I remove AlwaysNumLock?",
+        "a": "Untick Start with Windows, and Num Lock on at sign-in screen if you like, then click Exit. Delete AlwaysNumLock.exe and the small settings file next to it."
+      }
+    ],
+    "capslock-copypaste": [
+      {
+        "q": "How do I copy and paste with Caps Lock?",
+        "a": "Select something and tap Caps Lock once to copy it. Tap it twice quickly to paste. Ctrl + Caps Lock twice pastes as plain text, without fonts, colours or links. It works with text, pictures and files in every app."
+      },
+      {
+        "q": "How do I type in capital letters now?",
+        "a": "Press Shift + Caps Lock to turn real capitals on or off."
+      },
+      {
+        "q": "Why does tapping Caps Lock twice copy instead of paste?",
+        "a": "Tap a little faster: two taps only paste when they come quickly one after the other."
+      },
+      {
+        "q": "Why does nothing happen when I press Caps Lock?",
+        "a": "Check that the up-arrow icon is by the clock and isn't faded. A faded icon means it's paused: click Pause in its menu again, or double-click the icon. If nothing was selected, the note by the mouse says Nothing copied! and your clipboard stays as it was."
+      },
+      {
+        "q": "What do the Windows warnings mean when I first run Capslock-CopyPaste?",
+        "a": "Capslock-CopyPaste isn't code-signed, so Windows may show \"Windows protected your PC\". This happens with many small apps from independent makers: click More info, then Run anyway. Then Windows asks whether the app may make changes: click Yes. This lets it work in every app, including Task Manager."
+      },
+      {
+        "q": "How do I remove Capslock-CopyPaste?",
+        "a": "Right-click the up-arrow icon by the clock, untick Start with Windows and click Exit. Then delete Capslock-CopyPaste.exe."
+      }
+    ],
+    "copilot2gemini": [
+      {
+        "q": "Why does Gemini open in a browser tab instead of its own window?",
+        "a": "Gemini isn't installed as an app yet. In Chrome, Edge or Brave, open gemini.google.com, click the three-dot menu, then Save and share (or Apps), then Install page as app, and click Install. After that the Copilot key opens it in its own window."
+      },
+      {
+        "q": "Can the Copilot key open ChatGPT or Claude instead?",
+        "a": "Yes. Install chatgpt.com or claude.ai as an app the same way you would Gemini. Then right-click the Copilot2Gemini icon by the clock, choose Assistant, then Rescan installed apps, and pick it from the list."
+      },
+      {
+        "q": "My laptop has no Copilot key. Can I still use it?",
+        "a": "Yes. Win + C does the same thing: press it once to open your assistant and again to hide it. Ctrl + Copilot opens a second window."
+      },
+      {
+        "q": "What do the Windows warnings mean when I first run Copilot2Gemini?",
+        "a": "Copilot2Gemini isn't code-signed, so Windows may show \"Windows protected your PC\". This happens with many small apps from independent makers: click More info, then Run anyway. Then Windows asks whether the app may make changes: click Yes. A message saying Found Google Gemini means it's ready."
+      },
+      {
+        "q": "How do I remove Copilot2Gemini?",
+        "a": "Right-click its icon by the clock, untick Start with Windows and click Exit. Then delete Copilot2Gemini.exe and the small settings file next to it."
+      }
+    ],
+    "nn-tab": [
+      {
+        "q": "How do I add NN-tab to Chrome?",
+        "a": "It isn't in the Chrome Web Store yet, so you add it by hand. Download NN-tab.zip, right-click it, choose Extract All, then move the NN-tab folder somewhere it can stay, like Documents. Open chrome://extensions, switch on Developer mode at the top right, click Load unpacked and choose the NN-tab folder."
+      },
+      {
+        "q": "Can I delete the NN-tab folder after adding it?",
+        "a": "No. Chrome uses that folder every time it opens a new tab, so keep it somewhere it can stay, like Documents. If you delete it, NN-tab stops working."
+      },
+      {
+        "q": "Does NN-tab work in Edge or Brave?",
+        "a": "Yes. The steps are the same, but open edge://extensions in Edge, where Developer mode is in the menu on the left, or brave://extensions in Brave."
+      },
+      {
+        "q": "Where are NN-tab's settings?",
+        "a": "Click the NN-tab icon in the toolbar. If you can't see it, pin it from the puzzle-piece icon. The settings have Theme, Wallpaper, Sharper icons and Backup to a file."
+      },
+      {
+        "q": "Are my bookmarks and notes private?",
+        "a": "Yes. Bookmarks, notes and settings stay on your computer, with no account and no tracking. Only Sharper icons looks up clearer icons online, and it's off at first."
+      },
+      {
+        "q": "How do I update or remove NN-tab?",
+        "a": "To update, download it again, unzip it into the same NN-tab folder, then click the reload arrow on NN-tab in chrome://extensions. To remove it, click Remove on NN-tab there, then delete the NN-tab folder."
+      }
+    ],
+    "yt-mini-pip": [
+      {
+        "q": "Is yt-mini-PIP still being updated?",
+        "a": "No. yt-mini-PIP is no longer developed. [ytModify](/ytmodify/) does the same pop-out, and adds a soft glow around the video, the quality you want and a bigger player."
+      },
+      {
+        "q": "How do I add yt-mini-PIP to Chrome?",
+        "a": "It isn't in the Chrome Web Store yet, so you add it by hand. Download yt-mini-pip-v1.1.zip, right-click it, choose Extract All, then move the yt-mini-pip-v1.1 folder somewhere it can stay, like Documents. Open chrome://extensions, switch on Developer mode at the top right, click Load unpacked and choose the yt-mini-pip-v1.1 folder."
+      },
+      {
+        "q": "Why didn't my video pop out?",
+        "a": "yt-mini-PIP only pops out a video that is playing. A paused video stays where it is."
+      },
+      {
+        "q": "Where are yt-mini-PIP's settings?",
+        "a": "There are none, and no buttons either: once it's added, it just works."
+      },
+      {
+        "q": "Can I use yt-mini-PIP together with ytModify?",
+        "a": "Use one or the other, not both. ytModify already includes the same pop-out."
+      },
+      {
+        "q": "How do I update or remove yt-mini-PIP?",
+        "a": "To update, download it again, unzip it into the same yt-mini-pip-v1.1 folder, then click the reload arrow on yt-mini-PIP in chrome://extensions. To remove it, click Remove on yt-mini-PIP there, then delete the yt-mini-pip-v1.1 folder."
+      }
+    ],
+    "ytmodify": [
+      {
+        "q": "How do I add ytModify to Chrome?",
+        "a": "It isn't in the Chrome Web Store yet, so you add it by hand. Download ytModify.zip, right-click it, choose Extract All, then move the ytModify folder somewhere it can stay, like Documents. Open chrome://extensions, switch on Developer mode at the top right, click Load unpacked and choose the ytModify folder."
+      },
+      {
+        "q": "Where are ytModify's settings?",
+        "a": "Click the ytModify icon in the toolbar. If you can't see it, pin it from the puzzle-piece icon. There are four tabs, PiP, Look, Quality and Ambient, and changes show straight away."
+      },
+      {
+        "q": "Why doesn't the video pop out when I switch to another app?",
+        "a": "Auto pop-out happens when you switch tabs. When you're switching to another app instead, press P first to pop the video out."
+      },
+      {
+        "q": "What are ytModify's keyboard shortcuts?",
+        "a": "While watching: P pops the video out or back in, G turns the glow on or off, B and V hide black bars, and H stretches the video into that space."
+      },
+      {
+        "q": "Does ytModify track me?",
+        "a": "No. There's no tracking and nothing is sent anywhere. ytModify is free and open source, and it isn't made by Google."
+      },
+      {
+        "q": "How do I update or remove ytModify?",
+        "a": "To update, download it again, unzip it into the same ytModify folder, then click the reload arrow on ytModify in chrome://extensions. To remove it, click Remove on ytModify there, then delete the ytModify folder."
+      }
+    ],
+    "how-many-time": [
+      {
+        "q": "Is my habit data private?",
+        "a": "Yes. Everything stays on your device, with no account and no sign-up. It asks for your 4-digit PIN each time you open it."
+      },
+      {
+        "q": "What happens if I enter the wrong PIN?",
+        "a": "After 7 wrong PINs it warns you, and on the 10th everything is erased. There's also a panic button that erases everything after you confirm."
+      },
+      {
+        "q": "Will I lose my count if I change phones?",
+        "a": "Yes. There's no online backup, so clearing the browser's data, or changing phone or browser, starts fresh."
+      },
+      {
+        "q": "Can I use How Many Times offline, like an app?",
+        "a": "Yes. On Android, open it in Chrome or Edge, tap the menu, then Install app. On iPhone or iPad, open it in Safari, tap Share, then Add to Home Screen. On a computer, use the install icon in the address bar. It then opens full screen, even without internet."
+      },
+      {
+        "q": "I tapped by mistake. Can I undo it?",
+        "a": "Yes. Undo works for 10 seconds after a tap."
+      }
+    ],
+    "currency-converter": [
+      {
+        "q": "Where does the exchange rate come from?",
+        "a": "Today's rate is filled in for you from an online exchange rate service. If it can't be fetched, the last rate your browser saw is used. If your bank or app shows a different rate, type it in instead and everything updates."
+      },
+      {
+        "q": "What is the 2.5% incentive?",
+        "a": "Bangladesh adds 2.5% on top of money sent home through a bank or a licensed service like Remitly. So 10,000 TK converted becomes 10,250 TK when it arrives."
+      },
+      {
+        "q": "How much do I need to send for a set amount in taka?",
+        "a": "Choose How much should arrive, then type the amount in taka. The converter works backwards and shows what you need to send, with the incentive included."
+      },
+      {
+        "q": "Why does Remitly show a slightly different amount?",
+        "a": "Remitly's own rate can be a little different from the one used here. Check the final amount in the app before you pay."
+      },
+      {
+        "q": "Which currencies does the converter work with?",
+        "a": "Romanian leu (RON) and euro (EUR), converted to Bangladeshi taka (BDT)."
+      }
+    ]
+  }
 }

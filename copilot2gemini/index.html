@@ -87,6 +87,55 @@
     ]
   }
   </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does Gemini open in a browser tab instead of its own window?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Gemini isn't installed as an app yet. In Chrome, Edge or Brave, open gemini.google.com, click the three-dot menu, then Save and share (or Apps), then Install page as app, and click Install. After that the Copilot key opens it in its own window."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can the Copilot key open ChatGPT or Claude instead?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Install chatgpt.com or claude.ai as an app the same way you would Gemini. Then right-click the Copilot2Gemini icon by the clock, choose Assistant, then Rescan installed apps, and pick it from the list."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "My laptop has no Copilot key. Can I still use it?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Win + C does the same thing: press it once to open your assistant and again to hide it. Ctrl + Copilot opens a second window."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What do the Windows warnings mean when I first run Copilot2Gemini?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Copilot2Gemini isn't code-signed, so Windows may show \"Windows protected your PC\". This happens with many small apps from independent makers: click More info, then Run anyway. Then Windows asks whether the app may make changes: click Yes. A message saying Found Google Gemini means it's ready."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I remove Copilot2Gemini?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Right-click its icon by the clock, untick Start with Windows and click Exit. Then delete Copilot2Gemini.exe and the small settings file next to it."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -301,6 +350,40 @@ Steps:
       <p>Free, for Windows 10 and 11.</p>
       <a class="button" href="https://github.com/mogdho/Copilot2Gemini/releases/latest/download/Copilot2Gemini.exe" download><svg class="button__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download Copilot2Gemini</a>
       <p class="muted more-link">Made by Mogdho Paul. Curious how it works? <a href="https://github.com/mogdho/Copilot2Gemini">See it on GitHub</a>.</p>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details class="faq__item">
+        <summary>Why does Gemini open in a browser tab instead of its own window?</summary>
+        <div class="faq__answer">
+          <p>Gemini isn't installed as an app yet. In Chrome, Edge or Brave, open gemini.google.com, click the three-dot menu, then Save and share (or Apps), then Install page as app, and click Install. After that the Copilot key opens it in its own window.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>Can the Copilot key open ChatGPT or Claude instead?</summary>
+        <div class="faq__answer">
+          <p>Yes. Install chatgpt.com or claude.ai as an app the same way you would Gemini. Then right-click the Copilot2Gemini icon by the clock, choose Assistant, then Rescan installed apps, and pick it from the list.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>My laptop has no Copilot key. Can I still use it?</summary>
+        <div class="faq__answer">
+          <p>Yes. Win + C does the same thing: press it once to open your assistant and again to hide it. Ctrl + Copilot opens a second window.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>What do the Windows warnings mean when I first run Copilot2Gemini?</summary>
+        <div class="faq__answer">
+          <p>Copilot2Gemini isn't code-signed, so Windows may show &quot;Windows protected your PC&quot;. This happens with many small apps from independent makers: click More info, then Run anyway. Then Windows asks whether the app may make changes: click Yes. A message saying Found Google Gemini means it's ready.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>How do I remove Copilot2Gemini?</summary>
+        <div class="faq__answer">
+          <p>Right-click its icon by the clock, untick Start with Windows and click Exit. Then delete Copilot2Gemini.exe and the small settings file next to it.</p>
+        </div>
+      </details>
     </section>
 
     <section aria-labelledby="from-blog-title" class="more-posts">
