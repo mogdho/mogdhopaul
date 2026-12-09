@@ -358,7 +358,6 @@ def _cover(page, site, v="", posts=None):
             '</div>', 6)
     heading, lead = {
         "about": ("About Mogdho Paul", inline(site["about"]["lead"])),
-        "services": ("SEO services", "Get found on Google, and inside the answers people get from AI."),
         "projects": ("Projects by Mogdho Paul",
                      "Small tools I built because something annoyed me enough. Each one is free and on GitHub."),
         "blog": ("Blog",
@@ -623,27 +622,82 @@ def faq_jsonld(items):
 SERVICE_PARTS = (("problem", "The problem"), ("work", "What I do"), ("result", "What you get"))
 
 
-def _service_cards(group):
-    cards = []
+WEB3FORMS_URL = "https://api.web3forms.com/submit"
+WEB3FORMS_KEY = "14347dd3-ecd3-4ba4-a9f7-9bee6e5f161b"  # public by design: it only lets forms send to Mogdho's inbox
+AUDIT_CTA_AFTER = 2  # the "Get a free audit" button sits under the second group
+CHECK_ICON = ('<svg class="checks__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
+              'stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+              '<path d="M4 12l5 5L20 6"/></svg>')
+
+
+def _service_tiles(group):
+    """Each service as a tile: its name and one line, with the full story folded under "How I do it"."""
+    tiles = []
     for s in group["services"]:
-        parts = "\n".join(f'    <p><span class="service__label">{label}<span class="visually-hidden">:</span></span> '
+        parts = "\n".join(f'      <p><span class="service__label">{label}<span class="visually-hidden">:</span></span> '
                           f'{inline(s[key])}</p>'
                           for key, label in SERVICE_PARTS)
-        cards.append(f'  <article class="service" id="{s["id"]}">\n    <h3>{e(s["name"], quote=False)}</h3>\n'
-                     f'{parts}\n  </article>')
-    return "\n".join(cards)
+        tiles.append(f'  <article class="service" id="{s["id"]}">\n'
+                     f'    <h3>{e(s["name"], quote=False)}</h3>\n'
+                     f'    <p class="service__short">{inline(s["short"])}</p>\n'
+                     '    <details class="service__more">\n'
+                     '      <summary>How I do it</summary>\n'
+                     f'{parts}\n'
+                     '    </details>\n'
+                     '  </article>')
+    return "\n".join(tiles)
 
 
 def _service_groups(services):
     sections = []
-    for g in services["groups"]:
+    for n, g in enumerate(services["groups"], 1):
+        lead = n == 1
+        tag = '<span class="service-group__tag">Main focus</span>' if lead else ""
+        cta = ('\n  <p class="service-group__cta"><a class="button" href="#audit">Get a free audit</a></p>'
+               if n == AUDIT_CTA_AFTER else "")
         sections.append(
-            f'<section class="service-group" id="{g["id"]}" aria-labelledby="{g["id"]}-title">\n'
-            f'  <h2 id="{g["id"]}-title">{e(g["heading"], quote=False)}</h2>\n'
-            f'  <div class="service-group__lead">\n{_indent(render_text(g["lead"]), 4)}\n  </div>\n'
-            f'  <div class="service-grid">\n{_indent(_service_cards(g), 2)}\n  </div>\n'
+            f'<section class="service-group{" service-group--lead" if lead else ""}" id="{g["id"]}" '
+            f'aria-labelledby="{g["id"]}-title">\n'
+            f'  <div class="service-group__head"><span class="service-group__num" aria-hidden="true">{n:02d}</span>'
+            f'<h2 id="{g["id"]}-title">{e(g["heading"], quote=False)}</h2>{tag}</div>\n'
+            f'  <div class="service-grid">\n{_indent(_service_tiles(g), 2)}\n  </div>{cta}\n'
             '</section>')
     return _indent("\n\n".join(sections), 4)
+
+
+def _audit_section(services, site):
+    """The free audit offer and its form. Web3Forms emails each request to Mogdho. With JavaScript, script.js
+    sends it in the background (data-audit-form); without it, the form posts straight to Web3Forms."""
+    audit = services["audit"]
+    points = "\n".join(f"          <li>{inline(p)}</li>" for p in audit["points"])
+    return f'''
+    <section class="audit" id="audit" aria-labelledby="audit-title">
+      <div class="audit__offer">
+        <h2 id="audit-title">{e(audit["heading"], quote=False)}</h2>
+        <p>{inline(audit["lead"])}</p>
+        <ul>
+{points}
+        </ul>
+        <p>Prefer chatting? <a href="{e(site["contact"]["whatsapp"])}">Message me on WhatsApp</a>
+          or <a href="mailto:{e(site["contact"]["email"])}">send an email</a>.</p>
+      </div>
+      <form class="audit__form" action="{WEB3FORMS_URL}" method="post" data-audit-form>
+        <input type="hidden" name="access_key" value="{WEB3FORMS_KEY}">
+        <input type="hidden" name="subject" value="New SEO audit request from mogdhopaul.com">
+        <input type="hidden" name="from_name" value="mogdhopaul.com">
+        <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label for="audit-name">Your name</label>
+        <input id="audit-name" type="text" name="name" autocomplete="name" required>
+        <label for="audit-email">Email</label>
+        <input id="audit-email" type="email" name="email" autocomplete="email" required>
+        <label for="audit-website">Website address</label>
+        <input id="audit-website" type="url" name="website" placeholder="https://" inputmode="url" required>
+        <label for="audit-message">What would you like to improve? <span class="audit__optional">(optional)</span></label>
+        <textarea id="audit-message" name="message" rows="3"></textarea>
+        <p class="audit__actions"><button class="button" type="submit">Send my audit request</button></p>
+        <p class="audit__note" data-audit-status aria-live="polite">Your details are only used to reply to you.</p>
+      </form>
+    </section>'''
 
 
 def _reviews(reviews):
@@ -678,12 +732,30 @@ def services_jsonld(services):
 
 
 def _services_page(services, site):
+    case = services["case_study"]
     return _template("services").substitute(
-        intro=_indent(render_text(services["intro"]), 6), groups=_service_groups(services),
-        case_heading=e(services["case_study"]["heading"], quote=False),
-        case_text=_indent(render_text(services["case_study"]["text"]), 6),
-        reviews=_reviews(services["reviews"]), faq=faq_section(services["faq"]),
-        whatsapp=e(site["contact"]["whatsapp"]), email=e(site["contact"]["email"]))
+        shift_heading=e(services["shift"]["heading"], quote=False), shift_text=inline(services["shift"]["text"]),
+        groups=_service_groups(services),
+        steps="\n".join(f'      <li><b>{e(s["title"], quote=False)}</b> {inline(s["text"])}</li>'
+                        for s in services["steps"]),
+        case_heading=e(case["heading"], quote=False), case_text=inline(case["text"]),
+        case_points="\n".join(f"        <li>{CHECK_ICON}{inline(p)}</li>" for p in case["points"]),
+        reviews=_reviews(services["reviews"]), audit=_audit_section(services, site),
+        faq=faq_section(services["faq"]))
+
+
+def _services_cover(services):
+    badges = "".join(f"<li>{e(b, quote=False)}</li>" for b in services["badges"])
+    return _indent(
+        '<div class="cover__body">\n'
+        '  <div>\n'
+        '    <h1 class="cover__name">SEO services</h1>\n'
+        '    <p class="cover__lead">Get found on Google, and inside the answers people get from ChatGPT, '
+        'Gemini and Copilot.</p>\n'
+        '    <p class="cover__actions"><a class="button" href="#audit">Get a free SEO audit</a></p>\n'
+        f'    <ul class="badges">{badges}</ul>\n'
+        '  </div>\n'
+        '</div>', 6)
 
 
 def _post_cover(post, name="og.jpg"):
@@ -1062,7 +1134,8 @@ def build(root=None):
         pages[rel] = _template("base").substitute(
             title=e(title), description=e(description), canonical=f"{SITE}{path}", og_type=og_type,
             jsonld=jsonld, cover_class="" if page == "home" else " cover--short", nav=_indent(_nav(path), 12),
-            css_v=css_v, js_v=js_v, cover=_cover(page, site, v, posts), image=_og_image(rel, fallback),
+            css_v=css_v, js_v=js_v, image=_og_image(rel, fallback),
+            cover=_services_cover(content["services"]) if page == "services" else _cover(page, site, v, posts),
             main=_main_block(page, content).rstrip("\n"), whatsapp=e(site["contact"]["whatsapp"]),
             email=e(site["contact"]["email"]), profiles=profiles, popup=_newsletter_popup(page),
         )

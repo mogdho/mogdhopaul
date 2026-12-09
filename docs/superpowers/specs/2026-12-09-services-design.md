@@ -141,6 +141,33 @@ colours, fonts and spacing.
 - FAQ visible questions match `FAQPage`.
 - The usual page rules (title, description, canonical, banned strings) through `CommonPageRules`.
 
+## Revision 2: easy to scan, with a free audit form (approved from mockup v2)
+
+Mogdho's feedback on v1: too much to read; a client won't read paragraphs. The approved mockup
+(`.superpowers/mockups/services-v2.html`, button option A) replaces the page body:
+
+1. **Cover:** H1 "SEO services", a one-line lead, a **Get a free SEO audit** button (jumps to `#audit`) and
+   three badges: AEO & GEO focus · Remote, worldwide · Plain-language reports.
+2. **Search has changed:** a heading, one sentence and two drawn panels: "Then: ten blue links" (grey
+   bars) and "Now: one AI answer" (a question bubble and an answer list with "Your business" first).
+3. **Five numbered groups** (stamp-style 01–05; the first marked "Main focus", three tiles per row on
+   wide screens). Each tile: the name and a one-line `short` outcome; the problem / what I do / what you
+   get text folds away under "How I do it". The group leads are dropped; AEO and GEO are explained in
+   the FAQ.
+4. Under group 02, a **Get a free audit** button in the site's amber red (option A), jumping to `#audit`.
+5. **How it works:** three numbered steps.
+6. **Case study:** one sentence and four check-mark points.
+7. Reviews (unchanged: only real ones, hidden while there are none).
+8. **Free SEO audit** (`#audit`): what the client gets (three points), a WhatsApp link, and a form sent
+   through **Web3Forms** (access key `14347dd3-ecd3-4ba4-a9f7-9bee6e5f161b`, public by design): name,
+   email, website (all required), what to improve (optional), a hidden spam trap, and a fixed subject
+   line. With JavaScript it sends in the background and shows the result in place (like the newsletter);
+   without it, the form posts straight to Web3Forms. A line says the details are only used to reply.
+9. FAQ, as before.
+
+The text shown before anyone clicks drops from about 1,400 words to about 250. All button colours stay
+the site's amber red.
+
 ## Calls made by Claude (for Mogdho to check)
 
 - The home page is not changed; the menu link is the way in.

@@ -89,16 +89,21 @@ class FaqValidate(unittest.TestCase):
 
 
 def a_service(sid="ai-seo"):
-    return {"id": sid, "name": "AI SEO", "problem": "A problem.", "work": "What I do.", "result": "What you get."}
+    return {"id": sid, "name": "AI SEO", "short": "Get mentioned by AI assistants.", "problem": "A problem.",
+            "work": "What I do.", "result": "What you get."}
 
 
 class ServicesValidate(unittest.TestCase):
     def setUp(self):
         self.c = copy.deepcopy(load_content(ROOT))
         self.c["services"] = {
-            "intro": "Intro.",
-            "groups": [{"id": "ai-search", "heading": "AI answers", "lead": "Lead.", "services": [a_service()]}],
-            "case_study": {"heading": "This site", "text": "Text."},
+            "badges": ["AEO focus"],
+            "shift": {"heading": "Search has changed", "text": "People ask AI now."},
+            "groups": [{"id": "ai-search", "heading": "AI answers", "services": [a_service()]}],
+            "steps": [{"title": "Free audit", "text": "A."}, {"title": "Plan", "text": "B."},
+                      {"title": "Fixes", "text": "C."}],
+            "case_study": {"heading": "This site", "text": "Text.", "points": ["One point."]},
+            "audit": {"heading": "Get a free SEO audit", "lead": "Tell me your website.", "points": ["One."]},
             "reviews": [], "faq": []}
         self.s = self.c["services"]
 
@@ -114,12 +119,28 @@ class ServicesValidate(unittest.TestCase):
     def test_sample_setup_is_valid(self):
         validate(self.c)
 
+    def test_service_needs_short(self):
+        del self.s["groups"][0]["services"][0]["short"]
+        self.assertRejects(r"services\.groups\[0\]\.services\[0\]\.short")
+
+    def test_three_steps(self):
+        self.s["steps"].pop()
+        self.assertRejects(r"services\.steps: .*3")
+
+    def test_case_study_points_list(self):
+        self.s["case_study"]["points"] = "x"
+        self.assertRejects(r"services\.case_study\.points")
+
+    def test_audit_points_list(self):
+        self.s["audit"]["points"] = "x"
+        self.assertRejects(r"services\.audit\.points")
+
     def test_service_needs_result(self):
         del self.s["groups"][0]["services"][0]["result"]
         self.assertRejects(r"services\.groups\[0\]\.services\[0\]\.result")
 
     def test_duplicate_id(self):
-        self.s["groups"].append({"id": "speed", "heading": "Speed", "lead": "Lead.", "services": [a_service()]})
+        self.s["groups"].append({"id": "speed", "heading": "Speed", "services": [a_service()]})
         self.assertRejects("twice")
 
     def test_id_must_be_slug(self):
@@ -148,8 +169,8 @@ class ServicesValidate(unittest.TestCase):
         self.assertRejects(r"services\.reviews\[0\]\.source")
 
     def test_html_refused(self):
-        self.s["groups"][0]["lead"] = "A <b>lead</b>."
-        self.assertRejects(r"services\.groups\[0\]\.lead: HTML")
+        self.s["shift"]["text"] = "A <b>lead</b>."
+        self.assertRejects(r"services\.shift\.text: HTML")
 
 
 class ServicesContent(unittest.TestCase):
@@ -165,11 +186,14 @@ class ServicesContent(unittest.TestCase):
         self.cards = [c for g in self.s["groups"] for c in g["services"]]
 
     def all_text(self):
-        parts = [self.s["intro"], self.s["case_study"]["heading"], self.s["case_study"]["text"]]
+        parts = [*self.s["badges"], self.s["shift"]["heading"], self.s["shift"]["text"],
+                 self.s["case_study"]["heading"], self.s["case_study"]["text"], *self.s["case_study"]["points"],
+                 self.s["audit"]["heading"], self.s["audit"]["lead"], *self.s["audit"]["points"]]
+        parts += [x for step in self.s["steps"] for x in (step["title"], step["text"])]
         for g in self.s["groups"]:
-            parts += [g["heading"], g["lead"]]
+            parts += [g["heading"]]
         for c in self.cards:
-            parts += [c["name"], c["problem"], c["work"], c["result"]]
+            parts += [c["name"], c["short"], c["problem"], c["work"], c["result"]]
         for f in self.s["faq"]:
             parts += [f["q"], f["a"]]
         return parts
@@ -209,9 +233,18 @@ class ServicesContent(unittest.TestCase):
             self.assertNotIn("placeholder", text.lower(), text)
 
     def test_aeo_and_geo_explained(self):
-        lead = self.s["intro"] + " " + self.s["groups"][0]["lead"]
-        self.assertIn("AEO", lead)
-        self.assertIn("GEO", lead)
+        faq = " ".join(f["q"] + " " + f["a"] for f in self.s["faq"])
+        self.assertIn("AEO", faq)
+        self.assertIn("GEO", faq)
+
+    def test_short_lines_are_short(self):
+        for c in self.cards:
+            self.assertTrue(4 <= word_count(c["short"]) <= 14, f"{c['id']}: {c['short']}")
+
+    def test_three_badges_four_points(self):
+        self.assertEqual(len(self.s["badges"]), 3)
+        self.assertEqual(len(self.s["case_study"]["points"]), 4)
+        self.assertEqual(len(self.s["audit"]["points"]), 3)
 
     def test_faq_size(self):
         self.assertTrue(4 <= len(self.s["faq"]) <= 6)

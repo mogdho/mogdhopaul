@@ -365,7 +365,7 @@ class ServicesPage(FaqRules, CommonPageRules, unittest.TestCase):
             self.assertEqual(self.p.html.count(f'id="{sid}"'), 1, sid)
 
     def test_ai_answers_group_first(self):
-        first = re.search(r'<section class="service-group" id="([a-z0-9-]+)"', self.p.html).group(1)
+        first = re.search(r'<section class="service-group[^"]*" id="([a-z0-9-]+)"', self.p.html).group(1)
         self.assertEqual(first, "ai-search")
 
     def test_contact_has_whatsapp_and_email(self):
@@ -385,6 +385,49 @@ class ServicesPage(FaqRules, CommonPageRules, unittest.TestCase):
 
     def test_card_labels_read_with_a_pause(self):
         self.assertIn('The problem<span class="visually-hidden">:</span>', self.p.html)
+
+    def test_two_audit_buttons_cover_and_after_group_two(self):
+        buttons = [m.start() for m in re.finditer(r'<a class="button" href="#audit"', self.p.html)]
+        self.assertEqual(len(buttons), 2)
+        self.assertLess(buttons[0], self.p.html.index('<main'))
+        self.assertLess(self.p.html.index('id="site-health"'), buttons[1])
+        self.assertLess(buttons[1], self.p.html.index('id="speed"'))
+
+    def test_tiles_show_short_line_and_fold_details(self):
+        for g in _SERVICES["groups"]:
+            for s in g["services"]:
+                tile = re.search(rf'<article class="service" id="{s["id"]}">(.*?)</article>', self.p.html, re.S).group(1)
+                self.assertIn(html.escape(s["short"], quote=False), tile)
+                details = re.search(r"<details.*?</details>", tile, re.S).group(0)
+                for label in ("The problem", "What I do", "What you get"):
+                    self.assertIn(label, details)
+
+    def test_first_group_marked_main_focus(self):
+        self.assertIn('class="service-group service-group--lead" id="ai-search"', self.p.html)
+        self.assertEqual(self.p.html.count("Main focus"), 1)
+
+    def test_steps_and_case_study_points(self):
+        steps = re.search(r'<ol class="steps">(.*?)</ol>', self.p.html, re.S).group(1)
+        self.assertEqual(steps.count("<li>"), 3)
+        checks = re.search(r'<ul class="checks">(.*?)</ul>', self.p.html, re.S).group(1)
+        self.assertEqual(checks.count("<li>"), 4)
+        self.assertNotIn("✓", self.p.html)  # check marks are drawn, never the emoji-range character
+
+    def test_audit_form_posts_to_web3forms(self):
+        form = re.search(r'<form[^>]*data-audit-form.*?</form>', self.p.html, re.S).group(0)
+        self.assertIn('action="https://api.web3forms.com/submit"', form)
+        self.assertIn('method="post"', form)
+        self.assertIn('name="access_key" value="14347dd3-ecd3-4ba4-a9f7-9bee6e5f161b"', form)
+        for name in ("name", "email", "website"):
+            field = re.search(rf'<input[^>]*name="{name}"[^>]*>', form).group(0)
+            self.assertIn("required", field, name)
+            field_id = re.search(r'id="([^"]+)"', field).group(1)
+            self.assertIn(f'<label for="{field_id}"', form, name)
+        self.assertRegex(form, r'<textarea[^>]*name="message"')
+        trap = re.search(r'<input[^>]*name="botcheck"[^>]*>', form).group(0)
+        self.assertIn('tabindex="-1"', trap)
+        self.assertRegex(form, r'data-audit-status[^>]*aria-live="polite"')
+        self.assertIn('id="audit"', self.p.html)
 
     def test_no_review_markup(self):
         text = json.dumps(self.p.jsonld)

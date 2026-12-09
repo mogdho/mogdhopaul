@@ -1,17 +1,38 @@
-    <div class="prose services-intro">
-$intro
-    </div>
+    <section class="shift" aria-labelledby="shift-title">
+      <div>
+        <h2 id="shift-title">$shift_heading</h2>
+        <p class="shift__note">$shift_text</p>
+      </div>
+      <div class="shift__panes" aria-hidden="true">
+        <div class="pane">
+          <p class="pane__tag">Then: ten blue links</p>
+          <div class="bar bar--link"></div><div class="bar"></div><div class="bar bar--80"></div>
+          <div class="bar bar--link"></div><div class="bar"></div><div class="bar bar--70"></div>
+          <div class="bar bar--link"></div><div class="bar bar--90"></div>
+        </div>
+        <div class="pane pane--now">
+          <p class="pane__tag">Now: one AI answer</p>
+          <p class="pane__ask">Who's a good SEO consultant for my small shop?</p>
+          <div class="pane__answer">Here are a few worth a look:
+            <ol><li class="pane__you">Your business</li><li>A competitor</li><li>Another competitor</li></ol>
+          </div>
+        </div>
+      </div>
+    </section>
 
 $groups
 
+    <h2>How it works</h2>
+    <ol class="steps">
+$steps
+    </ol>
+
     <section class="case-study" aria-labelledby="case-study-title">
       <h2 id="case-study-title">$case_heading</h2>
-$case_text
+      <p>$case_text</p>
+      <ul class="checks">
+$case_points
+      </ul>
     </section>
-$reviews$faq
-
-    <section class="contact-cta" aria-labelledby="contact-title">
-      <h2 id="contact-title">Tell me about your site</h2>
-      <p>Send me your website address and what you'd like to change. I'll take a look and reply with what I'd do first.</p>
-      <p class="contact-cta__actions"><a class="button" href="$whatsapp">Message me on WhatsApp</a> <a href="mailto:$email">or send an email</a></p>
-    </section>
+$reviews
+$audit$faq

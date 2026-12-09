@@ -241,9 +241,30 @@ def _check_slug(value, field, seen):
     seen.add(value)
 
 
+def _check_text_list(values, field):
+    if not isinstance(values, list):
+        raise ContentError(f"{field}: must be a list")
+    for i, value in enumerate(values):
+        _check_text(value, f"{field}[{i}]")
+
+
 def _validate_services(services):
-    """content/services.json: SEO services in groups, a case study, real reviews only, and questions."""
-    _check_text(_get(services, "intro", "services.intro"), "services.intro")
+    """content/services.json: badges, the "search has changed" note, SEO services in groups, three steps,
+    a case study, the free audit offer, real reviews only, and questions."""
+    _check_text_list(_get(services, "badges", "services.badges"), "services.badges")
+    shift = _get(services, "shift", "services.shift")
+    for key in ("heading", "text"):
+        _check_text(_get(shift, key, f"services.shift.{key}"), f"services.shift.{key}")
+    steps = _get(services, "steps", "services.steps")
+    if not isinstance(steps, list) or len(steps) != 3:
+        raise ContentError("services.steps: must be a list of exactly 3 steps")
+    for i, step in enumerate(steps):
+        for key in ("title", "text"):
+            _check_text(_get(step, key, f"services.steps[{i}].{key}"), f"services.steps[{i}].{key}")
+    audit = _get(services, "audit", "services.audit")
+    for key in ("heading", "lead"):
+        _check_text(_get(audit, key, f"services.audit.{key}"), f"services.audit.{key}")
+    _check_text_list(_get(audit, "points", "services.audit.points"), "services.audit.points")
     groups = _get(services, "groups", "services.groups")
     if not isinstance(groups, list):
         raise ContentError("services.groups: must be a list")
@@ -251,19 +272,19 @@ def _validate_services(services):
     for g, group in enumerate(groups):
         f = f"services.groups[{g}]"
         _check_slug(_get(group, "id", f"{f}.id"), f"{f}.id", ids)
-        for key in ("heading", "lead"):
-            _check_text(_get(group, key, f"{f}.{key}"), f"{f}.{key}")
+        _check_text(_get(group, "heading", f"{f}.heading"), f"{f}.heading")
         items = _get(group, "services", f"{f}.services")
         if not isinstance(items, list):
             raise ContentError(f"{f}.services: must be a list")
         for s, service in enumerate(items):
             sf = f"{f}.services[{s}]"
             _check_slug(_get(service, "id", f"{sf}.id"), f"{sf}.id", ids)
-            for key in ("name", "problem", "work", "result"):
+            for key in ("name", "short", "problem", "work", "result"):
                 _check_text(_get(service, key, f"{sf}.{key}"), f"{sf}.{key}")
     case = _get(services, "case_study", "services.case_study")
     for key in ("heading", "text"):
         _check_text(_get(case, key, f"services.case_study.{key}"), f"services.case_study.{key}")
+    _check_text_list(_get(case, "points", "services.case_study.points"), "services.case_study.points")
     reviews = _get(services, "reviews", "services.reviews")
     if not isinstance(reviews, list):
         raise ContentError("services.reviews: must be a list")
