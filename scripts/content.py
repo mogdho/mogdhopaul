@@ -29,6 +29,7 @@ IDENTITY_BANNED = re.compile(r"video editor|motion designer|bucharest", re.I)
 TOPICS = {"windows": "Windows", "chrome": "Chrome", "money": "Money", "other": "Life"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SUMMARY_MAX = 140
+FAQ_ANSWER_MAX_WORDS = 80
 SEO_TITLE_MAX = 56  # plus " | Mogdho Paul" = 70, about what Google shows
 
 
@@ -197,6 +198,33 @@ def validate(content):
             raise ContentError(f"{f}.focus: must be x and y from 0 to 100")
 
     _validate_posts(content.get("posts", []))
+    _validate_faq(_get(content, "faq", "faq"))
+
+
+def _validate_faq_list(entries, field):
+    if not isinstance(entries, list):
+        raise ContentError(f"{field}: must be a list of questions")
+    seen = set()
+    for i, entry in enumerate(entries):
+        f = f"{field}[{i}]"
+        q, a = _get(entry, "q", f"{f}.q"), _get(entry, "a", f"{f}.a")
+        _check_text(q, f"{f}.q")
+        _check_text(a, f"{f}.a")
+        if word_count(a) > FAQ_ANSWER_MAX_WORDS:
+            raise ContentError(f"{f}.a: keep the answer to {FAQ_ANSWER_MAX_WORDS} words")
+        if q.strip().lower() in seen:
+            raise ContentError(f"{f}.q: the same question is there twice")
+        seen.add(q.strip().lower())
+
+
+def _validate_faq(faq):
+    """content/faq.json: questions about Mogdho Paul, and questions per tool page (keys checked in build_site)."""
+    _validate_faq_list(_get(faq, "about", "faq.about"), "faq.about")
+    tools = _get(faq, "tools", "faq.tools")
+    if not isinstance(tools, dict):
+        raise ContentError("faq.tools: must map each tool page to its questions")
+    for slug, entries in tools.items():
+        _validate_faq_list(entries, f"faq.tools.{slug}")
 
 
 def _validate_posts(posts):
@@ -240,7 +268,7 @@ def _is_focus(focus):
 def load_content(root):
     root = Path(root)
     content = {}
-    for name in ("site", "projects", "photos", "posts"):
+    for name in ("site", "projects", "photos", "posts", "faq"):
         try:
             content[name] = json.loads((root / "content" / f"{name}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:

@@ -46,6 +46,47 @@ class RenderArticle(unittest.TestCase):
         self.assertNotIn('href="javascript', out)
 
 
+class FaqValidate(unittest.TestCase):
+    def setUp(self):
+        self.c = copy.deepcopy(load_content(ROOT))
+        self.c["faq"] = {"about": [{"q": "Who is he?", "a": "A developer."}], "tools": {}}
+
+    def assertRejects(self, pattern):
+        with self.assertRaisesRegex(ContentError, pattern):
+            validate(self.c)
+
+    def test_faq_loaded(self):
+        faq = load_content(ROOT)["faq"]
+        self.assertIn("about", faq)
+        self.assertIn("tools", faq)
+
+    def test_faq_entry_needs_q_and_a(self):
+        self.c["faq"]["about"] = [{"q": "Hi?"}]
+        self.assertRejects(r"faq\.about\[0\]\.a")
+
+    def test_faq_text_rules(self):
+        self.c["faq"]["about"][0]["a"] = "A <b>bold</b> answer."
+        self.assertRejects(r"faq\.about\[0\]\.a: HTML")
+
+    def test_faq_answer_word_limit(self):
+        self.c["faq"]["about"][0]["a"] = " ".join(["word"] * 80)
+        validate(self.c)
+        self.c["faq"]["about"][0]["a"] = " ".join(["word"] * 81)
+        self.assertRejects("80 words")
+
+    def test_faq_duplicate_question(self):
+        self.c["faq"]["tools"]["nn-tab"] = [{"q": "Is it free?", "a": "Yes."}, {"q": "is it FREE?", "a": "Yes."}]
+        self.assertRejects(r"faq\.tools\.nn-tab\[1\]\.q: .*twice")
+
+    def test_faq_tools_must_be_lists(self):
+        self.c["faq"]["tools"]["nn-tab"] = "x"
+        self.assertRejects(r"faq\.tools\.nn-tab")
+
+    def test_faq_missing(self):
+        del self.c["faq"]
+        self.assertRejects("faq")
+
+
 class Validate(unittest.TestCase):
     def setUp(self):
         self.c = copy.deepcopy(load_content(ROOT))
