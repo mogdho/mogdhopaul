@@ -233,11 +233,20 @@ SAMPLE_WHO = re.compile(r"\bsample\b|client name|lorem|your industry", re.I)
 SAMPLE_SAID = re.compile(r"lorem|sample (review|quote|text)|placeholder", re.I)
 
 
+# ids the Services page already uses for its own sections (templates/services.html, build_site.py and
+# the shared page chrome). A service or group with one of these would steal its jump target.
+SERVICES_PAGE_IDS = {"main", "audit", "audit-title", "shift-title", "case-study-title", "reviews-title",
+                     "faq-title", "nl-title", "nl-email", "audit-name", "audit-email", "audit-website",
+                     "audit-message"}
+
+
 def _check_slug(value, field, seen):
     if not isinstance(value, str) or not SLUG.match(value):
         raise ContentError(f"{field}: use lowercase letters, numbers and dashes, like chatgpt-seo")
     if value in seen:
         raise ContentError(f"{field}: the id {value!r} is used twice")
+    if value in SERVICES_PAGE_IDS:
+        raise ContentError(f"{field}: the id {value!r} is already used by the page; pick another")
     seen.add(value)
 
 
@@ -272,6 +281,8 @@ def _validate_services(services):
     for g, group in enumerate(groups):
         f = f"services.groups[{g}]"
         _check_slug(_get(group, "id", f"{f}.id"), f"{f}.id", ids)
+        if f"{group['id']}-title" in SERVICES_PAGE_IDS | ids:  # the group's heading gets the id <id>-title
+            raise ContentError(f"{f}.id: {group['id']}-title is already used by the page; pick another")
         _check_text(_get(group, "heading", f"{f}.heading"), f"{f}.heading")
         items = _get(group, "services", f"{f}.services")
         if not isinstance(items, list):

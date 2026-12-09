@@ -387,6 +387,15 @@ def faq_block(page):
     return next((d for d in Page(page).jsonld if d.get("@type") == "FAQPage"), None)
 
 
+class PlainText(unittest.TestCase):
+    def test_structured_data_gets_words_not_markdown(self):
+        services = {"groups": [{"id": "g", "services": [{"id": "s", "name": "S", "problem": "P.",
+                    "work": "I fix **titles**, `robots.txt` and [schema](https://schema.org/)."}]}]}
+        desc = build_site.services_jsonld(services)["hasOfferCatalog"]["itemListElement"][0]["itemOffered"]
+        self.assertEqual(desc["description"], "I fix titles, robots.txt and schema.")
+        self.assertEqual(build_site.plain_text("One **two**.\n\nThree."), "One two. Three.")
+
+
 class ServicesBuild(unittest.TestCase):
     setUp, edit = Main.setUp, Main.edit
     REVIEW = {"name": "Real Person", "field": "Shop", "project": "Website audit", "quote": "Clear and useful.",

@@ -143,6 +143,14 @@ class ServicesValidate(unittest.TestCase):
         self.s["groups"].append({"id": "speed", "heading": "Speed", "services": [a_service()]})
         self.assertRejects("twice")
 
+    def test_id_cannot_take_a_page_id(self):
+        # "audit" would steal the jump target of both "Get a free audit" buttons
+        self.s["groups"][0]["services"][0]["id"] = "audit"
+        self.assertRejects("used by the page")
+        self.s["groups"][0]["services"][0]["id"] = "ai-seo"
+        self.s["groups"][0]["id"] = "faq"          # its heading would get the id faq-title
+        self.assertRejects("used by the page")
+
     def test_id_must_be_slug(self):
         self.s["groups"][0]["services"][0]["id"] = "Chat GPT"
         self.assertRejects(r"services\.groups\[0\]\.services\[0\]\.id")

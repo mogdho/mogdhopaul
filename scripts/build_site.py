@@ -608,15 +608,21 @@ def faq_section(items, heading="Questions"):
             '    </section>')
 
 
+def plain_text(text):
+    """Content text as plain words for structured data: links keep only their words, **bold**, _em_ and
+    `code` lose their marks, and paragraphs join into one line."""
+    text = LINK.sub(r"\1", text)
+    text = re.sub(r"\*\*(.+?)\*\*|`([^`]+)`|(?<!\w)_(.+?)_(?!\w)", lambda m: next(g for g in m.groups() if g), text)
+    return " ".join(p.strip() for p in re.split(r"\n\s*\n", text) if p.strip())
+
+
 def faq_jsonld(items):
-    """The same questions as structured data. Answers are plain text: a link keeps only its words."""
+    """The same questions as structured data, with plain-text answers."""
     if not items:
         return None
-    def plain(text):
-        return " ".join(p.strip() for p in re.split(r"\n\s*\n", LINK.sub(r"\1", text)) if p.strip())
     return {"@context": "https://schema.org", "@type": "FAQPage",
             "mainEntity": [{"@type": "Question", "name": item["q"],
-                            "acceptedAnswer": {"@type": "Answer", "text": plain(item["a"])}} for item in items]}
+                            "acceptedAnswer": {"@type": "Answer", "text": plain_text(item["a"])}} for item in items]}
 
 
 SERVICE_PARTS = (("problem", "The problem"), ("work", "What I do"), ("result", "What you get"))
@@ -723,7 +729,7 @@ def services_jsonld(services):
     """The services as an offer catalogue. A Service (not ProfessionalService, which is a local-business type
     where provider isn't allowed). No review markup: Google ignores reviews a business marks up about itself."""
     offers = [{"@type": "Offer", "itemOffered": {
-                  "@type": "Service", "name": s["name"], "description": LINK.sub(r"\1", s["work"]),
+                  "@type": "Service", "name": s["name"], "description": plain_text(s["work"]),
                   "url": f"{SITE}/services/#{s['id']}"}}
               for g in services["groups"] for s in g["services"]]
     return {"@context": "https://schema.org", "@type": "Service", "name": "SEO services by Mogdho Paul",
