@@ -2138,6 +2138,69 @@ kbd {
   margin-bottom: var(--s3);
 }
 
+/* FAQ: questions on tool pages and the About page, ruled like a form, each folding open */
+.faq {
+  margin-block: var(--s7);
+  max-width: var(--measure);
+}
+
+.faq__item {
+  border-bottom: 1px solid var(--rule);
+}
+
+.faq__item:first-of-type {
+  border-top: 1px solid var(--rule);
+}
+
+.faq__item summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s4);
+  padding: var(--s4) 0;
+  color: var(--ink);
+  font: 600 1rem/1.4 var(--sans);
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq__item summary::after {
+  content: "+";
+  flex: none;
+  color: var(--stamp);
+  font: 400 1.4rem/1 var(--mono);
+}
+
+.faq__item[open] summary::after {
+  content: "\2212";
+}
+
+.faq__item summary:hover {
+  color: var(--stamp);
+}
+
+.faq__item summary:focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 2px;
+}
+
+.faq__answer {
+  padding-bottom: var(--s4);
+  color: var(--ink-soft);
+}
+
+.faq__answer p {
+  margin: 0 0 var(--s3);
+}
+
+.faq__answer p:last-child {
+  margin-bottom: 0;
+}
+
 /* Blog images: the cover at the top of a post, and thumbnails on the blog page */
 .post-cover {
   margin: 0 0 var(--s6);

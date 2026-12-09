@@ -52,6 +52,17 @@ class StyleRules(unittest.TestCase):
         for sel in (".section-head a", ".profile-links a", ".project h3 a"):
             self.assertRegex(self.css, re.escape(sel) + r"[^{]*\{[^}]*text-decoration: none")
 
+    def test_faq_styles(self):
+        # FAQ: a ruled list of questions that fold open, coloured only through the theme variables
+        rules = re.findall(r"([^{}]*\.faq[^{}]*)\{([^}]*)\}", self.css)
+        selectors = {" ".join(sel.split()) for sel, _ in rules}
+        for sel in (".faq__item", ".faq__item summary", ".faq__answer"):
+            self.assertIn(sel, selectors)
+        for _, body in rules:
+            self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,6}\b", body))
+        self.assertRegex(self.css, r"\.faq__item summary::-webkit-details-marker[^{]*\{[^}]*display: none")
+        self.assertRegex(self.css, r"\.faq__item summary:focus-visible")
+
     def test_gitignore_has_claude(self):
         self.assertIn(".claude/", (ROOT / ".gitignore").read_text())
 
