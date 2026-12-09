@@ -98,6 +98,13 @@ class StyleRules(unittest.TestCase):
         # real reviews keep their quote marks
         self.assertIn(".review blockquote p::before", self.css)
 
+    def test_newsletter_fits_phone_width(self):
+        # the footer form's column may shrink below the email field's natural width, or the
+        # Subscribe button pushes the page wider than a 390px phone
+        for sel in (r"\.newsletter", r"\.newsletter__form"):
+            base = re.search(r"(?m)^" + sel + r" \{([^}]*)\}", self.css).group(1)
+            self.assertIn("grid-template-columns: minmax(0, 1fr)", base, sel)
+
     def test_audit_form_makes_no_reply_time_promise(self):
         self.assertNotIn("two days", self.js)
 

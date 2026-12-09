@@ -706,6 +706,7 @@ main {
 /* newsletter signup at the top of the back cover: white field and red button on blue */
 .newsletter {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);  /* lets the form shrink to a phone's width */
   gap: var(--s4);
   margin-bottom: var(--s6);
   padding-bottom: var(--s6);
@@ -738,6 +739,7 @@ main {
 
 .newsletter__form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);  /* never wider than the column, so the button stays on screen */
   gap: var(--s3);
 }
 
