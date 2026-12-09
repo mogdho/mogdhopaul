@@ -2138,37 +2138,167 @@ kbd {
   margin-bottom: var(--s3);
 }
 
-/* Services: groups of print-style cards, a case study, real reviews and a contact box */
-.services-intro {
-  margin-bottom: var(--s7);
+/* Services: a page to scan in a minute. Short tiles with the full story folded away, a picture of how
+   search changed, three steps, a check-marked case study and the free audit form. */
+.cover__actions {
+  margin: var(--s5) 0 0;
 }
 
-.service-group {
-  margin-block: var(--s8);
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: var(--s4) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.service-group__lead {
+.badges li {
+  padding: var(--s1) var(--s3);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font: 400 0.85rem/1.4 var(--mono);
+  letter-spacing: 0.04em;
+}
+
+.shift {
+  display: grid;
+  gap: var(--s5);
+  margin-block: var(--s7);
+}
+
+.shift h2 {
+  margin-bottom: var(--s2);
+}
+
+.shift__note {
   max-width: var(--measure);
-  margin-bottom: var(--s5);
   color: var(--ink-soft);
 }
 
-/* the AI answers group leads the page: its explanation sits in a note box */
-#ai-search .service-group__lead {
-  padding: var(--s4) var(--s5);
-  border-left: 3px solid var(--stamp);
+.shift__panes {
+  display: grid;
+  gap: var(--s4);
+}
+
+.pane {
+  padding: var(--s5);
+  border: 1px solid var(--rule-on-print);
+  border-radius: 8px;
+  background: var(--print);
+  color: var(--ink-on-print);
+  box-shadow: var(--shadow);
+}
+
+.pane--now {
+  border: 2px solid var(--stamp-on-print);
+}
+
+.pane__tag {
+  margin: 0;
+  color: var(--soft-on-print);
+  font: 400 0.8rem/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pane--now .pane__tag {
+  color: var(--stamp-on-print);
+}
+
+.bar {
+  height: 10px;
+  margin: 10px 0;
+  border-radius: 5px;
+  background: var(--rule-on-print);
+}
+
+.bar--link {
+  width: 55%;
+  height: 8px;
+  background: color-mix(in srgb, var(--stamp-on-print) 35%, var(--print));
+}
+
+.bar--70 { width: 70%; }
+.bar--80 { width: 80%; }
+.bar--90 { width: 90%; }
+
+.pane__ask {
+  display: inline-block;
+  margin: var(--s3) 0;
+  padding: var(--s2) var(--s3);
+  border-radius: 14px 14px 14px 4px;
+  background: color-mix(in srgb, var(--rule-on-print) 50%, var(--print));
+  font-size: 0.95rem;
+}
+
+.pane__answer {
+  padding: var(--s3);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--rule-on-print) 50%, var(--print));
+  font-size: 0.95rem;
+}
+
+.pane__answer ol {
+  margin: var(--s2) 0 0;
+  padding-left: 1.3rem;
+}
+
+.pane__you {
+  color: var(--stamp-on-print);
+  font-weight: 700;
+}
+
+.service-group {
+  margin-block: var(--s7);
+}
+
+.service-group__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+}
+
+.service-group__head h2 {
+  margin: 0;
+}
+
+.service-group__num {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2px solid var(--stamp);
+  border-radius: 50%;
+  color: var(--stamp);
+  font: 400 1rem/1 var(--mono);
+  transform: rotate(-6deg);
+}
+
+.service-group__tag {
+  padding: 2px var(--s2);
   border-radius: 4px;
-  background: var(--paper-deep);
-  color: var(--ink);
+  background: var(--button);
+  color: var(--on-button);
+  font: 400 0.75rem/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.service-group__cta {
+  margin: var(--s5) 0 0;
 }
 
 .service-grid {
   display: grid;
-  gap: var(--s5);
+  gap: var(--s4);
 }
 
 .service {
-  padding: var(--s5);
+  padding: var(--s4) var(--s5);
   border: 1px solid var(--rule-on-print);
   border-radius: 8px;
   background: var(--print);
@@ -2178,25 +2308,41 @@ kbd {
 }
 
 .service h3 {
-  margin: 0 0 var(--s3);
+  margin: 0 0 var(--s1);
   color: var(--ink-on-print);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
 }
 
-.service p {
-  margin: 0 0 var(--s3);
+.service__short {
+  margin: 0;
   color: var(--soft-on-print);
 }
 
-.service p:last-child {
-  margin-bottom: 0;
+.service__more {
+  margin-top: var(--s3);
+}
+
+.service__more summary {
+  color: var(--stamp-on-print);
+  font: 600 0.9rem/1.4 var(--sans);
+  cursor: pointer;
+}
+
+.service__more summary:focus-visible {
+  outline: 2px solid var(--stamp-on-print);
+  outline-offset: 2px;
+}
+
+.service__more p {
+  margin: var(--s2) 0 0;
+  color: var(--soft-on-print);
+  font-size: 0.95rem;
 }
 
 .service__label {
   display: block;
-  margin-bottom: var(--s1);
   color: var(--stamp-on-print);
-  font: 400 0.8rem/1.2 var(--mono);
+  font: 400 0.75rem/1.4 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2206,9 +2352,45 @@ kbd {
   outline-offset: 4px;
 }
 
+.service-steps {
+  display: grid;
+  gap: var(--s4);
+  margin: var(--s4) 0 var(--s7);
+  padding: 0;
+  list-style: none;
+  counter-reset: service-step;
+}
+
+.service-steps li {
+  position: relative;
+  padding: var(--s4) var(--s4) var(--s4) 4.2rem;
+  border-radius: 8px;
+  background: var(--paper-deep);
+}
+
+.service-steps li::before {
+  content: counter(service-step);
+  counter-increment: service-step;
+  position: absolute;
+  top: var(--s4);
+  left: var(--s4);
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--stamp);
+  color: var(--paper);
+  font: 400 1.2rem/1 var(--serif);
+}
+
+.service-steps b {
+  display: block;
+}
+
 .case-study {
   max-width: var(--measure);
-  margin-block: var(--s8);
+  margin-block: var(--s7);
   padding: var(--s5) var(--s6);
   border: 4px double var(--stamp);
   border-radius: 8px;
@@ -2218,8 +2400,28 @@ kbd {
   margin-top: 0;
 }
 
+.checks {
+  display: grid;
+  gap: var(--s2);
+  padding: 0;
+  list-style: none;
+}
+
+.checks li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+}
+
+.checks__icon {
+  position: relative;
+  top: 2px;
+  flex: none;
+  color: var(--stamp);
+}
+
 .reviews {
-  margin-block: var(--s8);
+  margin-block: var(--s7);
 }
 
 .review {
@@ -2236,39 +2438,70 @@ kbd {
   font-style: italic;
 }
 
-.review blockquote p::before {
-  content: "\201C";
-  color: var(--stamp);
-}
-
-.review blockquote p::after {
-  content: "\201D";
-  color: var(--stamp);
-}
-
 .review figcaption {
   color: var(--ink-soft);
   font-size: 0.95rem;
 }
 
-.contact-cta {
-  max-width: var(--measure);
-  margin-block: var(--s8) var(--s6);
+.audit {
+  display: grid;
+  gap: var(--s6);
+  margin-block: var(--s7);
   padding: var(--s6);
   border-radius: 8px;
   background: var(--paper-deep);
+  scroll-margin-top: var(--s5);
 }
 
-.contact-cta h2 {
+.audit h2 {
   margin-top: 0;
 }
 
-.contact-cta__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s4);
-  margin-bottom: 0;
+.audit ul {
+  padding-left: 1.2rem;
+  color: var(--ink-soft);
+}
+
+.audit__form {
+  display: grid;
+  gap: var(--s2);
+}
+
+.audit__form label {
+  margin-top: var(--s2);
+  font: 600 0.95rem/1.4 var(--sans);
+}
+
+.audit__form input,
+.audit__form textarea {
+  width: 100%;
+  padding: var(--s3);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.4 var(--sans);
+}
+
+.audit__form input:focus-visible,
+.audit__form textarea:focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 1px;
+}
+
+.audit__optional,
+.audit__note {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.audit__actions {
+  margin: var(--s3) 0 0;
+}
+
+.audit__note {
+  margin: 0;
+  font-size: 0.9rem;
 }
 
 @media (min-width: 48rem) {
@@ -2276,13 +2509,24 @@ kbd {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  #ai-search .service:first-child {
+  .service-group--lead .service-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .service:only-child {
     grid-column: 1 / -1;
   }
 
-  /* a group with a single card (Link building) uses the whole row */
-  .service:only-child {
-    grid-column: 1 / -1;
+  .shift__panes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .service-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .audit {
+    grid-template-columns: 1fr 1.2fr;
   }
 }
 

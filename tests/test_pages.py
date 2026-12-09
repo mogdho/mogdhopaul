@@ -407,7 +407,7 @@ class ServicesPage(FaqRules, CommonPageRules, unittest.TestCase):
         self.assertEqual(self.p.html.count("Main focus"), 1)
 
     def test_steps_and_case_study_points(self):
-        steps = re.search(r'<ol class="steps">(.*?)</ol>', self.p.html, re.S).group(1)
+        steps = re.search(r'<ol class="service-steps">(.*?)</ol>', self.p.html, re.S).group(1)
         self.assertEqual(steps.count("<li>"), 3)
         checks = re.search(r'<ul class="checks">(.*?)</ul>', self.p.html, re.S).group(1)
         self.assertEqual(checks.count("<li>"), 4)

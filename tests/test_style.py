@@ -67,17 +67,34 @@ class StyleRules(unittest.TestCase):
         self.assertRegex(self.css, r'\.faq__item\[open\] summary::after \{[^}]*content: "\\2212" / "";')
 
     def test_services_styles(self):
-        # Services: print-style cards, real-only reviews and a contact box, coloured only through theme variables
-        rules = re.findall(r"([^{}]*\.(?:service|review|contact-cta|case-study)[^{}]*)\{([^}]*)\}", self.css)
+        # Services v2: short tiles, the "search has changed" panes, steps, check marks and the audit form,
+        # coloured only through theme variables
+        rules = re.findall(r"([^{}]*\.(?:service|review|case-study|shift|pane|checks|audit|badges)[^{}]*)"
+                           r"\{([^}]*)\}", self.css)
         selectors = {" ".join(sel.split()) for sel, _ in rules}
-        for sel in (".service", ".service h3", ".service__label", ".review", ".contact-cta"):
+        for sel in (".service", ".service h3", ".service__label", ".service__short", ".service-group--lead .service-grid",
+                    ".shift__panes", ".pane", ".service-steps", ".checks", ".audit", ".audit__form input, .audit__form textarea", ".badges",
+                    ".review"):
             self.assertIn(sel, selectors)
         for _, body in rules:
             self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,6}\b", body))
-        # one column on phones; the grid only widens from the 48rem breakpoint up
+        self.assertNotIn("#ai-search", self.css)  # style by class, not by a content id
+        self.assertNotIn(".contact-cta", self.css)  # v1 contact box is gone
+        # one column on phones; grids only widen from the 48rem breakpoint up
         grid = re.search(r"(?<![\w-])\.service-grid \{([^}]*)\}", self.css).group(1)
         self.assertNotIn("repeat(", grid)
-        self.assertRegex(self.css, r"@media \(min-width: 48rem\) \{\s*\.service-grid \{[^}]*repeat\(")
+        wide = re.search(r"@media \(min-width: 48rem\) \{\s*\.service-grid \{.*?\n\}", self.css, re.S).group(0)
+        for sel in (".shift__panes", ".service-steps", ".audit", ".service-group--lead .service-grid"):
+            self.assertIn(sel, wide)
+
+    def test_audit_form_sent_in_place(self):
+        # like the newsletter: post FormData to the form's action, keep the fields if it fails
+        block = self.js[self.js.index("[data-audit-form]"):]
+        block = block[:block.index("});\n});") + 7]
+        self.assertIn("fetch(form.action", block)
+        self.assertIn("new FormData(form)", block)
+        self.assertIn("form.reset()", block)
+        self.assertLess(block.index("form.reset()"), block.index(".catch("))
 
     def test_lone_service_card_spans_the_row(self):
         self.assertRegex(self.css, r"\.service:only-child \{\s*grid-column: 1 / -1;")

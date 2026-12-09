@@ -109,6 +109,32 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
+// Free SEO audit form on the Services page: send the request to Web3Forms in the background and show the
+// result in place. If it fails, the visitor keeps what they typed. Without JavaScript it posts normally.
+document.addEventListener('DOMContentLoaded', function () {
+  if (!window.fetch) return;
+  document.querySelectorAll('[data-audit-form]').forEach(function (form) {
+    var status = form.querySelector('[data-audit-status]');
+    var button = form.querySelector('button[type="submit"]');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (!data.success) throw new Error('rejected');
+          form.reset();
+          status.textContent = 'Thanks! Your request is on its way. I\'ll reply by email, usually within two days.';
+        })
+        .catch(function () {
+          status.textContent = 'That did not go through. Please try again, or message me on WhatsApp.';
+        })
+        .then(function () { button.disabled = false; });
+    });
+  });
+});
+
 // Newsletter popup on articles and project pages: opens once per device, when the reader is halfway
 // down the page. A centred dialog on wide screens; a small bar at the bottom on phones, so it never
 // covers the article (Google penalises full-screen popups on mobile).
