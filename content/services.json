@@ -1,16 +1,151 @@
 {
-  "intro": "Placeholder intro, replaced with the real copy before this goes live.",
+  "intro": "I'm Mogdho Paul, and I help websites get found: on Google, and now inside the answers people get from AI tools like ChatGPT, Gemini and Copilot. That second part is called AEO and GEO, and it's where I put most of my energy.\n\nI've done every service on this page in practice. Whatever your site needs, I'll tell you plainly what I'd fix first, and why.",
   "groups": [
     {
       "id": "ai-search",
       "heading": "Get found in AI answers",
-      "lead": "Placeholder lead.",
+      "lead": "More and more people ask ChatGPT, Gemini, Copilot or Google's AI Overviews instead of scrolling through links. AEO (answer engine optimization) makes your pages the clear answer to a question. GEO (generative engine optimization) helps AI tools understand and trust your business enough to mention it when they write an answer. Both build on good SEO; they don't replace it.",
       "services": [
-        {"id": "ai-seo", "name": "AI SEO", "problem": "Placeholder.", "work": "Placeholder.", "result": "Placeholder."}
+        {
+          "id": "ai-seo",
+          "name": "AI SEO",
+          "problem": "You rank on Google, but when someone asks an AI assistant for a recommendation in your field, your business isn't in the answer.",
+          "work": "I check how AI tools describe you today, then make your business easy to understand and verify: who you are, what you offer and where, said the same way on your site and across the web. I add structured data, write clear answers to the questions your customers ask, and fix pages AI tools can't read.",
+          "result": "A plan, and the fixes behind it, so AI tools can find you, trust you and mention you."
+        },
+        {
+          "id": "google-ai-overviews",
+          "name": "Google AI Overviews",
+          "problem": "Google now answers many searches with an AI summary at the top, and your page isn't one of the sources it links to.",
+          "work": "AI Overviews draw on pages Google has already indexed and trusts. I find the questions in your field that bring up a summary, then shape your pages to answer each one early and in plain words, with headings, lists and FAQ markup that Google can lift.",
+          "result": "Pages built to be quoted in the summary, not just listed somewhere below it."
+        },
+        {
+          "id": "chatgpt-seo",
+          "name": "ChatGPT SEO",
+          "problem": "Customers ask ChatGPT which provider to choose, and it names your competitors instead of you.",
+          "work": "ChatGPT answers from what it learned in training and, more and more often, from live web searches. Both reward a business that is described consistently in many places. I tidy up how you appear on your site, your profiles, directories and articles, and make sure ChatGPT's search can reach and read your pages.",
+          "result": "A clear, consistent picture of your business that gives ChatGPT good reasons to mention you."
+        },
+        {
+          "id": "gemini-seo",
+          "name": "Gemini SEO",
+          "problem": "Gemini is built into Android, Chrome and Google's apps, and when people ask it about your kind of business, you're missing.",
+          "work": "Gemini leans on Google Search and on what Google knows about businesses. I strengthen the parts it reads: your Google Business Profile, your indexed pages, the reviews you've earned, and the facts about you that Google can confirm from more than one place.",
+          "result": "Your business shows up correctly wherever people meet Google's assistant."
+        },
+        {
+          "id": "copilot-seo",
+          "name": "Copilot SEO",
+          "problem": "Copilot sits inside Windows, Edge and Bing, and it never brings up your website.",
+          "work": "Copilot finds its sources through Bing, which many SEO plans forget about. I set up Bing Webmaster Tools, submit your sitemap, switch on IndexNow so new pages are found quickly, and fix anything that stops Bing from crawling your site.",
+          "result": "Your site properly indexed in Bing, which is the way into Copilot's answers."
+        }
+      ]
+    },
+    {
+      "id": "site-health",
+      "heading": "Find what's holding your site back",
+      "lead": "Before writing more content or chasing links, it pays to know what is actually broken. On most sites, a few problems do most of the damage.",
+      "services": [
+        {
+          "id": "website-audit",
+          "name": "Website audit",
+          "problem": "Traffic or leads are dropping, and nobody can tell you why.",
+          "work": "I go through the whole site: indexing, speed, content, internal links, structured data, and how it appears in Google and in AI tools. Every finding comes with why it matters and how to fix it.",
+          "result": "A clear list of fixes, most important first, in plain language you can act on yourself or hand to a developer."
+        },
+        {
+          "id": "technical-seo",
+          "name": "Technical SEO",
+          "problem": "Google can't crawl or index parts of your site, so good pages never get a chance to rank.",
+          "work": "I fix what sits under the content: crawl errors, indexing problems, duplicate pages, redirect chains, broken links, canonical tags, sitemaps, robots rules and schema errors. I also tidy the structure so your important pages are only a click or two from the home page.",
+          "result": "A site Google can crawl, index and understand without tripping over anything."
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "heading": "Make it fast",
+      "lead": "A slow page loses visitors before they read a word, and Google measures how your pages feel to real people.",
+      "services": [
+        {
+          "id": "page-speed",
+          "name": "Page speed",
+          "problem": "Your site takes too long to open, especially on phones, and visitors give up.",
+          "work": "I find what's heavy: oversized images, unused scripts, too many plugins, slow fonts, files that block the page from showing, and missing caching. Then I fix them one by one and measure before and after.",
+          "result": "A faster site that feels smooth to use, with numbers that show the difference."
+        },
+        {
+          "id": "core-web-vitals",
+          "name": "Core Web Vitals",
+          "problem": "Search Console says your pages fail Core Web Vitals, and you're not sure what that means.",
+          "work": "Core Web Vitals are Google's measures of what real visitors experience: how fast the main content appears (LCP), how quickly the page reacts to a tap (INP), and how much the layout jumps around (CLS). I trace each failing measure to its cause and fix it.",
+          "result": "Passing scores in Search Console, based on real visitors, not just lab tests."
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "heading": "Pages people and AI understand",
+      "lead": "Good pages start with knowing what people really search for, and then saying it clearly.",
+      "services": [
+        {
+          "id": "keyword-research",
+          "name": "Keyword research",
+          "problem": "You publish content regularly, but it brings visitors who don't buy, or no visitors at all.",
+          "work": "I look beyond search volume: what people mean when they search, the questions they ask before they buy, the words they use in your market, and the questions they now put to AI tools. Then I group them into topics and give each topic one page.",
+          "result": "A keyword map that tells you which pages to write or improve, and why."
+        },
+        {
+          "id": "on-page-seo",
+          "name": "On-page SEO",
+          "problem": "Your pages exist but don't rank, even though what you offer is good.",
+          "work": "I improve each important page: the title and description people see in results, the headings, the opening answer, internal links, image text, FAQs and structured data. The aim is that Google, AI tools and a hurried reader all understand the page within seconds.",
+          "result": "Pages that match what people search for, and lead them to get in touch."
+        }
+      ]
+    },
+    {
+      "id": "links",
+      "heading": "Earn trust",
+      "lead": "Links from other websites are still one of the strongest signs of trust, but only the right ones count.",
+      "services": [
+        {
+          "id": "link-building",
+          "name": "Link building",
+          "problem": "Few other websites link to yours, so it looks less trusted than your competitors.",
+          "work": "I earn links from real, relevant sites: guest articles, mentions in your industry and useful resource pages. No link farms and no paid networks that can get a site penalised. Every link has to make sense to a human reader.",
+          "result": "A steady set of quality links that builds authority with Google, and gives AI tools more trusted places that mention you."
+        }
       ]
     }
   ],
-  "case_study": {"heading": "This website", "text": "Placeholder."},
+  "case_study": {
+    "heading": "Case study: this website",
+    "text": "This site is my first client. It is built to answer one question well, \"who is Mogdho Paul?\", for Google and for AI tools.\n\nEvery tool page has questions written the way people search, with matching FAQ markup. Search engines get structured data about me and about each app, a sitemap lists every page, and the pages are plain, fast HTML. It's the same work I do for clients, done first on my own name."
+  },
   "reviews": [],
-  "faq": [{"q": "What is AEO?", "a": "Placeholder."}]
+  "faq": [
+    {
+      "q": "What are AEO and GEO?",
+      "a": "AEO, answer engine optimization, shapes your pages so search engines and assistants can lift a clear answer from them. GEO, generative engine optimization, helps AI tools like ChatGPT and Gemini understand and trust your business enough to mention it when they write an answer. Both build on normal SEO rather than replacing it."
+    },
+    {
+      "q": "How long does SEO take?",
+      "a": "Usually months, not days. Technical fixes can show within a few weeks, once Google has crawled the site again. Rankings and mentions in AI answers build over several months, depending on your market and how strong your competitors are."
+    },
+    {
+      "q": "Are results guaranteed?",
+      "a": "No, and be careful with anyone who promises them. Google and the AI tools decide what to show, and nobody controls that. What I can promise is honest work, clear reports and fixes that follow Google's own guidelines."
+    },
+    {
+      "q": "Do you work with businesses outside Bangladesh?",
+      "a": "Yes. I work remotely, in English, with businesses in any country."
+    },
+    {
+      "q": "How do we start?",
+      "a": "Send me your website address on WhatsApp or by email, with a line about what you'd like to improve. I'll look at the site and reply with what I'd do first."
+    }
+  ]
 }

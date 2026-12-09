@@ -2,7 +2,7 @@ import copy
 import re
 import unittest
 
-from scripts.content import LINK, ContentError, inline, load_content, render_article, render_text, validate
+from scripts.content import LINK, ContentError, inline, load_content, render_article, render_text, validate, word_count
 from tests.helpers import ROOT
 
 
@@ -141,6 +141,71 @@ class ServicesValidate(unittest.TestCase):
     def test_html_refused(self):
         self.s["groups"][0]["lead"] = "A <b>lead</b>."
         self.assertRejects(r"services\.groups\[0\]\.lead: HTML")
+
+
+class ServicesContent(unittest.TestCase):
+    """The live Services copy: AEO/GEO first, honest, and each AI card saying something of its own."""
+    GROUPS = {"ai-search": ["ai-seo", "google-ai-overviews", "chatgpt-seo", "gemini-seo", "copilot-seo"],
+              "site-health": ["website-audit", "technical-seo"],
+              "speed": ["page-speed", "core-web-vitals"],
+              "pages": ["keyword-research", "on-page-seo"],
+              "links": ["link-building"]}
+
+    def setUp(self):
+        self.s = load_content(ROOT)["services"]
+        self.cards = [c for g in self.s["groups"] for c in g["services"]]
+
+    def all_text(self):
+        parts = [self.s["intro"], self.s["case_study"]["heading"], self.s["case_study"]["text"]]
+        for g in self.s["groups"]:
+            parts += [g["heading"], g["lead"]]
+        for c in self.cards:
+            parts += [c["name"], c["problem"], c["work"], c["result"]]
+        for f in self.s["faq"]:
+            parts += [f["q"], f["a"]]
+        return parts
+
+    def test_groups_and_services_in_order(self):
+        self.assertEqual({g["id"]: [c["id"] for c in g["services"]] for g in self.s["groups"]}, self.GROUPS)
+        self.assertEqual([g["id"] for g in self.s["groups"]], list(self.GROUPS))
+
+    def test_no_reviews_until_real_ones(self):
+        self.assertEqual(self.s["reviews"], [])
+
+    def test_card_length(self):
+        for c in self.cards:
+            n = word_count(" ".join((c["problem"], c["work"], c["result"])))
+            self.assertTrue(45 <= n <= 110, f"{c['id']}: {n} words")
+
+    def test_ai_cards_do_not_repeat_each_other(self):
+        seen = {}
+        for c in self.s["groups"][0]["services"]:
+            for part in ("problem", "work", "result"):
+                for sentence in re.split(r"(?<=[.!?])\s+", c[part]):
+                    key = sentence.strip().lower()
+                    if key:
+                        self.assertNotIn(key, seen, f"{c['id']} repeats {seen.get(key)}: {sentence}")
+                        seen[key] = c["id"]
+
+    def test_no_puffery(self):
+        headings = [g["heading"] for g in self.s["groups"]] + [c["name"] for c in self.cards]
+        for h in headings:
+            self.assertNotIn("expert", h.lower(), h)
+        for text in self.all_text():
+            self.assertNotIn("guarantee", text.lower().replace("guaranteed?", ""), text)
+            self.assertNotIn("#1", text)
+
+    def test_no_placeholder_left(self):
+        for text in self.all_text():
+            self.assertNotIn("placeholder", text.lower(), text)
+
+    def test_aeo_and_geo_explained(self):
+        lead = self.s["intro"] + " " + self.s["groups"][0]["lead"]
+        self.assertIn("AEO", lead)
+        self.assertIn("GEO", lead)
+
+    def test_faq_size(self):
+        self.assertTrue(4 <= len(self.s["faq"]) <= 6)
 
 
 class AboutFaq(unittest.TestCase):
