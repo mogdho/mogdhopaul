@@ -66,6 +66,19 @@ class StyleRules(unittest.TestCase):
         self.assertRegex(self.css, r'\.faq__item summary::after \{[^}]*content: "\+" / "";')
         self.assertRegex(self.css, r'\.faq__item\[open\] summary::after \{[^}]*content: "\\2212" / "";')
 
+    def test_services_styles(self):
+        # Services: print-style cards, real-only reviews and a contact box, coloured only through theme variables
+        rules = re.findall(r"([^{}]*\.(?:service|review|contact-cta|case-study)[^{}]*)\{([^}]*)\}", self.css)
+        selectors = {" ".join(sel.split()) for sel, _ in rules}
+        for sel in (".service", ".service h3", ".service__label", ".review", ".contact-cta"):
+            self.assertIn(sel, selectors)
+        for _, body in rules:
+            self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,6}\b", body))
+        # one column on phones; the grid only widens from the 48rem breakpoint up
+        grid = re.search(r"(?<![\w-])\.service-grid \{([^}]*)\}", self.css).group(1)
+        self.assertNotIn("repeat(", grid)
+        self.assertRegex(self.css, r"@media \(min-width: 48rem\) \{\s*\.service-grid \{[^}]*repeat\(")
+
     def test_gitignore_has_claude(self):
         self.assertIn(".claude/", (ROOT / ".gitignore").read_text())
 

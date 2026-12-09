@@ -2138,6 +2138,149 @@ kbd {
   margin-bottom: var(--s3);
 }
 
+/* Services: groups of print-style cards, a case study, real reviews and a contact box */
+.services-intro {
+  margin-bottom: var(--s7);
+}
+
+.service-group {
+  margin-block: var(--s8);
+}
+
+.service-group__lead {
+  max-width: var(--measure);
+  margin-bottom: var(--s5);
+  color: var(--ink-soft);
+}
+
+/* the AI answers group leads the page: its explanation sits in a note box */
+#ai-search .service-group__lead {
+  padding: var(--s4) var(--s5);
+  border-left: 3px solid var(--stamp);
+  border-radius: 4px;
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+
+.service-grid {
+  display: grid;
+  gap: var(--s5);
+}
+
+.service {
+  padding: var(--s5);
+  border: 1px solid var(--rule-on-print);
+  border-radius: 8px;
+  background: var(--print);
+  color: var(--ink-on-print);
+  box-shadow: var(--shadow);
+  scroll-margin-top: var(--s6);
+}
+
+.service h3 {
+  margin: 0 0 var(--s3);
+  color: var(--ink-on-print);
+  font-size: 1.25rem;
+}
+
+.service p {
+  margin: 0 0 var(--s3);
+  color: var(--soft-on-print);
+}
+
+.service p:last-child {
+  margin-bottom: 0;
+}
+
+.service__label {
+  display: block;
+  margin-bottom: var(--s1);
+  color: var(--stamp-on-print);
+  font: 400 0.8rem/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.service:target {
+  outline: 2px solid var(--stamp);
+  outline-offset: 4px;
+}
+
+.case-study {
+  max-width: var(--measure);
+  margin-block: var(--s8);
+  padding: var(--s5) var(--s6);
+  border: 4px double var(--stamp);
+  border-radius: 8px;
+}
+
+.case-study h2 {
+  margin-top: 0;
+}
+
+.reviews {
+  margin-block: var(--s8);
+}
+
+.review {
+  max-width: var(--measure);
+  margin: 0 0 var(--s5);
+  padding: var(--s5);
+  border-left: 3px solid var(--stamp);
+  border-radius: 4px;
+  background: var(--paper-deep);
+}
+
+.review blockquote {
+  margin: 0 0 var(--s3);
+  font-style: italic;
+}
+
+.review blockquote p::before {
+  content: "\201C";
+  color: var(--stamp);
+}
+
+.review blockquote p::after {
+  content: "\201D";
+  color: var(--stamp);
+}
+
+.review figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.contact-cta {
+  max-width: var(--measure);
+  margin-block: var(--s8) var(--s6);
+  padding: var(--s6);
+  border-radius: 8px;
+  background: var(--paper-deep);
+}
+
+.contact-cta h2 {
+  margin-top: 0;
+}
+
+.contact-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+  margin-bottom: 0;
+}
+
+@media (min-width: 48rem) {
+  .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #ai-search .service:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 /* FAQ: questions on tool pages and the About page, ruled like a form, each folding open */
 .faq {
   margin-block: var(--s7);
