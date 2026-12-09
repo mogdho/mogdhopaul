@@ -387,6 +387,39 @@ def faq_block(page):
     return next((d for d in Page(page).jsonld if d.get("@type") == "FAQPage"), None)
 
 
+class ServicesBuild(unittest.TestCase):
+    setUp, edit = Main.setUp, Main.edit
+    REVIEW = {"name": "Real Person", "field": "Shop", "project": "Website audit", "quote": "Clear and useful.",
+              "source": "https://example.com/review/1"}
+
+    def page(self):
+        self.assertEqual(build_site.main([]), 0)
+        return (self.tmp / "services" / "index.html").read_text(encoding="utf-8")
+
+    def test_reviews_hidden_when_empty(self):
+        self.edit("services", lambda s: s.update(reviews=[]))
+        page = self.page()
+        self.assertNotIn('class="reviews"', page)
+        self.assertNotIn("reviews-title", page)
+
+    def test_review_shown_with_source_link(self):
+        self.edit("services", lambda s: s.update(reviews=[self.REVIEW]))
+        page = self.page()
+        self.assertEqual(page.count('class="review"'), 1)
+        self.assertIn('href="https://example.com/review/1"', page)
+        self.assertIn("Clear and useful.", page)
+
+    def test_services_in_sitemap(self):
+        self.page()
+        self.assertIn("<loc>https://mogdhopaul.com/services/</loc>",
+                      (self.tmp / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_ci_publishes_services_folder(self):
+        workflow = (ROOT / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8")
+        add = next(line for line in workflow.splitlines() if "git add -A" in line)
+        self.assertIn(" services ", add)
+
+
 class FaqBuild(unittest.TestCase):
     setUp, edit = Main.setUp, Main.edit
 

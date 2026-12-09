@@ -26,7 +26,7 @@ from scripts.render_photos import MONTHS, alt_text, render_items
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://mogdhopaul.com"
 PAGES = {"index.html": "home", "about/index.html": "about",
-         "projects/index.html": "projects", "photos/index.html": "photos",
+         "projects/index.html": "projects", "services/index.html": "services", "photos/index.html": "photos",
          "currency-converter/index.html": "converter", "blog/index.html": "blog"}
 NAV = [("/", "Home"), ("/about/", "About"), ("/photos/", "Photos"), ("/projects/", "Projects"),
        ("/services/", "Services")]
@@ -358,6 +358,7 @@ def _cover(page, site, v="", posts=None):
             '</div>', 6)
     heading, lead = {
         "about": ("About Mogdho Paul", inline(site["about"]["lead"])),
+        "services": ("SEO services", "Get found on Google, and inside the answers people get from AI."),
         "projects": ("Projects by Mogdho Paul",
                      "Small tools I built because something annoyed me enough. Each one is free and on GitHub."),
         "blog": ("Blog",
@@ -579,6 +580,8 @@ FAQ_HEADINGS = {"about": "Questions about Mogdho Paul"}
 
 def _faq_items(content, page):
     """The questions for a page (content/faq.json): the About page, a tool page or the converter."""
+    if page == "services":
+        return content["services"]["faq"]
     faq = content.get("faq") or {}
     if page == "about":
         return faq.get("about", [])
@@ -615,6 +618,69 @@ def faq_jsonld(items):
     return {"@context": "https://schema.org", "@type": "FAQPage",
             "mainEntity": [{"@type": "Question", "name": item["q"],
                             "acceptedAnswer": {"@type": "Answer", "text": plain(item["a"])}} for item in items]}
+
+
+SERVICE_PARTS = (("problem", "The problem"), ("work", "What I do"), ("result", "What you get"))
+
+
+def _service_cards(group):
+    cards = []
+    for s in group["services"]:
+        parts = "\n".join(f'    <p><span class="service__label">{label}</span> {inline(s[key])}</p>'
+                          for key, label in SERVICE_PARTS)
+        cards.append(f'  <article class="service" id="{s["id"]}">\n    <h3>{e(s["name"], quote=False)}</h3>\n'
+                     f'{parts}\n  </article>')
+    return "\n".join(cards)
+
+
+def _service_groups(services):
+    sections = []
+    for g in services["groups"]:
+        sections.append(
+            f'<section class="service-group" id="{g["id"]}" aria-labelledby="{g["id"]}-title">\n'
+            f'  <h2 id="{g["id"]}-title">{e(g["heading"], quote=False)}</h2>\n'
+            f'  <div class="service-group__lead">\n{_indent(render_text(g["lead"]), 4)}\n  </div>\n'
+            f'  <div class="service-grid">\n{_indent(_service_cards(g), 2)}\n  </div>\n'
+            '</section>')
+    return _indent("\n\n".join(sections), 4)
+
+
+def _reviews(reviews):
+    """Real reviews only (content.py refuses sample text). Nothing at all while there are none."""
+    if not reviews:
+        return ""
+    items = []
+    for r in reviews:
+        extra = " · ".join(e(r[k], quote=False) for k in ("price", "dates") if r.get(k))
+        source = f' <a href="{e(r["source"])}">See it where it was posted</a>' if r.get("source") else ""
+        items.append(
+            '      <figure class="review">\n'
+            f'        <blockquote><p>{inline(r["quote"])}</p></blockquote>\n'
+            f'        <figcaption><strong>{e(r["name"], quote=False)}</strong> · {e(r["field"], quote=False)} · '
+            f'{e(r["project"], quote=False)}{" · " + extra if extra else ""}{source}</figcaption>\n'
+            '      </figure>')
+    return ('\n\n    <section class="reviews" aria-labelledby="reviews-title">\n'
+            '      <h2 id="reviews-title">What clients say</h2>\n' + "\n".join(items) + '\n    </section>')
+
+
+def services_jsonld(services):
+    """The services as an offer catalogue. No review markup: Google ignores reviews a business marks up about itself."""
+    offers = [{"@type": "Offer", "itemOffered": {
+                  "@type": "Service", "name": s["name"], "description": LINK.sub(r"\1", s["problem"]),
+                  "url": f"{SITE}/services/#{s['id']}"}}
+              for g in services["groups"] for s in g["services"]]
+    return {"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Mogdho Paul, SEO services",
+            "url": f"{SITE}/services/", "provider": AUTHOR, "areaServed": "Worldwide",
+            "hasOfferCatalog": {"@type": "OfferCatalog", "name": "SEO services", "itemListElement": offers}}
+
+
+def _services_page(services, site):
+    return _template("services").substitute(
+        intro=_indent(render_text(services["intro"]), 6), groups=_service_groups(services),
+        case_heading=e(services["case_study"]["heading"], quote=False),
+        case_text=_indent(render_text(services["case_study"]["text"]), 6),
+        reviews=_reviews(services["reviews"]), faq=faq_section(services["faq"]),
+        whatsapp=e(site["contact"]["whatsapp"]), email=e(site["contact"]["email"]))
 
 
 def _post_cover(post, name="og.jpg"):
@@ -713,6 +779,11 @@ def _meta(page, site, v="", photos=None, posts=None):
         return ("RON & EUR to BDT Converter, 2.5% Incentive | Mogdho Paul",
                 "Convert Romanian leu (RON) or euro (EUR) to Bangladeshi taka (BDT) at today's rate, with the 2.5% "
                 "remittance incentive. Free tool by Mogdho Paul.", "website", _jsonld(app) + _jsonld(crumbs))
+    if page == "services":
+        return ("SEO Services: Get Found on Google and in AI Answers | Mogdho Paul",
+                "SEO, AEO and GEO by Mogdho Paul: get your website found on Google and quoted in ChatGPT, Gemini, "
+                "Copilot and Google AI Overviews.", "website",
+                _jsonld(_breadcrumbs([("Services", "/services/")])))  # the services themselves: see build()
     if page == "projects":
         return ("Free Windows Apps, Chrome Extensions & Web Tools | Mogdho Paul",
                 "Free tools by Mogdho Paul: AlwaysNumLock, Copilot2Gemini, Capslock-CopyPaste, NN-tab, ytModify, "
@@ -876,6 +947,8 @@ def _main_block(page, content):
         page_html = _template("converter").substitute(js_v=_version("currency-converter/converter.js"))
         return (page_html.rstrip("\n") + faq_section(_faq_items(content, page))
                 + _from_the_blog("currency-converter", posts) + _related(CONVERTER["path"]))
+    if page == "services":
+        return _services_page(content["services"], site)
     if page == "projects":
         return _template("projects").substitute(
             windows=_project_items([p for p in projects if p["group"] == "windows"], 6, home=False),
@@ -975,6 +1048,8 @@ def build(root=None):
     pages = {}
     for rel, page in {**PAGES, **post_pages(posts)}.items():
         title, description, og_type, jsonld = _meta(page, site, v, content["photos"], posts)
+        if page == "services":
+            jsonld = _jsonld(services_jsonld(content["services"])) + jsonld
         faq = faq_jsonld(_faq_items(content, page))
         if faq:
             jsonld += _jsonld(faq)

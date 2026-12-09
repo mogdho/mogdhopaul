@@ -14,7 +14,7 @@ IDENTITY = _SITE["identity"]
 SAME_AS = [p["url"] for p in _SITE["profiles"]]
 CONTACT = [f"mailto:{_SITE['contact']['email']}", _SITE["contact"]["whatsapp"]]
 BANNED = ("Mugdho", "Mogdha", "AI-Assisted")
-URLS = {"home": "/", "about": "/about/", "projects": "/projects/", "photos": "/photos/",
+URLS = {"home": "/", "about": "/about/", "projects": "/projects/", "services": "/services/", "photos": "/photos/",
         "quicknotes": "/quicknotes/", "deskwidget": "/deskwidget/", "alwaysnumlock": "/alwaysnumlock/", "capslock-copypaste": "/capslock-copypaste/",
         "copilot2gemini": "/copilot2gemini/", "nn-tab": "/nn-tab/", "yt-mini-pip": "/yt-mini-pip/",
         "ytmodify": "/ytmodify/", "how-many-time": "/how-many-time/",
@@ -348,6 +348,40 @@ class YtModifyPage(ToolPageRules, unittest.TestCase):
 
 class HowManyTimesPage(ToolPageRules, unittest.TestCase):
     page_key = "how-many-time"
+
+
+_SERVICES = json.loads((ROOT / "content" / "services.json").read_text(encoding="utf-8"))
+
+
+class ServicesPage(FaqRules, CommonPageRules, unittest.TestCase):
+    page_key = "services"
+    min_questions = 1
+
+    def service_ids(self):
+        return [s["id"] for g in _SERVICES["groups"] for s in g["services"]]
+
+    def test_every_service_has_one_anchor(self):
+        for sid in self.service_ids():
+            self.assertEqual(self.p.html.count(f'id="{sid}"'), 1, sid)
+
+    def test_ai_answers_group_first(self):
+        first = re.search(r'<section class="service-group" id="([a-z0-9-]+)"', self.p.html).group(1)
+        self.assertEqual(first, "ai-search")
+
+    def test_contact_has_whatsapp_and_email(self):
+        self.assertIn(_SITE["contact"]["whatsapp"], self.p.hrefs)
+        self.assertIn(f"mailto:{_SITE['contact']['email']}", self.p.hrefs)
+
+    def test_service_markup_lists_every_service(self):
+        block = next(d for d in self.p.jsonld if d.get("@type") == "ProfessionalService")
+        urls = [o["itemOffered"]["url"] for o in block["hasOfferCatalog"]["itemListElement"]]
+        self.assertEqual(urls, [f"https://mogdhopaul.com/services/#{sid}" for sid in self.service_ids()])
+        self.assertEqual(block["provider"]["name"], "Mogdho Paul")
+
+    def test_no_review_markup(self):
+        text = json.dumps(self.p.jsonld)
+        self.assertNotIn('"Review"', text)
+        self.assertNotIn("AggregateRating", text)
 
 
 class PhotosPage(CommonPageRules, unittest.TestCase):

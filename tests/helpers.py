@@ -8,6 +8,7 @@ PAGES = {
     "home": ROOT / "index.html",
     "about": ROOT / "about" / "index.html",
     "projects": ROOT / "projects" / "index.html",
+    "services": ROOT / "services" / "index.html",
     "photos": ROOT / "photos" / "index.html",
     "quicknotes": ROOT / "quicknotes" / "index.html",
     "deskwidget": ROOT / "deskwidget" / "index.html",
