@@ -19,7 +19,7 @@ from pathlib import Path
 from string import Template
 
 from scripts.ai_facts import AI_FACTS
-from scripts.content import (IDENTITY_BANNED, TOPICS, ContentError, inline, load_content, render_article,
+from scripts.content import (IDENTITY_BANNED, LINK, TOPICS, ContentError, inline, load_content, render_article,
                              render_text, word_count)
 from scripts.render_photos import MONTHS, alt_text, render_items
 
@@ -572,6 +572,50 @@ def _from_the_blog(slug, posts):
             '    </section>')
 
 
+FAQ_CONVERTER_KEY = "currency-converter"
+FAQ_HEADINGS = {"about": "Questions about Mogdho Paul"}
+
+
+def _faq_items(content, page):
+    """The questions for a page (content/faq.json): the About page, a tool page or the converter."""
+    faq = content.get("faq") or {}
+    if page == "about":
+        return faq.get("about", [])
+    key = page[5:] if page.startswith("tool:") else FAQ_CONVERTER_KEY if page == "converter" else None
+    return faq.get("tools", {}).get(key, []) if key else []
+
+
+def _check_faq_tools(faq):
+    for key in faq.get("tools", {}):
+        if key not in TOOLS and key != FAQ_CONVERTER_KEY:
+            raise ContentError(f"faq.tools: there is no tool page called {key!r}")
+
+
+def faq_section(items, heading="Questions"):
+    """Questions that fold open (<details>), so they work without JavaScript."""
+    if not items:
+        return ""
+    entries = "\n".join(
+        '      <details class="faq__item">\n'
+        f'        <summary>{e(item["q"], quote=False)}</summary>\n'
+        f'        <div class="faq__answer">\n{_indent(render_text(item["a"]), 10)}\n        </div>\n'
+        '      </details>' for item in items)
+    return ('\n\n    <section class="faq" aria-labelledby="faq-title">\n'
+            f'      <h2 id="faq-title">{e(heading, quote=False)}</h2>\n{entries}\n'
+            '    </section>')
+
+
+def faq_jsonld(items):
+    """The same questions as structured data. Answers are plain text: a link keeps only its words."""
+    if not items:
+        return None
+    def plain(text):
+        return " ".join(p.strip() for p in re.split(r"\n\s*\n", LINK.sub(r"\1", text)) if p.strip())
+    return {"@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": item["q"],
+                            "acceptedAnswer": {"@type": "Answer", "text": plain(item["a"])}} for item in items]}
+
+
 def _post_cover(post, name="og.jpg"):
     """Path of the post's own image (made by scripts/post_images.py), or None if it hasn't been made."""
     rel = f"blog/{post['slug']}/{name}"
@@ -809,8 +853,8 @@ def _main_block(page, content):
             fields[key] = (_template(f"tools/_chrome-{key}").substitute(fields).strip()
                            if tool["kind"] == "chrome" else "")
         fields["ai"] = _ask_ai(slug, tool)
-        return (_template(f"tools/{slug}").substitute(fields).rstrip("\n") + _from_the_blog(slug, posts)
-                + _related(f"/{slug}/"))
+        return (_template(f"tools/{slug}").substitute(fields).rstrip("\n") + faq_section(_faq_items(content, page))
+                + _from_the_blog(slug, posts) + _related(f"/{slug}/"))
     photos = newest_first(content["photos"])
     if page == "home":
         return _template("home").substitute(
@@ -825,10 +869,12 @@ def _main_block(page, content):
     if page == "about":
         sections = "\n\n".join(f"<h2>{html.escape(s['heading'], quote=False)}</h2>\n{render_text(s['text'])}"
                                for s in site["about"]["sections"])
-        return _template("about").substitute(sections=_indent(sections, 6))
+        faq = faq_section(_faq_items(content, page), FAQ_HEADINGS["about"])
+        return _template("about").substitute(sections=_indent(sections, 6) + _indent(faq, 2))
     if page == "converter":
         page_html = _template("converter").substitute(js_v=_version("currency-converter/converter.js"))
-        return page_html.rstrip("\n") + _from_the_blog("currency-converter", posts) + _related(CONVERTER["path"])
+        return (page_html.rstrip("\n") + faq_section(_faq_items(content, page))
+                + _from_the_blog("currency-converter", posts) + _related(CONVERTER["path"]))
     if page == "projects":
         return _template("projects").substitute(
             windows=_project_items([p for p in projects if p["group"] == "windows"], 6, home=False),
@@ -919,6 +965,7 @@ def build(root=None):
     content = load_content(ROOT)
     site, posts = content["site"], content["posts"]
     _check_post_tools(posts)
+    _check_faq_tools(content["faq"])
     profiles = _indent("\n".join(f'<li><a href="{e(p["url"])}" rel="me">{e(p["label"])}</a></li>'
                                  for p in site["profiles"]), 8)
     v = _portrait_version()
@@ -927,6 +974,9 @@ def build(root=None):
     pages = {}
     for rel, page in {**PAGES, **post_pages(posts)}.items():
         title, description, og_type, jsonld = _meta(page, site, v, content["photos"], posts)
+        faq = faq_jsonld(_faq_items(content, page))
+        if faq:
+            jsonld += _jsonld(faq)
         path = "/" + rel.removesuffix("index.html")
         fallback = (_post_image(next(p for p in posts if p["slug"] == page[5:]), portrait)
                     if page.startswith("post:") else portrait)

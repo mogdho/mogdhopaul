@@ -1,4 +1,5 @@
 import copy
+import html
 import json
 import re
 import shutil
@@ -373,6 +374,91 @@ class Main(unittest.TestCase):
         build_site.main([])
         grid = (self.tmp / "photos" / "index.html").read_text(encoding="utf-8")
         self.assertLess(grid.index("Paris"), grid.index("Sylhet"))
+
+
+def summaries(page):
+    """The questions shown in the page's FAQ section (the menu has a <summary> of its own)."""
+    section = re.search(r'<section class="faq".*?</section>', page, re.S)
+    found = re.findall(r"<summary>(.*?)</summary>", section.group(0), re.S) if section else []
+    return [html.unescape(s) for s in found]
+
+
+def faq_block(page):
+    return next((d for d in Page(page).jsonld if d.get("@type") == "FAQPage"), None)
+
+
+class FaqBuild(unittest.TestCase):
+    setUp, edit = Main.setUp, Main.edit
+
+    QA = [{"q": "Is it free?", "a": "Yes, it is free."}, {"q": "Does it work in Edge?", "a": "Yes."}]
+
+    def set_faq(self, about=(), **tools):
+        def fn(faq):
+            faq["about"] = list(about)
+            faq["tools"] = {k.replace("_", "-"): v for k, v in tools.items()}
+        self.edit("faq", fn)
+
+    def page(self, rel):
+        self.assertEqual(build_site.main([]), 0)
+        return (self.tmp / rel).read_text(encoding="utf-8")
+
+    def test_faq_section_on_tool_page(self):
+        self.set_faq(nn_tab=self.QA)
+        page = self.page("nn-tab/index.html")
+        self.assertEqual(page.count('class="faq"'), 1)
+        self.assertIn(">Questions</h2>", page)
+        self.assertEqual(page.count('class="faq__item"'), 2)
+        faq_at = page.index('class="faq"')
+        self.assertLess(page.index('id="ai-title"'), faq_at)
+        if 'id="from-blog-title"' in page:
+            self.assertLess(faq_at, page.index('id="from-blog-title"'))
+
+    def test_faq_section_on_about(self):
+        self.set_faq(about=self.QA)
+        page = self.page("about/index.html")
+        site = json.loads((self.tmp / "content" / "site.json").read_text(encoding="utf-8"))
+        self.assertIn(">Questions about Mogdho Paul</h2>", page)
+        last_story = html.escape(site["about"]["sections"][-1]["heading"], quote=False)
+        self.assertLess(page.index(last_story), page.index('class="faq"'))
+        self.assertLess(page.index('class="faq"'), page.index("</article>"))
+
+    def test_faq_on_converter(self):
+        self.set_faq(currency_converter=self.QA)
+        page = self.page("currency-converter/index.html")
+        self.assertEqual(page.count('class="faq__item"'), 2)
+        self.assertIsNotNone(faq_block(page))
+
+    def test_no_faq_section_when_empty(self):
+        self.set_faq(nn_tab=self.QA)
+        for rel in ("ytmodify/index.html", "about/index.html", "currency-converter/index.html"):
+            page = self.page(rel)
+            self.assertNotIn('class="faq"', page, rel)
+            self.assertIsNone(faq_block(page), rel)
+
+    def test_faq_jsonld_matches_visible(self):
+        qa = self.QA + [{"q": "Where is the site?", "a": "See [my site](https://mogdhopaul.com/).\n\nThat is all."}]
+        self.set_faq(nn_tab=qa)
+        page = self.page("nn-tab/index.html")
+        block = faq_block(page)
+        names = [q["name"] for q in block["mainEntity"]]
+        self.assertEqual(names, summaries(page))
+        self.assertEqual(names, [x["q"] for x in qa])
+        self.assertEqual(block["mainEntity"][2]["@type"], "Question")
+        self.assertEqual(block["mainEntity"][2]["acceptedAnswer"]["text"], "See my site. That is all.")
+        self.assertIn('<a href="https://mogdhopaul.com/">my site</a>', page)
+
+    def test_faq_escaping(self):
+        q = 'Does "Run anyway" & < 5 MB work?'  # tags like <b> are already refused by the content rules
+        self.set_faq(nn_tab=[{"q": q, "a": "Yes."}])
+        page = self.page("nn-tab/index.html")
+        self.assertIn("&amp; &lt; 5 MB", page)
+        self.assertEqual(summaries(page), [q])
+        self.assertEqual(faq_block(page)["mainEntity"][0]["name"], q)
+
+    def test_unknown_faq_tool_key(self):
+        self.set_faq(nn_tabb=self.QA)
+        with self.assertRaisesRegex(build_site.ContentError, "nn-tabb"):
+            build_site.build()
 
 
 if __name__ == "__main__":
