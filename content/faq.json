@@ -14,7 +14,7 @@
     },
     {
       "q": "What has Mogdho Paul built?",
-      "a": "Free tools for small everyday annoyances: Windows apps such as QuickNotes, Desk Widgets, AlwaysNumLock and Copilot2Gemini, Chrome extensions such as ytModify and NN-tab, and web apps such as How Many Times, a habit tracker, and a [leu and euro to taka converter](/currency-converter/). Most are on his [projects page](/projects/)."
+      "a": "Free tools for small everyday annoyances: Windows apps such as QuickOCR, Desk Widgets, AlwaysNumLock and Copilot2Gemini, Chrome extensions such as ytModify and NN-tab, and web apps such as How Many Times, a habit tracker, and a [leu and euro to taka converter](/currency-converter/). Most are on his [projects page](/projects/)."
     },
     {
       "q": "Where did Mogdho Paul study?",
@@ -34,30 +34,30 @@
     }
   ],
   "tools": {
-    "quicknotes": [
+    "quickocr": [
       {
-        "q": "Windows says \"Windows protected your PC\". Is QuickNotes safe to run?",
-        "a": "QuickNotes isn't code-signed, so Windows may show \"Windows protected your PC\". This happens with many small apps from independent makers: click More info, then Run anyway. QuickNotes is free and open source, so its code is public on GitHub."
+        "q": "Windows says \"Windows protected your PC\". Is QuickOCR safe to run?",
+        "a": "QuickOCR isn't code-signed, so Windows may show \"Windows protected your PC\". This happens with many small apps from independent makers: click More info, then Run anyway. QuickOCR is free and open source, so its code is public on GitHub."
       },
       {
-        "q": "Why does QuickNotes need a Gemini API key?",
-        "a": "QuickNotes reads text by sending only the area you selected to Google Gemini. That needs a free Gemini API key from Google AI Studio. Setting it up takes about a minute, in a setup window that opens by itself the first time."
+        "q": "Why does QuickOCR need a Gemini API key?",
+        "a": "QuickOCR reads text by sending only the area you selected to Google Gemini. That needs a free Gemini API key from Google AI Studio. Setting it up takes about a minute, in a setup window that opens by itself the first time."
       },
       {
-        "q": "Is it safe to scan private information with QuickNotes?",
+        "q": "Is it safe to scan private information with QuickOCR?",
         "a": "Nothing is saved to disk. But on Google's free plan, Google may use what is sent to improve its products, so don't scan passwords, bank details or other private information."
       },
       {
-        "q": "Why isn't QuickNotes copying any text?",
-        "a": "Check that you're online: every scan is read by Gemini and takes about 2 seconds. Then right-click the scan icon by the clock and make sure QuickNotes isn't paused. If your key has changed, choose Change Gemini API key in the same menu."
+        "q": "Why isn't QuickOCR copying any text?",
+        "a": "Check that you're online: every scan is read by Gemini and takes about 2 seconds. Then right-click the scan icon by the clock and make sure QuickOCR isn't paused. If your key has changed, choose Change Gemini API key in the same menu."
       },
       {
-        "q": "How do I change the shortcut or start QuickNotes with Windows?",
-        "a": "Right-click the scan icon by the clock. The menu has Change shortcut, Start with Windows, Sound when copied and Pause. The shortcut can be another key or a key combination."
+        "q": "I used QuickNotes. Is QuickOCR the same app?",
+        "a": "Yes. QuickNotes is now QuickOCR: the same app with a new name. On first launch it copies your settings and Gemini key over from QuickNotes and removes the old startup task, so there's nothing to set up again. Turn Start with Windows back on from the tray if you used it, and delete the old QuickNotes.exe."
       },
       {
-        "q": "How do I remove QuickNotes?",
-        "a": "Right-click the scan icon by the clock, untick Start with Windows and click Exit. Then delete QuickNotes.exe and the %AppData%\\QuickNotes folder, which holds its settings and your encrypted key."
+        "q": "How do I remove QuickOCR?",
+        "a": "Right-click the scan icon by the clock, choose Uninstall QuickOCR... and confirm. It removes the startup task, your settings and the encrypted Gemini key, and deletes QuickOCR.exe. Other files in that folder are left alone."
       }
     ],
     "deskwidget": [
@@ -109,7 +109,7 @@
       },
       {
         "q": "How do I remove AlwaysNumLock?",
-        "a": "Right-click the 1-2-3 icon by the clock, untick Start with Windows, and Num Lock on at sign-in screen if you like, then click Exit. Delete AlwaysNumLock.exe and the small settings file next to it."
+        "a": "Right-click the 1-2-3 icon by the clock, choose Uninstall AlwaysNumLock... and confirm. It removes the startup task and settings, turns off Num Lock at the sign-in screen, and deletes AlwaysNumLock.exe."
       }
     ],
     "capslock-copypaste": [
@@ -135,7 +135,7 @@
       },
       {
         "q": "How do I remove Capslock-CopyPaste?",
-        "a": "Right-click the up-arrow icon by the clock, untick Start with Windows and click Exit. Then delete Capslock-CopyPaste.exe."
+        "a": "Right-click the up-arrow icon by the clock, choose Uninstall Capslock-CopyPaste... and confirm. It removes the startup task and deletes Capslock-CopyPaste.exe."
       }
     ],
     "copilot2gemini": [
@@ -157,7 +157,7 @@
       },
       {
         "q": "How do I remove Copilot2Gemini?",
-        "a": "Right-click its icon by the clock, untick Start with Windows and click Exit. Then delete Copilot2Gemini.exe and the small settings file next to it."
+        "a": "Right-click its icon by the clock, choose Uninstall Copilot2Gemini... and confirm. It removes the startup task and your saved assistant choice, and deletes Copilot2Gemini.exe. Gemini, ChatGPT and other browser apps stay installed."
       }
     ],
     "nn-tab": [

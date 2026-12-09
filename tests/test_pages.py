@@ -15,7 +15,7 @@ SAME_AS = [p["url"] for p in _SITE["profiles"]]
 CONTACT = [f"mailto:{_SITE['contact']['email']}", _SITE["contact"]["whatsapp"]]
 BANNED = ("Mugdho", "Mogdha", "AI-Assisted")
 URLS = {"home": "/", "about": "/about/", "projects": "/projects/", "services": "/services/", "photos": "/photos/",
-        "quicknotes": "/quicknotes/", "deskwidget": "/deskwidget/", "alwaysnumlock": "/alwaysnumlock/", "capslock-copypaste": "/capslock-copypaste/",
+        "quickocr": "/quickocr/", "deskwidget": "/deskwidget/", "alwaysnumlock": "/alwaysnumlock/", "capslock-copypaste": "/capslock-copypaste/",
         "copilot2gemini": "/copilot2gemini/", "nn-tab": "/nn-tab/", "yt-mini-pip": "/yt-mini-pip/",
         "ytmodify": "/ytmodify/", "how-many-time": "/how-many-time/",
         "converter": "/currency-converter/", "blog": "/blog/"}
@@ -285,8 +285,8 @@ class ToolPageRules(FaqRules, CommonPageRules):
         self.assertIn('<h2 id="setup-title"', after_box[:after_box.index("<h2 ") + 30])
 
 
-class QuickNotesPage(ToolPageRules, unittest.TestCase):
-    page_key = "quicknotes"
+class QuickOCRPage(ToolPageRules, unittest.TestCase):
+    page_key = "quickocr"
 
     def test_privacy_warning(self):
         # the selected area goes to Google Gemini, so the page has to say so and warn about private data
@@ -298,7 +298,7 @@ class QuickNotesPage(ToolPageRules, unittest.TestCase):
         html, text = self.p.html, self.p.text
         self.assertIn("Ask your AI", text)
         self.assertEqual(html.count('class="ask-ai__prompt"'), 2)
-        self.assertIn(download_url(TOOLS["quicknotes"]), text)   # the official file, in the prompt itself
+        self.assertIn(download_url(TOOLS["quickocr"]), text)   # the official file, in the prompt itself
         self.assertIn("6.5 MB", text)                              # measured, so the AI doesn't guess
         self.assertIn("before you run", text)                      # the agent asks first
         self.assertIn("Never ask for", text)                       # and keeps away from the Gemini key
@@ -553,6 +553,52 @@ class PostPage(CommonPageRules, unittest.TestCase):
         if self.post["tool"] in TOOLS:
             tool_page = parse(ROOT / self.post["tool"] / "index.html")
             self.assertIn(f"/blog/{self.post['slug']}/", tool_page.hrefs)
+
+
+# The AutoHotkey apps remove themselves from their tray menu (Uninstall <name>...).
+AHK_TOOLS = ("quickocr", "alwaysnumlock", "capslock-copypaste", "copilot2gemini")
+
+
+class UninstallFromTheTray(unittest.TestCase):
+    def test_menu_and_removal_steps_use_uninstall(self):
+        for slug in AHK_TOOLS:
+            p, name = parse(PAGES[slug]), TOOLS[slug]["name"]
+            item = f"Uninstall {name}..."
+            menu = re.search(r'<div class="tray".*?</div>', p.html, re.S).group(0)
+            self.assertIn(item, menu, slug)
+            self.assertLess(menu.index(">Exit<"), menu.index(item), slug)   # last, below Exit, like the app
+            removal = re.search(r'<section aria-labelledby="remove-title">.*?</section>', p.html, re.S).group(0)
+            self.assertIn(item, removal, slug)
+
+    def test_faq_and_ai_facts_use_uninstall(self):
+        from scripts.ai_facts import AI_FACTS
+        for slug in AHK_TOOLS:
+            item = f"Uninstall {TOOLS[slug]['name']}..."
+            remove = next(i["a"] for i in _FAQ["tools"][slug] if i["q"].startswith("How do I remove"))
+            self.assertIn(item, remove, slug)
+            self.assertTrue(any(item in fact for fact in AI_FACTS[slug]["facts"]), slug)
+
+
+class QuickNotesIsNowQuickOCR(unittest.TestCase):
+    def test_old_address_redirects(self):
+        old = (ROOT / "quicknotes" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<meta http-equiv="refresh" content="0; url=/quickocr/">', old)
+        self.assertIn('<link rel="canonical" href="https://mogdhopaul.com/quickocr/">', old)
+        self.assertIn('<meta name="robots" content="noindex">', old)
+        self.assertIn('href="/quickocr/"', old)    # a plain link too, for anyone the refresh doesn't move
+        xml = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertNotIn("/quicknotes/", xml)
+
+    def test_no_page_still_says_quicknotes(self):
+        # only the QuickOCR page names the old app, in its FAQ, so people searching the old name find it
+        for key, path in PAGES.items():
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("/quicknotes/", text, key)
+            if key != "quickocr":
+                self.assertNotIn("QuickNotes", text, key)
+        faq = [i for i in _FAQ["tools"]["quickocr"] if "QuickNotes" in i["q"]]
+        self.assertEqual(len(faq), 1)
+        self.assertIn("QuickNotes is now QuickOCR", faq[0]["a"])
 
 
 class Sitemap(unittest.TestCase):

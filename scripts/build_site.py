@@ -41,12 +41,12 @@ e = html.escape
 # is templates/tools/<slug>.html. Download buttons point at the newest GitHub release, so a new
 # release needs no site change.
 TOOLS = {
-    "quicknotes": {
-        "name": "QuickNotes",
-        "repo": "https://github.com/mogdho/QuickNotes",
+    "quickocr": {
+        "name": "QuickOCR",
+        "repo": "https://github.com/mogdho/QuickOCR",
         "lead": "Copy text from anything on your screen: photos, videos, PDFs and apps, in Bangla, English, "
                 "Hindi and more. Double-tap Right Alt, drag over the text, and it’s copied.",
-        "title": "Copy Text From Any Image or Screen on Windows – QuickNotes | Mogdho Paul",
+        "title": "Copy Text From Any Image or Screen on Windows – QuickOCR | Mogdho Paul",
         "description": "Copy text from photos, videos, PDFs and apps on Windows, even in Bangla and Hindi. Double-tap Right Alt and drag. Free app by Mogdho Paul.",
         "short": "Copy text from any photo, video or app, even in Bangla.",
     },
@@ -1192,6 +1192,21 @@ def unused_images(root, photos):
     return sorted(p for p in img.glob("*") if p.is_file() and p.name not in keep) if img.exists() else []
 
 
+# Old addresses that moved: <old folder> -> new path. Each keeps a tiny page that sends visitors (and
+# search engines, through the canonical link) on, so old links and bookmarks still work. Not in the sitemap.
+REDIRECTS = {"quicknotes": ("/quickocr/", "QuickNotes is now QuickOCR")}
+
+
+def redirect_page(new_path, note):
+    url = f"{SITE}{new_path}"
+    return ('<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n'
+            f'  <title>{e(note)} | Mogdho Paul</title>\n'
+            f'  <meta http-equiv="refresh" content="0; url={new_path}">\n'
+            f'  <link rel="canonical" href="{url}">\n'
+            '  <meta name="robots" content="noindex">\n</head>\n<body>\n'
+            f'  <p>{e(note)}. <a href="{new_path}">Go to the new page</a>.</p>\n</body>\n</html>\n')
+
+
 def main(argv=None):
     argparse.ArgumentParser(description="Build the site pages from content/.").parse_args(argv)
     try:
@@ -1208,6 +1223,9 @@ def main(argv=None):
         out = ROOT / rel
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page, encoding="utf-8")
+    for old, (new_path, note) in REDIRECTS.items():
+        (ROOT / old).mkdir(exist_ok=True)
+        (ROOT / old / "index.html").write_text(redirect_page(new_path, note), encoding="utf-8")
     (ROOT / "sitemap.xml").write_text(sitemap(pages, content["posts"]), encoding="utf-8")
     removed = unused_images(ROOT, photos) + unused_skill_icons(ROOT, content["site"])
     for path in removed:

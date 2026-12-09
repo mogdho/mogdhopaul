@@ -138,7 +138,7 @@
         "name": "How do I remove Capslock-CopyPaste?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Right-click the up-arrow icon by the clock, untick Start with Windows and click Exit. Then delete Capslock-CopyPaste.exe."
+          "text": "Right-click the up-arrow icon by the clock, choose Uninstall Capslock-CopyPaste... and confirm. It removes the startup task and deletes Capslock-CopyPaste.exe."
         }
       }
     ]
@@ -233,9 +233,9 @@ About Capslock-CopyPaste:
 - Resource use (measured): about 4.1 MB of memory (12.2 MB shown in Task Manager) and 0% CPU while it waits.
 - Windows may show &quot;Windows protected your PC&quot; because the app isn&#x27;t code-signed: click More info, then Run anyway. Windows shows this for small apps from independent makers.
 - When it first starts, Windows asks whether the app may make changes: click Yes. This lets it work in every app, including Task Manager.
-- Menu by the clock (right-click the up-arrow icon): Pause (Caps Lock works normally until clicked again; double-clicking the icon does the same), Start with Windows, Exit.
+- Menu by the clock (right-click the up-arrow icon): Pause (Caps Lock works normally until clicked again; double-clicking the icon does the same), Start with Windows, Exit, and last, Uninstall Capslock-CopyPaste....
 - Troubleshooting: if tapping twice copies instead of pasting, tap a little faster. If nothing happens, check the icon is there and not faded (paused).
-- To remove it: untick Start with Windows, click Exit, then delete Capslock-CopyPaste.exe.
+- To remove it: right-click the up-arrow icon, choose Uninstall Capslock-CopyPaste... and confirm. It removes the startup task and deletes the Capslock-CopyPaste.exe that was started. Other files in that folder are left alone.
 - Official download: https://github.com/mogdho/Capslock-CopyPaste/releases/latest/download/Capslock-CopyPaste.exe
 - Its page: https://mogdhopaul.com/capslock-copypaste/
 
@@ -260,9 +260,9 @@ About Capslock-CopyPaste:
 - Resource use (measured): about 4.1 MB of memory (12.2 MB shown in Task Manager) and 0% CPU while it waits.
 - Windows may show &quot;Windows protected your PC&quot; because the app isn&#x27;t code-signed: click More info, then Run anyway. Windows shows this for small apps from independent makers.
 - When it first starts, Windows asks whether the app may make changes: click Yes. This lets it work in every app, including Task Manager.
-- Menu by the clock (right-click the up-arrow icon): Pause (Caps Lock works normally until clicked again; double-clicking the icon does the same), Start with Windows, Exit.
+- Menu by the clock (right-click the up-arrow icon): Pause (Caps Lock works normally until clicked again; double-clicking the icon does the same), Start with Windows, Exit, and last, Uninstall Capslock-CopyPaste....
 - Troubleshooting: if tapping twice copies instead of pasting, tap a little faster. If nothing happens, check the icon is there and not faded (paused).
-- To remove it: untick Start with Windows, click Exit, then delete Capslock-CopyPaste.exe.
+- To remove it: right-click the up-arrow icon, choose Uninstall Capslock-CopyPaste... and confirm. It removes the startup task and deletes the Capslock-CopyPaste.exe that was started. Other files in that folder are left alone.
 - Official download: https://github.com/mogdho/Capslock-CopyPaste/releases/latest/download/Capslock-CopyPaste.exe
 - Its page: https://mogdhopaul.com/capslock-copypaste/
 
@@ -312,12 +312,14 @@ Steps:
           <p class="tray__item">Pause</p>
           <p class="tray__item is-checked">Start with Windows</p>
           <p class="tray__item tray__item--split">Exit</p>
+          <p class="tray__item tray__item--split">Uninstall Capslock-CopyPaste...</p>
         </div>
       </div>
       <dl class="options">
         <div><dt>Pause</dt><dd>Caps Lock works normally again until you click it once more. Double-clicking the icon does the same.</dd></div>
         <div><dt>Start with Windows</dt><dd>Starts it by itself every time you sign in, without asking for permission again.</dd></div>
         <div><dt>Exit</dt><dd>Closes it until you open it again.</dd></div>
+        <div><dt>Uninstall Capslock-CopyPaste...</dt><dd>Removes it from your PC: its startup task and the program file. It asks first.</dd></div>
       </dl>
     </section>
 
@@ -333,10 +335,10 @@ Steps:
     <section aria-labelledby="remove-title">
       <h2 id="remove-title">Removing it</h2>
       <ol class="plain-steps">
-        <li>Right-click the up-arrow icon and untick <strong>Start with Windows</strong>.</li>
-        <li>Right-click the icon again and click <strong>Exit</strong>.</li>
-        <li>Delete Capslock-CopyPaste.exe.</li>
+        <li>Right-click the up-arrow icon and choose <strong>Uninstall Capslock-CopyPaste...</strong>, the last item in the menu.</li>
+        <li>Click <strong>Yes</strong> to confirm. It removes the startup task, and deletes Capslock-CopyPaste.exe. Other files in that folder are left alone.</li>
       </ol>
+      <p class="muted">On an older version without that option: untick <strong>Start with Windows</strong>, click <strong>Exit</strong>, then delete Capslock-CopyPaste.exe.</p>
     </section>
 
     <section aria-labelledby="get-title" class="get-it">
@@ -381,7 +383,7 @@ Steps:
       <details class="faq__item">
         <summary>How do I remove Capslock-CopyPaste?</summary>
         <div class="faq__answer">
-          <p>Right-click the up-arrow icon by the clock, untick Start with Windows and click Exit. Then delete Capslock-CopyPaste.exe.</p>
+          <p>Right-click the up-arrow icon by the clock, choose Uninstall Capslock-CopyPaste... and confirm. It removes the startup task and deletes Capslock-CopyPaste.exe.</p>
         </div>
       </details>
     </section>
@@ -397,7 +399,7 @@ Steps:
       <h2 id="more-tools-title">More free tools by Mogdho Paul</h2>
       <ul class="project-list">
       <li class="project">
-        <h3><a href="/quicknotes/">QuickNotes</a></h3>
+        <h3><a href="/quickocr/">QuickOCR</a></h3>
         <p>Copy text from any photo, video or app, even in Bangla.</p>
         <span class="project__lang">Windows app</span>
       </li>

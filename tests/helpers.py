@@ -10,7 +10,7 @@ PAGES = {
     "projects": ROOT / "projects" / "index.html",
     "services": ROOT / "services" / "index.html",
     "photos": ROOT / "photos" / "index.html",
-    "quicknotes": ROOT / "quicknotes" / "index.html",
+    "quickocr": ROOT / "quickocr" / "index.html",
     "deskwidget": ROOT / "deskwidget" / "index.html",
     "alwaysnumlock": ROOT / "alwaysnumlock" / "index.html",
     "capslock-copypaste": ROOT / "capslock-copypaste" / "index.html",
