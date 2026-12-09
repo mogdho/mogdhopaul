@@ -98,6 +98,10 @@ class StyleRules(unittest.TestCase):
         # real reviews keep their quote marks
         self.assertIn(".review blockquote p::before", self.css)
 
+    def test_opening_one_tile_does_not_stretch_its_neighbours(self):
+        grid = re.search(r"(?m)^\.service-grid \{([^}]*)\}", self.css).group(1)
+        self.assertIn("align-items: start", grid)
+
     def test_newsletter_fits_phone_width(self):
         # the footer form's column may shrink below the email field's natural width, or the
         # Subscribe button pushes the page wider than a 390px phone

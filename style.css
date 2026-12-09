@@ -2299,6 +2299,7 @@ kbd {
 
 .service-grid {
   display: grid;
+  align-items: start;  /* opening one tile's "How I do it" doesn't stretch the others in its row */
   gap: var(--s4);
 }
 
