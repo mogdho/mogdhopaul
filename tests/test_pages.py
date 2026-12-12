@@ -3,8 +3,9 @@ import json
 import re
 import unittest
 
-from scripts.build_site import TOOLS, download_url, posts_newest_first, project_href
-from tests.helpers import PAGES, ROOT, parse
+from scripts.build_site import TOOLS, download_url, llms_txt, posts_newest_first, project_href
+from scripts.content import load_content
+from tests.helpers import PAGES, ROOT, jpeg_size, parse
 
 # Expected values come from content/*.json, so edits made in the admin still pass.
 # Checks pinned to today's wording live in test_content_snapshot.py (skipped on GitHub).
@@ -93,6 +94,19 @@ class CommonPageRules:
     def test_og_twitter(self):
         for k in ("og:title", "og:description", "og:url", "og:image", "twitter:card"):
             self.assertIn(k, self.p.meta)
+
+    def test_share_card_is_the_pages_own(self):
+        # link previews are 1200x630: each page has its own card, not a cropped portrait
+        m = self.p.meta
+        image = m["og:image"].split("?")[0]
+        self.assertEqual(image, m["og:url"] + "og.jpg")
+        self.assertEqual(m["twitter:image"], m["og:image"])
+        size = jpeg_size(ROOT / image.removeprefix("https://mogdhopaul.com/"))
+        self.assertEqual(size, (1200, 630))
+        self.assertEqual((m["og:image:width"], m["og:image:height"]), ("1200", "630"))
+        self.assertEqual(m["og:image:type"], "image/jpeg")
+        self.assertTrue(m["og:image:alt"].strip())
+        self.assertEqual(m["twitter:image:alt"], m["og:image:alt"])
 
     def test_one_h1(self):
         self.assertEqual(self.p.h1_count, 1)
@@ -599,6 +613,42 @@ class QuickNotesIsNowQuickOCR(unittest.TestCase):
         faq = [i for i in _FAQ["tools"]["quickocr"] if "QuickNotes" in i["q"]]
         self.assertEqual(len(faq), 1)
         self.assertIn("QuickNotes is now QuickOCR", faq[0]["a"])
+
+
+class LlmsTxt(unittest.TestCase):
+    """llms.txt: a plain summary of the site for AI tools (https://llmstxt.org)."""
+    def setUp(self):
+        self.txt = (ROOT / "llms.txt").read_text(encoding="utf-8")
+
+    def test_starts_with_name_and_summary(self):
+        self.assertTrue(self.txt.startswith(f"# Mogdho Paul\n\n> {IDENTITY}\n"))
+        self.assertEqual(len(re.findall(r"(?m)^# ", self.txt)), 1)
+
+    def test_lists_services_tools_and_posts(self):
+        for group in _SERVICES["groups"]:
+            for s in group["services"]:
+                self.assertIn(f"(https://mogdhopaul.com/services/#{s['id']})", self.txt)
+        for slug, tool in TOOLS.items():
+            link = f"(https://mogdhopaul.com/{slug}/)"
+            (self.assertNotIn if tool.get("discontinued") else self.assertIn)(link, self.txt)
+        for post in _POSTS:
+            self.assertIn(f"(https://mogdhopaul.com/blog/{post['slug']}/)", self.txt)
+
+    def test_site_links_point_at_real_pages(self):
+        links = re.findall(r"\]\(https://mogdhopaul\.com/([^)#]*)(?:#[^)]*)?\)", self.txt)
+        self.assertTrue(links)
+        for path in links:
+            self.assertTrue((ROOT / path / "index.html").exists(), path)
+        self.assertNotRegex(self.txt, r"\]\(/")       # an AI reads the file alone: full addresses only
+
+    def test_contact_and_freshness(self):
+        for address in CONTACT:
+            self.assertIn(f"({address})", self.txt)
+        self.assertEqual(self.txt, llms_txt(load_content(ROOT)))
+
+    def test_ci_publishes_it(self):
+        wf = (ROOT / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8")
+        self.assertIn(" llms.txt", next(line for line in wf.splitlines() if "git add -A" in line))
 
 
 class Sitemap(unittest.TestCase):

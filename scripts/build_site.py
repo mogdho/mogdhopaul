@@ -789,6 +789,16 @@ def _og_image(rel, fallback):
     return f"{SITE}/{og}{_version(og)}" if (ROOT / og).exists() else fallback
 
 
+def _og_image_details(rel, title):
+    """Size and description of the share image. Cards are always 1200x630; the size lets apps show the
+    preview the first time a link is shared, before they've fetched the picture."""
+    if not (ROOT / (rel.removesuffix("index.html") + "og.jpg")).exists():
+        return {"image_size": "", "image_alt": "Portrait of Mogdho Paul"}
+    return {"image_size": "".join(f'  <meta property="og:image:{k}" content="{val}">\n' for k, val in
+                                  (("type", "image/jpeg"), ("width", 1200), ("height", 630))),
+            "image_alt": e(f"Share card: {title.removesuffix(' | Mogdho Paul')}")}
+
+
 def _meta(page, site, v="", photos=None, posts=None):
     profiles = [p["url"] for p in site["profiles"]]
     if page.startswith("post:"):
@@ -1141,7 +1151,7 @@ def build(root=None):
         pages[rel] = _template("base").substitute(
             title=e(title), description=e(description), canonical=f"{SITE}{path}", og_type=og_type,
             jsonld=jsonld, cover_class="" if page == "home" else " cover--short", nav=_indent(_nav(path), 12),
-            css_v=css_v, js_v=js_v, image=_og_image(rel, fallback),
+            css_v=css_v, js_v=js_v, image=_og_image(rel, fallback), **_og_image_details(rel, title),
             cover=_services_cover(content["services"]) if page == "services" else _cover(page, site, v, posts),
             main=_main_block(page, content).rstrip("\n"), whatsapp=e(site["contact"]["whatsapp"]),
             email=e(site["contact"]["email"]), profiles=profiles, popup=_newsletter_popup(page),
@@ -1151,6 +1161,36 @@ def build(root=None):
 
 def post_pages(posts):
     return {f"blog/{p['slug']}/index.html": f"post:{p['slug']}" for p in posts}
+
+
+def llms_txt(content):
+    """llms.txt: the site in plain Markdown for AI tools (https://llmstxt.org). Written from the same
+    content as the pages, so it never says anything the site doesn't."""
+    site, posts = content["site"], content["posts"]
+
+    def link(name, path, note):
+        return f"- [{name}]({SITE}{path}): {' '.join(plain_text(note).split())}"
+
+    def page(name, path, key):
+        return link(name, path, _meta(key, site, "", content["photos"], posts)[1])
+
+    tools = [link(t["name"], f"/{slug}/", t["description"]) for slug, t in TOOLS.items() if not t.get("discontinued")]
+    contact = site["contact"]
+    sections = [
+        ("Main pages", [page("About", "/about/", "about"), page("Services", "/services/", "services"),
+                        page("Projects", "/projects/", "projects"), page("Blog", "/blog/", "blog"),
+                        page("Photos", "/photos/", "photos")]),
+        ("SEO services", [link(s["name"], f"/services/#{s['id']}", s["short"])
+                          for g in content["services"]["groups"] for s in g["services"]]),
+        ("Free tools", tools + [page(CONVERTER["name"], CONVERTER["path"], "converter")]),
+        ("Blog posts", [link(p["title"], f"/blog/{p['slug']}/", p["summary"]) for p in posts_newest_first(posts)]),
+        ("Contact and profiles", [f"- [WhatsApp]({contact['whatsapp']}): the quickest way to reach Mogdho Paul",
+                                  f"- [Email](mailto:{contact['email']})",
+                                  *(f"- [{p['label']}]({p['url']})" for p in site["profiles"])]),
+    ]
+    about = "\n\n".join(f"**{f['q']}** {plain_text(f['a'])}" for f in content["faq"]["about"])
+    return "\n\n".join(["# Mogdho Paul", f"> {site['identity']}", *([about] if about else []),
+                        *(f"## {name}\n\n" + "\n".join(lines) for name, lines in sections if lines)]) + "\n"
 
 
 def sitemap(rels, posts):
@@ -1227,6 +1267,7 @@ def main(argv=None):
         (ROOT / old).mkdir(exist_ok=True)
         (ROOT / old / "index.html").write_text(redirect_page(new_path, note), encoding="utf-8")
     (ROOT / "sitemap.xml").write_text(sitemap(pages, content["posts"]), encoding="utf-8")
+    (ROOT / "llms.txt").write_text(llms_txt(content), encoding="utf-8")
     removed = unused_images(ROOT, photos) + unused_skill_icons(ROOT, content["site"])
     for path in removed:
         path.unlink()

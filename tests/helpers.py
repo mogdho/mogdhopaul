@@ -28,6 +28,17 @@ if _POSTS:
     PAGES["post"] = ROOT / "blog" / _POSTS[0]["slug"] / "index.html"
 
 
+def jpeg_size(path):
+    """(width, height) from a JPEG's header, so the checks need no image library."""
+    data, i = Path(path).read_bytes(), 2
+    while i < len(data):
+        marker, length = data[i + 1], int.from_bytes(data[i + 2:i + 4], "big")
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+        i += 2 + length
+    raise ValueError(f"no size in {path}")
+
+
 class Page(HTMLParser):
     def __init__(self, html):
         super().__init__(convert_charrefs=True)

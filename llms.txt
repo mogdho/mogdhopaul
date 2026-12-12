@@ -1,0 +1,78 @@
+# Mogdho Paul
+
+> Mogdho Paul is a developer and SEO specialist from Bangladesh who builds small web tools and automations.
+
+**Who is Mogdho Paul?** Mogdho Paul is a developer and SEO specialist from Bangladesh. He builds small web tools and automations, helps websites get found on Google, and edits video. mogdhopaul.com is his personal website.
+
+**Where is Mogdho Paul from?** Mogdho Paul is from Bangladesh. He was born in Brahmanbaria, a small town on the east side of the country, and later moved to Dhaka. Studying abroad took him to Europe, where most of the travel photos on his photos page were taken.
+
+**What does Mogdho Paul do?** He works in three areas: building small web tools and automations; SEO, including on-page SEO, site audits, guest posts and content writing; and video editing for YouTube videos and podcast shorts, mostly in Premiere Pro and After Effects. He is building all of this into a freelance career, one small project at a time.
+
+**What has Mogdho Paul built?** Free tools for small everyday annoyances: Windows apps such as QuickOCR, Desk Widgets, AlwaysNumLock and Copilot2Gemini, Chrome extensions such as ytModify and NN-tab, and web apps such as How Many Times, a habit tracker, and a leu and euro to taka converter. Most are on his projects page.
+
+**Where did Mogdho Paul study?** He went to Annada Government High School in Brahmanbaria, then Government Laboratory High School in Dhanmondi, Dhaka, and Birshrestha Munshi Abdur Rouf Public College. He later studied at the University of Chittagong, and then abroad in Europe.
+
+**Is mogdhopaul.com Mogdho Paul's official website?** Yes. mogdhopaul.com is his own website, with his story, his projects, his travel photos and a blog. His profiles on GitHub, LinkedIn, YouTube, Facebook and Instagram are linked at the bottom of every page.
+
+**How can I contact or hire Mogdho Paul?** The quickest way to reach him is WhatsApp. You can also email him, using the link at the bottom of every page. He is building a freelance career around web tools, SEO and video editing.
+
+**Why is there Morse code on Mogdho Paul's website?** He is learning Morse code, so his name is written in dots and dashes on the home page. Like his try at calligraphy, it isn't useful in any practical way, and that is exactly why he likes it.
+
+## Main pages
+
+- [About](https://mogdhopaul.com/about/): The story of Mogdho Paul: growing up in Brahmanbaria and Dhaka, learning SEO and web development, and travelling with a camera.
+- [Services](https://mogdhopaul.com/services/): SEO, AEO and GEO by Mogdho Paul: get your website found on Google and quoted in ChatGPT, Gemini, Copilot and Google AI Overviews.
+- [Projects](https://mogdhopaul.com/projects/): Free tools by Mogdho Paul: AlwaysNumLock, Copilot2Gemini, Capslock-CopyPaste, NN-tab, ytModify, a RON and EUR to BDT converter and more.
+- [Blog](https://mogdhopaul.com/blog/): Short how-to articles by Mogdho Paul: plain fixes for everyday annoyances on Windows and in Chrome, and for sending money home to Bangladesh.
+- [Photos](https://mogdhopaul.com/photos/): Travel photos by Mogdho Paul: old towns, cities and quiet places, each stamped with where and when it was taken.
+
+## SEO services
+
+- [AI SEO](https://mogdhopaul.com/services/#ai-seo): Get your business understood, trusted and mentioned by AI assistants.
+- [Google AI Overviews](https://mogdhopaul.com/services/#google-ai-overviews): Be one of the sources Google's AI summary quotes.
+- [ChatGPT SEO](https://mogdhopaul.com/services/#chatgpt-seo): Give ChatGPT good reasons to recommend you, not your competitors.
+- [Gemini SEO](https://mogdhopaul.com/services/#gemini-seo): Make the facts Gemini reads about you complete and consistent.
+- [Copilot SEO](https://mogdhopaul.com/services/#copilot-seo): Get properly indexed in Bing, the way into Copilot's answers.
+- [Website audit](https://mogdhopaul.com/services/#website-audit): A ranked list of what's broken, in plain language.
+- [Technical SEO](https://mogdhopaul.com/services/#technical-seo): A site Google can crawl and index without tripping.
+- [Page speed](https://mogdhopaul.com/services/#page-speed): Pages that open fast, especially on phones.
+- [Core Web Vitals](https://mogdhopaul.com/services/#core-web-vitals): Fix the loading, tapping and jumping that Google measures.
+- [Keyword research](https://mogdhopaul.com/services/#keyword-research): Know which pages to write, and for which searches.
+- [On-page SEO](https://mogdhopaul.com/services/#on-page-seo): Pages that match searches and lead people to get in touch.
+- [Link building](https://mogdhopaul.com/services/#link-building): Real links from relevant sites, with no risky shortcuts.
+
+## Free tools
+
+- [QuickOCR](https://mogdhopaul.com/quickocr/): Copy text from photos, videos, PDFs and apps on Windows, even in Bangla and Hindi. Double-tap Right Alt and drag. Free app by Mogdho Paul.
+- [Desk Widgets](https://mogdhopaul.com/deskwidget/): Clocks, calendar, weather, world times and a Wi-Fi, Bluetooth and sound panel on your Windows desktop. Free, light and private. By Mogdho Paul.
+- [AlwaysNumLock](https://mogdhopaul.com/alwaysnumlock/): Num Lock keeps turning off? AlwaysNumLock, a free Windows 11 and 10 app by Mogdho Paul, keeps it on after sleep, restart and the lock screen.
+- [Capslock-CopyPaste](https://mogdhopaul.com/capslock-copypaste/): Turn Caps Lock into copy and paste on Windows: tap once to copy, twice to paste. Free app by Mogdho Paul that works with text, pictures and files.
+- [Copilot2Gemini](https://mogdhopaul.com/copilot2gemini/): Make the Copilot key on your Windows laptop open Google Gemini, ChatGPT or Claude instead. Free app by Mogdho Paul, nothing to set up.
+- [NN-tab](https://mogdhopaul.com/nn-tab/): A minimal new tab page for Chrome with a clock, bookmarks, notes and a quote. Free, private extension by Mogdho Paul: nothing leaves your computer.
+- [ytModify](https://mogdhopaul.com/ytmodify/): Ambient light, auto picture-in-picture, fixed video quality and a bigger player for YouTube. Free Chrome extension by Mogdho Paul.
+- [How Many Times](https://mogdhopaul.com/how-many-time/): A private habit tracker: tap one button each time you slip and see your month and week at a glance. Free, works offline, no sign-up. By Mogdho Paul.
+- [Currency converter](https://mogdhopaul.com/currency-converter/): Convert Romanian leu (RON) or euro (EUR) to Bangladeshi taka (BDT) at today's rate, with the 2.5% remittance incentive. Free tool by Mogdho Paul.
+
+## Blog posts
+
+- [How to copy text from a photo or screenshot on Windows](https://mogdhopaul.com/blog/copy-text-from-image-windows/): Need the words from a photo, a paused video or a scanned PDF? Here are the quickest ways to copy them on Windows, Bangla included.
+- [Sending money from Romania to Bangladesh: how the 2.5% incentive works](https://mogdhopaul.com/blog/romania-to-bangladesh-remittance-incentive/): Bangladesh adds 2.5% to money sent home the legal way. What that means, and how to work out exactly what arrives.
+- [Want to cut down on a habit? Start by counting it](https://mogdhopaul.com/blog/count-a-habit-to-cut-down/): Smoking, junk food, endless scrolling: before you can cut down, you need to know how often it really happens. A one-tap way to count.
+- [How to keep YouTube playing in a small window when you switch tabs](https://mogdhopaul.com/blog/youtube-picture-in-picture-switch-tabs/): Chrome can float a YouTube video in a small window, but you have to start it by hand. Here's how to make it happen by itself.
+- [YouTube ambient mode is too subtle? A stronger glow, and a fixed video quality](https://mogdhopaul.com/blog/youtube-ambient-mode-fixed-quality/): YouTube's ambient mode is faint and quality keeps changing. Here's what YouTube's own settings do, and how to get more.
+- [How to get a clean, minimal new tab page in Chrome](https://mogdhopaul.com/blog/minimal-new-tab-page-chrome/): Chrome's new tab page is busy. Here's how to tidy it with Chrome's own settings, or swap it for a calm page with your bookmarks.
+- [How to make the Copilot key open Gemini (or ChatGPT) instead](https://mogdhopaul.com/blog/copilot-key-open-gemini-chatgpt/): New laptops have a Copilot key that only opens Copilot. Here's how to make it open Gemini, ChatGPT or Claude instead.
+- [How to use Caps Lock as copy and paste on Windows](https://mogdhopaul.com/blog/caps-lock-copy-paste-windows/): Caps Lock sits in the best spot on your keyboard and does almost nothing. Here's how to make it copy and paste instead.
+- [Why Num Lock turns off after sleep in Windows 11, and how to keep it on](https://mogdhopaul.com/blog/num-lock-turns-off-after-sleep-windows/): Num Lock keeps turning off after sleep or at the sign-in screen? Why Windows does it, two built-in fixes, and a one-click way.
+
+## Contact and profiles
+
+- [WhatsApp](https://wa.me/+8801998955221): the quickest way to reach Mogdho Paul
+- [Email](mailto:mogdhapal@gmail.com)
+- [Facebook](https://www.facebook.com/mogdhopaul)
+- [Instagram](https://www.instagram.com/mogdhopaul/)
+- [LinkedIn](https://www.linkedin.com/in/mogdho-paul/)
+- [GitHub](https://github.com/mogdho)
+- [YouTube](https://www.youtube.com/@mogdhoPAUL)
+- [Telegram](https://t.me/MOGdhA)
+- [Blog](https://maggy2minutes.wordpress.com/)
