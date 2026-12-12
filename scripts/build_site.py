@@ -19,17 +19,18 @@ from pathlib import Path
 from string import Template
 
 from scripts.ai_facts import AI_FACTS
-from scripts.content import (IDENTITY_BANNED, TOPICS, ContentError, inline, load_content, render_article,
+from scripts.content import (IDENTITY_BANNED, LINK, TOPICS, ContentError, inline, load_content, render_article,
                              render_text, word_count)
 from scripts.render_photos import MONTHS, alt_text, render_items
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://mogdhopaul.com"
 PAGES = {"index.html": "home", "about/index.html": "about",
-         "projects/index.html": "projects", "photos/index.html": "photos",
+         "projects/index.html": "projects", "services/index.html": "services", "photos/index.html": "photos",
          "currency-converter/index.html": "converter", "blog/index.html": "blog"}
-NAV = [("/", "Home"), ("/about/", "About"), ("/photos/", "Photos"), ("/projects/", "Projects"), ("/blog/", "Blog")]
-MORE = [("/currency-converter/", "Currency converter")]  # the "More" dropdown at the end of the menu
+NAV = [("/", "Home"), ("/about/", "About"), ("/photos/", "Photos"), ("/projects/", "Projects"),
+       ("/services/", "Services")]
+MORE = [("/blog/", "Blog"), ("/currency-converter/", "Currency converter")]  # the "More" dropdown at the end of the menu
 STRIP_COUNT = 3  # newest photos on the home page; all of them are on the Photos page
 PORTRAIT_FILES = ("mogdhopaul.webp", "mogdhopaul.jpeg")  # replaced by the admin's Profile photo
 AUTHOR = {"@type": "Person", "name": "Mogdho Paul", "url": f"{SITE}/"}  # for structured data
@@ -40,12 +41,12 @@ e = html.escape
 # is templates/tools/<slug>.html. Download buttons point at the newest GitHub release, so a new
 # release needs no site change.
 TOOLS = {
-    "quicknotes": {
-        "name": "QuickNotes",
-        "repo": "https://github.com/mogdho/QuickNotes",
+    "quickocr": {
+        "name": "QuickOCR",
+        "repo": "https://github.com/mogdho/QuickOCR",
         "lead": "Copy text from anything on your screen: photos, videos, PDFs and apps, in Bangla, English, "
                 "Hindi and more. Double-tap Right Alt, drag over the text, and it’s copied.",
-        "title": "Copy Text From Any Image or Screen on Windows – QuickNotes | Mogdho Paul",
+        "title": "Copy Text From Any Image or Screen on Windows – QuickOCR | Mogdho Paul",
         "description": "Copy text from photos, videos, PDFs and apps on Windows, even in Bangla and Hindi. Double-tap Right Alt and drag. Free app by Mogdho Paul.",
         "short": "Copy text from any photo, video or app, even in Bangla.",
     },
@@ -572,6 +573,198 @@ def _from_the_blog(slug, posts):
             '    </section>')
 
 
+FAQ_CONVERTER_KEY = "currency-converter"
+FAQ_HEADINGS = {"about": "Questions about Mogdho Paul"}
+
+
+def _faq_items(content, page):
+    """The questions for a page (content/faq.json): the About page, a tool page or the converter."""
+    if page == "services":
+        return content["services"]["faq"]
+    faq = content.get("faq") or {}
+    if page == "about":
+        return faq.get("about", [])
+    key = page[5:] if page.startswith("tool:") else FAQ_CONVERTER_KEY if page == "converter" else None
+    return faq.get("tools", {}).get(key, []) if key else []
+
+
+def _check_faq_tools(faq):
+    for key in faq.get("tools", {}):
+        if key not in TOOLS and key != FAQ_CONVERTER_KEY:
+            raise ContentError(f"faq.tools: there is no tool page called {key!r}")
+
+
+def faq_section(items, heading="Questions"):
+    """Questions that fold open (<details>), so they work without JavaScript."""
+    if not items:
+        return ""
+    entries = "\n".join(
+        '      <details class="faq__item">\n'
+        f'        <summary>{e(item["q"], quote=False)}</summary>\n'
+        f'        <div class="faq__answer">\n{_indent(render_text(item["a"]), 10)}\n        </div>\n'
+        '      </details>' for item in items)
+    return ('\n\n    <section class="faq" aria-labelledby="faq-title">\n'
+            f'      <h2 id="faq-title">{e(heading, quote=False)}</h2>\n{entries}\n'
+            '    </section>')
+
+
+def plain_text(text):
+    """Content text as plain words for structured data: links keep only their words, **bold**, _em_ and
+    `code` lose their marks, and paragraphs join into one line."""
+    text = LINK.sub(r"\1", text)
+    text = re.sub(r"\*\*(.+?)\*\*|`([^`]+)`|(?<!\w)_(.+?)_(?!\w)", lambda m: next(g for g in m.groups() if g), text)
+    return " ".join(p.strip() for p in re.split(r"\n\s*\n", text) if p.strip())
+
+
+def faq_jsonld(items):
+    """The same questions as structured data, with plain-text answers."""
+    if not items:
+        return None
+    return {"@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": item["q"],
+                            "acceptedAnswer": {"@type": "Answer", "text": plain_text(item["a"])}} for item in items]}
+
+
+SERVICE_PARTS = (("problem", "The problem"), ("work", "What I do"), ("result", "What you get"))
+
+
+WEB3FORMS_URL = "https://api.web3forms.com/submit"
+WEB3FORMS_KEY = "14347dd3-ecd3-4ba4-a9f7-9bee6e5f161b"  # public by design: it only lets forms send to Mogdho's inbox
+AUDIT_CTA_AFTER = 2  # the "Get a free audit" button sits under the second group
+CHECK_ICON = ('<svg class="checks__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
+              'stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+              '<path d="M4 12l5 5L20 6"/></svg>')
+
+
+def _service_tiles(group):
+    """Each service as a tile: its name and one line, with the full story folded under "How I do it"."""
+    tiles = []
+    for s in group["services"]:
+        parts = "\n".join(f'      <p><span class="service__label">{label}<span class="visually-hidden">:</span></span> '
+                          f'{inline(s[key])}</p>'
+                          for key, label in SERVICE_PARTS)
+        tiles.append(f'  <article class="service" id="{s["id"]}">\n'
+                     f'    <h3>{e(s["name"], quote=False)}</h3>\n'
+                     f'    <p class="service__short">{inline(s["short"])}</p>\n'
+                     '    <details class="service__more">\n'
+                     '      <summary>How I do it</summary>\n'
+                     f'{parts}\n'
+                     '    </details>\n'
+                     '  </article>')
+    return "\n".join(tiles)
+
+
+def _service_groups(services):
+    sections = []
+    for n, g in enumerate(services["groups"], 1):
+        lead = n == 1
+        tag = '<span class="service-group__tag">Main focus</span>' if lead else ""
+        cta = ('\n  <p class="service-group__cta"><a class="button" href="#audit">Get a free audit</a></p>'
+               if n == AUDIT_CTA_AFTER else "")
+        sections.append(
+            f'<section class="service-group{" service-group--lead" if lead else ""}" id="{g["id"]}" '
+            f'aria-labelledby="{g["id"]}-title">\n'
+            f'  <div class="service-group__head"><span class="service-group__num" aria-hidden="true">{n:02d}</span>'
+            f'<h2 id="{g["id"]}-title">{e(g["heading"], quote=False)}</h2>{tag}</div>\n'
+            f'  <div class="service-grid">\n{_indent(_service_tiles(g), 2)}\n  </div>{cta}\n'
+            '</section>')
+    return _indent("\n\n".join(sections), 4)
+
+
+def _audit_section(services, site):
+    """The free audit offer and its form. Web3Forms emails each request to Mogdho. With JavaScript, script.js
+    sends it in the background (data-audit-form); without it, the form posts straight to Web3Forms."""
+    audit = services["audit"]
+    points = "\n".join(f"          <li>{inline(p)}</li>" for p in audit["points"])
+    return f'''
+    <section class="audit" id="audit" aria-labelledby="audit-title">
+      <div class="audit__offer">
+        <h2 id="audit-title">{e(audit["heading"], quote=False)}</h2>
+        <p>{inline(audit["lead"])}</p>
+        <ul>
+{points}
+        </ul>
+        <p>Prefer chatting? <a href="{e(site["contact"]["whatsapp"])}">Message me on WhatsApp</a>
+          or <a href="mailto:{e(site["contact"]["email"])}">send an email</a>.</p>
+      </div>
+      <form class="audit__form" action="{WEB3FORMS_URL}" method="post" data-audit-form>
+        <input type="hidden" name="access_key" value="{WEB3FORMS_KEY}">
+        <input type="hidden" name="subject" value="New SEO audit request from mogdhopaul.com">
+        <input type="hidden" name="from_name" value="mogdhopaul.com">
+        <input type="checkbox" name="botcheck" hidden>
+        <label for="audit-name">Your name</label>
+        <input id="audit-name" type="text" name="name" autocomplete="name" required>
+        <label for="audit-email">Email</label>
+        <input id="audit-email" type="email" name="email" autocomplete="email" required>
+        <label for="audit-website">Website address</label>
+        <input id="audit-website" type="text" name="website" placeholder="yoursite.com" inputmode="url" autocomplete="url" required>
+        <label for="audit-message">What would you like to improve? <span class="audit__optional">(optional)</span></label>
+        <textarea id="audit-message" name="message" rows="3"></textarea>
+        <p class="audit__actions"><button class="button" type="submit">Send my audit request</button></p>
+        <p class="audit__status" data-audit-status aria-live="polite"></p>
+        <p class="audit__note">Your details are only used to reply to you.</p>
+      </form>
+    </section>'''
+
+
+def _reviews(reviews):
+    """Real reviews only (content.py refuses sample text). Nothing at all while there are none."""
+    if not reviews:
+        return ""
+    items = []
+    for r in reviews:
+        extra = " · ".join(e(r[k], quote=False) for k in ("price", "dates") if r.get(k))
+        source = f' <a href="{e(r["source"])}">See it where it was posted</a>' if r.get("source") else ""
+        items.append(
+            '      <figure class="review">\n'
+            f'        <blockquote><p>{inline(r["quote"])}</p></blockquote>\n'
+            f'        <figcaption><strong>{e(r["name"], quote=False)}</strong> · {e(r["field"], quote=False)} · '
+            f'{e(r["project"], quote=False)}{" · " + extra if extra else ""}{source}</figcaption>\n'
+            '      </figure>')
+    return ('\n\n    <section class="reviews" aria-labelledby="reviews-title">\n'
+            '      <h2 id="reviews-title">What clients say</h2>\n' + "\n".join(items) + '\n    </section>')
+
+
+def services_jsonld(services):
+    """The services as an offer catalogue. A Service (not ProfessionalService, which is a local-business type
+    where provider isn't allowed). No review markup: Google ignores reviews a business marks up about itself."""
+    offers = [{"@type": "Offer", "itemOffered": {
+                  "@type": "Service", "name": s["name"], "description": plain_text(s["work"]),
+                  "url": f"{SITE}/services/#{s['id']}"}}
+              for g in services["groups"] for s in g["services"]]
+    return {"@context": "https://schema.org", "@type": "Service", "name": "SEO services by Mogdho Paul",
+            "serviceType": "Search engine optimization", "url": f"{SITE}/services/", "provider": AUTHOR,
+            "areaServed": "Worldwide",
+            "hasOfferCatalog": {"@type": "OfferCatalog", "name": "SEO services", "itemListElement": offers}}
+
+
+def _services_page(services, site):
+    case = services["case_study"]
+    return _template("services").substitute(
+        shift_heading=e(services["shift"]["heading"], quote=False), shift_text=inline(services["shift"]["text"]),
+        groups=_service_groups(services),
+        steps="\n".join(f'      <li><b>{e(s["title"], quote=False)}</b> {inline(s["text"])}</li>'
+                        for s in services["steps"]),
+        case_heading=e(case["heading"], quote=False), case_text=inline(case["text"]),
+        case_points="\n".join(f"        <li>{CHECK_ICON}{inline(p)}</li>" for p in case["points"]),
+        reviews=_reviews(services["reviews"]), audit=_audit_section(services, site),
+        faq=faq_section(services["faq"]))
+
+
+def _services_cover(services):
+    badges = "".join(f"<li>{e(b, quote=False)}</li>" for b in services["badges"])
+    return _indent(
+        '<div class="cover__body">\n'
+        '  <div>\n'
+        '    <h1 class="cover__name">SEO services</h1>\n'
+        '    <p class="cover__lead">Get found on Google, and inside the answers people get from ChatGPT, '
+        'Gemini and Copilot.</p>\n'
+        '    <p class="cover__actions"><a class="button" href="#audit">Get a free SEO audit</a></p>\n'
+        f'    <ul class="badges">{badges}</ul>\n'
+        '  </div>\n'
+        '</div>', 6)
+
+
 def _post_cover(post, name="og.jpg"):
     """Path of the post's own image (made by scripts/post_images.py), or None if it hasn't been made."""
     rel = f"blog/{post['slug']}/{name}"
@@ -594,6 +787,16 @@ def _og_image(rel, fallback):
     """The page's own share card (<folder>/og.jpg) if it has one, otherwise the portrait."""
     og = rel.removesuffix("index.html") + "og.jpg"
     return f"{SITE}/{og}{_version(og)}" if (ROOT / og).exists() else fallback
+
+
+def _og_image_details(rel, title):
+    """Size and description of the share image. Cards are always 1200x630; the size lets apps show the
+    preview the first time a link is shared, before they've fetched the picture."""
+    if not (ROOT / (rel.removesuffix("index.html") + "og.jpg")).exists():
+        return {"image_size": "", "image_alt": "Portrait of Mogdho Paul"}
+    return {"image_size": "".join(f'  <meta property="og:image:{k}" content="{val}">\n' for k, val in
+                                  (("type", "image/jpeg"), ("width", 1200), ("height", 630))),
+            "image_alt": e(f"Share card: {title.removesuffix(' | Mogdho Paul')}")}
 
 
 def _meta(page, site, v="", photos=None, posts=None):
@@ -668,6 +871,11 @@ def _meta(page, site, v="", photos=None, posts=None):
         return ("RON & EUR to BDT Converter, 2.5% Incentive | Mogdho Paul",
                 "Convert Romanian leu (RON) or euro (EUR) to Bangladeshi taka (BDT) at today's rate, with the 2.5% "
                 "remittance incentive. Free tool by Mogdho Paul.", "website", _jsonld(app) + _jsonld(crumbs))
+    if page == "services":
+        return ("SEO Services: Get Found on Google and in AI Answers | Mogdho Paul",
+                "SEO, AEO and GEO by Mogdho Paul: get your website found on Google and quoted in ChatGPT, Gemini, "
+                "Copilot and Google AI Overviews.", "website",
+                _jsonld(_breadcrumbs([("Services", "/services/")])))  # the services themselves: see build()
     if page == "projects":
         return ("Free Windows Apps, Chrome Extensions & Web Tools | Mogdho Paul",
                 "Free tools by Mogdho Paul: AlwaysNumLock, Copilot2Gemini, Capslock-CopyPaste, NN-tab, ytModify, "
@@ -809,8 +1017,8 @@ def _main_block(page, content):
             fields[key] = (_template(f"tools/_chrome-{key}").substitute(fields).strip()
                            if tool["kind"] == "chrome" else "")
         fields["ai"] = _ask_ai(slug, tool)
-        return (_template(f"tools/{slug}").substitute(fields).rstrip("\n") + _from_the_blog(slug, posts)
-                + _related(f"/{slug}/"))
+        return (_template(f"tools/{slug}").substitute(fields).rstrip("\n") + faq_section(_faq_items(content, page))
+                + _from_the_blog(slug, posts) + _related(f"/{slug}/"))
     photos = newest_first(content["photos"])
     if page == "home":
         return _template("home").substitute(
@@ -825,10 +1033,14 @@ def _main_block(page, content):
     if page == "about":
         sections = "\n\n".join(f"<h2>{html.escape(s['heading'], quote=False)}</h2>\n{render_text(s['text'])}"
                                for s in site["about"]["sections"])
-        return _template("about").substitute(sections=_indent(sections, 6))
+        faq = faq_section(_faq_items(content, page), FAQ_HEADINGS["about"])
+        return _template("about").substitute(sections=_indent(sections, 6) + _indent(faq, 2))
     if page == "converter":
         page_html = _template("converter").substitute(js_v=_version("currency-converter/converter.js"))
-        return page_html.rstrip("\n") + _from_the_blog("currency-converter", posts) + _related(CONVERTER["path"])
+        return (page_html.rstrip("\n") + faq_section(_faq_items(content, page))
+                + _from_the_blog("currency-converter", posts) + _related(CONVERTER["path"]))
+    if page == "services":
+        return _services_page(content["services"], site)
     if page == "projects":
         return _template("projects").substitute(
             windows=_project_items([p for p in projects if p["group"] == "windows"], 6, home=False),
@@ -863,7 +1075,7 @@ def _nav(path):
             return ' aria-current="page"'
         return ' aria-current="true"' if href != "/" and path.startswith(href) else ""  # e.g. Blog on a post
     items = [f'<li><a href="{href}"{current(href)}>{label}</a></li>' for href, label in NAV]
-    inside = any(href == path for href, _ in MORE)
+    inside = any(current(href) for href, _ in MORE)  # e.g. a blog post, now that Blog is in More
     links = [f'      <li><a href="{href}"{current(href)}>{label}</a></li>' for href, label in MORE]
     items.append("\n".join([
         f'<li class="site-nav__more{" is-current" if inside else ""}">',
@@ -919,6 +1131,7 @@ def build(root=None):
     content = load_content(ROOT)
     site, posts = content["site"], content["posts"]
     _check_post_tools(posts)
+    _check_faq_tools(content["faq"])
     profiles = _indent("\n".join(f'<li><a href="{e(p["url"])}" rel="me">{e(p["label"])}</a></li>'
                                  for p in site["profiles"]), 8)
     v = _portrait_version()
@@ -927,13 +1140,19 @@ def build(root=None):
     pages = {}
     for rel, page in {**PAGES, **post_pages(posts)}.items():
         title, description, og_type, jsonld = _meta(page, site, v, content["photos"], posts)
+        if page == "services":
+            jsonld = _jsonld(services_jsonld(content["services"])) + jsonld
+        faq = faq_jsonld(_faq_items(content, page))
+        if faq:
+            jsonld += _jsonld(faq)
         path = "/" + rel.removesuffix("index.html")
         fallback = (_post_image(next(p for p in posts if p["slug"] == page[5:]), portrait)
                     if page.startswith("post:") else portrait)
         pages[rel] = _template("base").substitute(
             title=e(title), description=e(description), canonical=f"{SITE}{path}", og_type=og_type,
             jsonld=jsonld, cover_class="" if page == "home" else " cover--short", nav=_indent(_nav(path), 12),
-            css_v=css_v, js_v=js_v, cover=_cover(page, site, v, posts), image=_og_image(rel, fallback),
+            css_v=css_v, js_v=js_v, image=_og_image(rel, fallback), **_og_image_details(rel, title),
+            cover=_services_cover(content["services"]) if page == "services" else _cover(page, site, v, posts),
             main=_main_block(page, content).rstrip("\n"), whatsapp=e(site["contact"]["whatsapp"]),
             email=e(site["contact"]["email"]), profiles=profiles, popup=_newsletter_popup(page),
         )
@@ -942,6 +1161,36 @@ def build(root=None):
 
 def post_pages(posts):
     return {f"blog/{p['slug']}/index.html": f"post:{p['slug']}" for p in posts}
+
+
+def llms_txt(content):
+    """llms.txt: the site in plain Markdown for AI tools (https://llmstxt.org). Written from the same
+    content as the pages, so it never says anything the site doesn't."""
+    site, posts = content["site"], content["posts"]
+
+    def link(name, path, note):
+        return f"- [{name}]({SITE}{path}): {' '.join(plain_text(note).split())}"
+
+    def page(name, path, key):
+        return link(name, path, _meta(key, site, "", content["photos"], posts)[1])
+
+    tools = [link(t["name"], f"/{slug}/", t["description"]) for slug, t in TOOLS.items() if not t.get("discontinued")]
+    contact = site["contact"]
+    sections = [
+        ("Main pages", [page("About", "/about/", "about"), page("Services", "/services/", "services"),
+                        page("Projects", "/projects/", "projects"), page("Blog", "/blog/", "blog"),
+                        page("Photos", "/photos/", "photos")]),
+        ("SEO services", [link(s["name"], f"/services/#{s['id']}", s["short"])
+                          for g in content["services"]["groups"] for s in g["services"]]),
+        ("Free tools", tools + [page(CONVERTER["name"], CONVERTER["path"], "converter")]),
+        ("Blog posts", [link(p["title"], f"/blog/{p['slug']}/", p["summary"]) for p in posts_newest_first(posts)]),
+        ("Contact and profiles", [f"- [WhatsApp]({contact['whatsapp']}): the quickest way to reach Mogdho Paul",
+                                  f"- [Email](mailto:{contact['email']})",
+                                  *(f"- [{p['label']}]({p['url']})" for p in site["profiles"])]),
+    ]
+    about = "\n\n".join(f"**{f['q']}** {plain_text(f['a'])}" for f in content["faq"]["about"])
+    return "\n\n".join(["# Mogdho Paul", f"> {site['identity']}", *([about] if about else []),
+                        *(f"## {name}\n\n" + "\n".join(lines) for name, lines in sections if lines)]) + "\n"
 
 
 def sitemap(rels, posts):
@@ -983,6 +1232,21 @@ def unused_images(root, photos):
     return sorted(p for p in img.glob("*") if p.is_file() and p.name not in keep) if img.exists() else []
 
 
+# Old addresses that moved: <old folder> -> new path. Each keeps a tiny page that sends visitors (and
+# search engines, through the canonical link) on, so old links and bookmarks still work. Not in the sitemap.
+REDIRECTS = {"quicknotes": ("/quickocr/", "QuickNotes is now QuickOCR")}
+
+
+def redirect_page(new_path, note):
+    url = f"{SITE}{new_path}"
+    return ('<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n'
+            f'  <title>{e(note)} | Mogdho Paul</title>\n'
+            f'  <meta http-equiv="refresh" content="0; url={new_path}">\n'
+            f'  <link rel="canonical" href="{url}">\n'
+            '  <meta name="robots" content="noindex">\n</head>\n<body>\n'
+            f'  <p>{e(note)}. <a href="{new_path}">Go to the new page</a>.</p>\n</body>\n</html>\n')
+
+
 def main(argv=None):
     argparse.ArgumentParser(description="Build the site pages from content/.").parse_args(argv)
     try:
@@ -999,7 +1263,11 @@ def main(argv=None):
         out = ROOT / rel
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page, encoding="utf-8")
+    for old, (new_path, note) in REDIRECTS.items():
+        (ROOT / old).mkdir(exist_ok=True)
+        (ROOT / old / "index.html").write_text(redirect_page(new_path, note), encoding="utf-8")
     (ROOT / "sitemap.xml").write_text(sitemap(pages, content["posts"]), encoding="utf-8")
+    (ROOT / "llms.txt").write_text(llms_txt(content), encoding="utf-8")
     removed = unused_images(ROOT, photos) + unused_skill_icons(ROOT, content["site"])
     for path in removed:
         path.unlink()

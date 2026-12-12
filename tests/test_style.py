@@ -52,6 +52,78 @@ class StyleRules(unittest.TestCase):
         for sel in (".section-head a", ".profile-links a", ".project h3 a"):
             self.assertRegex(self.css, re.escape(sel) + r"[^{]*\{[^}]*text-decoration: none")
 
+    def test_faq_styles(self):
+        # FAQ: a ruled list of questions that fold open, coloured only through the theme variables
+        rules = re.findall(r"([^{}]*\.faq[^{}]*)\{([^}]*)\}", self.css)
+        selectors = {" ".join(sel.split()) for sel, _ in rules}
+        for sel in (".faq__item", ".faq__item summary", ".faq__answer"):
+            self.assertIn(sel, selectors)
+        for _, body in rules:
+            self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,6}\b", body))
+        self.assertRegex(self.css, r"\.faq__item summary::-webkit-details-marker[^{]*\{[^}]*display: none")
+        self.assertRegex(self.css, r"\.faq__item summary:focus-visible")
+        # the +/− marker is decoration: alt text "" keeps screen readers from reading "plus" after each question
+        self.assertRegex(self.css, r'\.faq__item summary::after \{[^}]*content: "\+" / "";')
+        self.assertRegex(self.css, r'\.faq__item\[open\] summary::after \{[^}]*content: "\\2212" / "";')
+
+    def test_services_styles(self):
+        # Services v2: short tiles, the "search has changed" panes, steps, check marks and the audit form,
+        # coloured only through theme variables
+        rules = re.findall(r"([^{}]*\.(?:service|review|case-study|shift|pane|checks|audit|badges)[^{}]*)"
+                           r"\{([^}]*)\}", self.css)
+        selectors = {" ".join(sel.split()) for sel, _ in rules}
+        for sel in (".service", ".service h3", ".service__label", ".service__short", ".service-group--lead .service-grid",
+                    ".shift__panes", ".pane", ".service-steps", ".checks", ".audit", ".audit__form input, .audit__form textarea", ".badges",
+                    ".review"):
+            self.assertIn(sel, selectors)
+        for _, body in rules:
+            self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,6}\b", body))
+        self.assertNotIn("#ai-search", self.css)  # style by class, not by a content id
+        self.assertNotIn(".contact-cta", self.css)  # v1 contact box is gone
+        # one column on phones; grids only widen from the 48rem breakpoint up
+        grid = re.search(r"(?<![\w-])\.service-grid \{([^}]*)\}", self.css).group(1)
+        self.assertNotIn("repeat(", grid)
+        wide = re.search(r"@media \(min-width: 48rem\) \{\s*\.service-grid \{.*?\n\}", self.css, re.S).group(0)
+        for sel in (".shift__panes", ".service-steps", ".audit", ".service-group--lead .service-grid"):
+            self.assertIn(sel, wide)
+
+    def test_audit_fields_visible_and_colours_fall_back(self):
+        # field borders strong enough to see (3:1), not the faint rule colour
+        fields = re.search(r"\.audit__form input,\s*\.audit__form textarea \{([^}]*)\}", self.css).group(1)
+        self.assertIn("border: 1px solid var(--ink-soft)", fields)
+        # every color-mix() has a plain colour on the line before, for browsers without it
+        for m in re.finditer(r"\n(\s*)background: color-mix\(", self.css):
+            before = self.css[:m.start()].rsplit("\n", 1)[1]
+            self.assertIn("background: var(", before)
+        # real reviews keep their quote marks
+        self.assertIn(".review blockquote p::before", self.css)
+
+    def test_opening_one_tile_does_not_stretch_its_neighbours(self):
+        grid = re.search(r"(?m)^\.service-grid \{([^}]*)\}", self.css).group(1)
+        self.assertIn("align-items: start", grid)
+
+    def test_newsletter_fits_phone_width(self):
+        # the footer form's column may shrink below the email field's natural width, or the
+        # Subscribe button pushes the page wider than a 390px phone
+        for sel in (r"\.newsletter", r"\.newsletter__form"):
+            base = re.search(r"(?m)^" + sel + r" \{([^}]*)\}", self.css).group(1)
+            self.assertIn("grid-template-columns: minmax(0, 1fr)", base, sel)
+
+    def test_audit_form_makes_no_reply_time_promise(self):
+        self.assertNotIn("two days", self.js)
+
+    def test_audit_form_sent_in_place(self):
+        # like the newsletter: post FormData to the form's action, keep the fields if it fails
+        block = self.js[self.js.index("[data-audit-form]"):]
+        block = block[:block.index("});\n});") + 7]
+        self.assertIn("fetch(form.action", block)
+        self.assertIn("new FormData(form)", block)
+        self.assertIn("form.reset()", block)
+        self.assertLess(block.index("form.reset()"), block.index(".catch("))
+
+    def test_lone_service_card_spans_the_row(self):
+        self.assertRegex(self.css, r"\.service:only-child \{\s*grid-column: 1 / -1;")
+
     def test_gitignore_has_claude(self):
         self.assertIn(".claude/", (ROOT / ".gitignore").read_text())
 

@@ -48,7 +48,7 @@ def windows_agent_steps(name, exe, extra_first_run=(), extra_after=()):
 
 
 AI_FACTS = {
-    "quicknotes": {
+    "quickocr": {
         "facts": [
             "What it does: copies text from anything on the screen (photos, videos, PDFs, apps) in any language, "
             "including Bangla, English and Hindi. Double-tap Right Alt, drag a box over the text, and it's copied "
@@ -57,20 +57,25 @@ AI_FACTS = {
             "from Google AI Studio, set up once in about a minute in a setup window that opens by itself.",
             "Privacy: nothing is saved to disk. On Google's free plan, Google may use what is sent to improve its "
             "products, so don't scan passwords, bank details or other private information.",
-            "Works on: Windows 10 and 11. One file, QuickNotes.exe (1.3 MB). Nothing to install. Free and open "
+            "Works on: Windows 10 and 11. One file, QuickOCR.exe (1.3 MB). Nothing to install. Free and open "
             "source (MIT licence).",
+            "QuickOCR used to be called QuickNotes: same app, new name. On first launch it copies the settings and "
+            "Gemini key from %AppData%\\QuickNotes and removes the old QuickNotes startup task; turn Start with "
+            "Windows back on from the tray if it was used. The old QuickNotes.exe can be deleted.",
             "Resource use (measured): about 6.5 MB of memory (28 MB shown in Task Manager) and 0% CPU while it "
             "waits. A scan takes about 2 seconds and needs the internet.",
             UNSIGNED,
-            "Settings and the encrypted key are kept in %AppData%\\QuickNotes.",
+            "Settings and the encrypted key are kept in %AppData%\\QuickOCR.",
             "Menu by the clock (right-click the scan icon): Scan text on screen, How to use, Change shortcut, "
-            "Pause, Start with Windows, Sound when copied, Change Gemini API key, Exit.",
-            "To remove it: untick Start with Windows, click Exit, then delete QuickNotes.exe and the "
-            "%AppData%\\QuickNotes folder.",
+            "Pause, Start with Windows, Sound when copied, Change Gemini API key, Exit, and last, "
+            "Uninstall QuickOCR....",
+            "To remove it: right-click the scan icon, choose Uninstall QuickOCR... and confirm. It removes the "
+            "startup task, the settings and the encrypted Gemini key, and deletes the QuickOCR.exe that was "
+            "started. Other files in that folder are left alone.",
         ],
-        "agent_rules": ["Never ask for, read or store my Gemini API key. I'll paste it into QuickNotes myself."],
+        "agent_rules": ["Never ask for, read or store my Gemini API key. I'll paste it into QuickOCR myself."],
         "agent_steps": windows_agent_steps(
-            "QuickNotes", "QuickNotes.exe",
+            "QuickOCR", "QuickOCR.exe",
             extra_after=["Tell me to finish the setup window myself: Open AI Studio, Create API key, Copy, then "
                          "Test and Save."]),
     },
@@ -132,10 +137,11 @@ AI_FACTS = {
             "for people who sign in with a number PIN.",
             "Menu by the clock (right-click the 1-2-3 icon): Pause (turn Num Lock off for a while, for example in "
             "a game; double-clicking the icon does the same), Start with Windows, Num Lock on at sign-in screen, "
-            "Exit.",
+            "Exit, and last, Uninstall AlwaysNumLock....",
             "Settings: a small settings file with the same name, next to AlwaysNumLock.exe.",
-            "To remove it: untick Start with Windows (and Num Lock on at sign-in screen if wanted), click Exit, "
-            "then delete AlwaysNumLock.exe and the settings file next to it.",
+            "To remove it: right-click the 1-2-3 icon, choose Uninstall AlwaysNumLock... and confirm. It removes the "
+            "startup task and the settings file, turns off Num Lock at the sign-in screen, and deletes the "
+            "AlwaysNumLock.exe that was started. Other files in that folder are left alone.",
         ],
         "agent_steps": windows_agent_steps(
             "AlwaysNumLock", "AlwaysNumLock.exe",
@@ -156,10 +162,13 @@ AI_FACTS = {
             UNSIGNED,
             UAC + " This lets it work in every app, including Task Manager.",
             "Menu by the clock (right-click the up-arrow icon): Pause (Caps Lock works normally until clicked "
-            "again; double-clicking the icon does the same), Start with Windows, Exit.",
+            "again; double-clicking the icon does the same), Start with Windows, Exit, and last, "
+            "Uninstall Capslock-CopyPaste....",
             "Troubleshooting: if tapping twice copies instead of pasting, tap a little faster. If nothing happens, "
             "check the icon is there and not faded (paused).",
-            "To remove it: untick Start with Windows, click Exit, then delete Capslock-CopyPaste.exe.",
+            "To remove it: right-click the up-arrow icon, choose Uninstall Capslock-CopyPaste... and confirm. It "
+            "removes the startup task and deletes the Capslock-CopyPaste.exe that was started. Other files in "
+            "that folder are left alone.",
         ],
         "agent_steps": windows_agent_steps("Capslock-CopyPaste", "Capslock-CopyPaste.exe"),
     },
@@ -180,10 +189,12 @@ AI_FACTS = {
             UAC + " On first run a message says Found Google Gemini.",
             "Other assistants: install chatgpt.com or claude.ai as an app the same way, then right-click the "
             "Copilot2Gemini icon, choose Assistant, then Rescan installed apps, and pick it from the list.",
-            "Menu by the clock: Assistant (pick the web app the key opens), Pause, Start with Windows, Exit.",
+            "Menu by the clock: Assistant (pick the web app the key opens), Pause, Start with Windows, Exit, and "
+            "last, Uninstall Copilot2Gemini....",
             "Settings: a small settings file with the same name, next to Copilot2Gemini.exe.",
-            "To remove it: untick Start with Windows, click Exit, then delete Copilot2Gemini.exe and the settings "
-            "file next to it.",
+            "To remove it: right-click the icon, choose Uninstall Copilot2Gemini... and confirm. It removes the "
+            "startup task and the settings file (the saved assistant choice), and deletes the Copilot2Gemini.exe "
+            "that was started. Gemini, ChatGPT and other browser apps stay installed.",
         ],
         "agent_steps": windows_agent_steps(
             "Copilot2Gemini", "Copilot2Gemini.exe",

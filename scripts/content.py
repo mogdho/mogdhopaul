@@ -29,6 +29,7 @@ IDENTITY_BANNED = re.compile(r"video editor|motion designer|bucharest", re.I)
 TOPICS = {"windows": "Windows", "chrome": "Chrome", "money": "Money", "other": "Life"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SUMMARY_MAX = 140
+FAQ_ANSWER_MAX_WORDS = 80
 SEO_TITLE_MAX = 56  # plus " | Mogdho Paul" = 70, about what Google shows
 
 
@@ -197,6 +198,120 @@ def validate(content):
             raise ContentError(f"{f}.focus: must be x and y from 0 to 100")
 
     _validate_posts(content.get("posts", []))
+    _validate_faq(_get(content, "faq", "faq"))
+    _validate_services(_get(content, "services", "services"))
+
+
+def _validate_faq_list(entries, field):
+    if not isinstance(entries, list):
+        raise ContentError(f"{field}: must be a list of questions")
+    seen = set()
+    for i, entry in enumerate(entries):
+        f = f"{field}[{i}]"
+        q, a = _get(entry, "q", f"{f}.q"), _get(entry, "a", f"{f}.a")
+        _check_text(q, f"{f}.q")
+        _check_text(a, f"{f}.a")
+        if word_count(a) > FAQ_ANSWER_MAX_WORDS:
+            raise ContentError(f"{f}.a: keep the answer to {FAQ_ANSWER_MAX_WORDS} words")
+        if q.strip().lower() in seen:
+            raise ContentError(f"{f}.q: the same question is there twice")
+        seen.add(q.strip().lower())
+
+
+def _validate_faq(faq):
+    """content/faq.json: questions about Mogdho Paul, and questions per tool page (keys checked in build_site)."""
+    _validate_faq_list(_get(faq, "about", "faq.about"), "faq.about")
+    tools = _get(faq, "tools", "faq.tools")
+    if not isinstance(tools, dict):
+        raise ContentError("faq.tools: must map each tool page to its questions")
+    for slug, entries in tools.items():
+        _validate_faq_list(entries, f"faq.tools.{slug}")
+
+
+# Placeholder review text must never reach the site. A real quote may still say "a sample report".
+SAMPLE_WHO = re.compile(r"\bsample\b|client name|lorem|your industry", re.I)
+SAMPLE_SAID = re.compile(r"lorem|sample (review|quote|text)|placeholder", re.I)
+
+
+# ids the Services page already uses for its own sections (templates/services.html, build_site.py and
+# the shared page chrome). A service or group with one of these would steal its jump target.
+SERVICES_PAGE_IDS = {"main", "audit", "audit-title", "shift-title", "case-study-title", "reviews-title",
+                     "faq-title", "nl-title", "nl-email", "audit-name", "audit-email", "audit-website",
+                     "audit-message"}
+
+
+def _check_slug(value, field, seen):
+    if not isinstance(value, str) or not SLUG.match(value):
+        raise ContentError(f"{field}: use lowercase letters, numbers and dashes, like chatgpt-seo")
+    if value in seen:
+        raise ContentError(f"{field}: the id {value!r} is used twice")
+    if value in SERVICES_PAGE_IDS:
+        raise ContentError(f"{field}: the id {value!r} is already used by the page; pick another")
+    seen.add(value)
+
+
+def _check_text_list(values, field):
+    if not isinstance(values, list):
+        raise ContentError(f"{field}: must be a list")
+    for i, value in enumerate(values):
+        _check_text(value, f"{field}[{i}]")
+
+
+def _validate_services(services):
+    """content/services.json: badges, the "search has changed" note, SEO services in groups, three steps,
+    a case study, the free audit offer, real reviews only, and questions."""
+    _check_text_list(_get(services, "badges", "services.badges"), "services.badges")
+    shift = _get(services, "shift", "services.shift")
+    for key in ("heading", "text"):
+        _check_text(_get(shift, key, f"services.shift.{key}"), f"services.shift.{key}")
+    steps = _get(services, "steps", "services.steps")
+    if not isinstance(steps, list) or len(steps) != 3:
+        raise ContentError("services.steps: must be a list of exactly 3 steps")
+    for i, step in enumerate(steps):
+        for key in ("title", "text"):
+            _check_text(_get(step, key, f"services.steps[{i}].{key}"), f"services.steps[{i}].{key}")
+    audit = _get(services, "audit", "services.audit")
+    for key in ("heading", "lead"):
+        _check_text(_get(audit, key, f"services.audit.{key}"), f"services.audit.{key}")
+    _check_text_list(_get(audit, "points", "services.audit.points"), "services.audit.points")
+    groups = _get(services, "groups", "services.groups")
+    if not isinstance(groups, list):
+        raise ContentError("services.groups: must be a list")
+    ids = set()
+    for g, group in enumerate(groups):
+        f = f"services.groups[{g}]"
+        _check_slug(_get(group, "id", f"{f}.id"), f"{f}.id", ids)
+        if f"{group['id']}-title" in SERVICES_PAGE_IDS | ids:  # the group's heading gets the id <id>-title
+            raise ContentError(f"{f}.id: {group['id']}-title is already used by the page; pick another")
+        _check_text(_get(group, "heading", f"{f}.heading"), f"{f}.heading")
+        items = _get(group, "services", f"{f}.services")
+        if not isinstance(items, list):
+            raise ContentError(f"{f}.services: must be a list")
+        for s, service in enumerate(items):
+            sf = f"{f}.services[{s}]"
+            _check_slug(_get(service, "id", f"{sf}.id"), f"{sf}.id", ids)
+            for key in ("name", "short", "problem", "work", "result"):
+                _check_text(_get(service, key, f"{sf}.{key}"), f"{sf}.{key}")
+    case = _get(services, "case_study", "services.case_study")
+    for key in ("heading", "text"):
+        _check_text(_get(case, key, f"services.case_study.{key}"), f"services.case_study.{key}")
+    _check_text_list(_get(case, "points", "services.case_study.points"), "services.case_study.points")
+    reviews = _get(services, "reviews", "services.reviews")
+    if not isinstance(reviews, list):
+        raise ContentError("services.reviews: must be a list")
+    for r, review in enumerate(reviews):
+        f = f"services.reviews[{r}]"
+        for key in ("name", "field", "project", "quote"):
+            _check_text(_get(review, key, f"{f}.{key}"), f"{f}.{key}")
+        for key in ("price", "dates"):
+            if key in review:
+                _check_text(review[key], f"{f}.{key}")
+        if "source" in review:
+            _check_url(review["source"], f"{f}.source")
+        about = " ".join(str(review.get(k, "")) for k in ("name", "field", "project", "price", "dates"))
+        if SAMPLE_WHO.search(about) or SAMPLE_SAID.search(review["quote"]):
+            raise ContentError(f"{f}: looks like sample text; only real reviews go on the site")
+    _validate_faq_list(_get(services, "faq", "services.faq"), "services.faq")
 
 
 def _validate_posts(posts):
@@ -240,7 +355,7 @@ def _is_focus(focus):
 def load_content(root):
     root = Path(root)
     content = {}
-    for name in ("site", "projects", "photos", "posts"):
+    for name in ("site", "projects", "photos", "posts", "faq", "services"):
         try:
             content[name] = json.loads((root / "content" / f"{name}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:

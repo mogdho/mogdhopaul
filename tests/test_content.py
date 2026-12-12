@@ -1,7 +1,8 @@
 import copy
+import re
 import unittest
 
-from scripts.content import ContentError, inline, load_content, render_article, render_text, validate
+from scripts.content import LINK, ContentError, inline, load_content, render_article, render_text, validate, word_count
 from tests.helpers import ROOT
 
 
@@ -44,6 +45,268 @@ class RenderArticle(unittest.TestCase):
         self.assertIn("&lt;script&gt;", out)
         self.assertIn('<a href="/nn-tab/">tool</a>', out)
         self.assertNotIn('href="javascript', out)
+
+
+class FaqValidate(unittest.TestCase):
+    def setUp(self):
+        self.c = copy.deepcopy(load_content(ROOT))
+        self.c["faq"] = {"about": [{"q": "Who is he?", "a": "A developer."}], "tools": {}}
+
+    def assertRejects(self, pattern):
+        with self.assertRaisesRegex(ContentError, pattern):
+            validate(self.c)
+
+    def test_faq_loaded(self):
+        faq = load_content(ROOT)["faq"]
+        self.assertIn("about", faq)
+        self.assertIn("tools", faq)
+
+    def test_faq_entry_needs_q_and_a(self):
+        self.c["faq"]["about"] = [{"q": "Hi?"}]
+        self.assertRejects(r"faq\.about\[0\]\.a")
+
+    def test_faq_text_rules(self):
+        self.c["faq"]["about"][0]["a"] = "A <b>bold</b> answer."
+        self.assertRejects(r"faq\.about\[0\]\.a: HTML")
+
+    def test_faq_answer_word_limit(self):
+        self.c["faq"]["about"][0]["a"] = " ".join(["word"] * 80)
+        validate(self.c)
+        self.c["faq"]["about"][0]["a"] = " ".join(["word"] * 81)
+        self.assertRejects("80 words")
+
+    def test_faq_duplicate_question(self):
+        self.c["faq"]["tools"]["nn-tab"] = [{"q": "Is it free?", "a": "Yes."}, {"q": "is it FREE?", "a": "Yes."}]
+        self.assertRejects(r"faq\.tools\.nn-tab\[1\]\.q: .*twice")
+
+    def test_faq_tools_must_be_lists(self):
+        self.c["faq"]["tools"]["nn-tab"] = "x"
+        self.assertRejects(r"faq\.tools\.nn-tab")
+
+    def test_faq_missing(self):
+        del self.c["faq"]
+        self.assertRejects("faq")
+
+
+def a_service(sid="ai-seo"):
+    return {"id": sid, "name": "AI SEO", "short": "Get mentioned by AI assistants.", "problem": "A problem.",
+            "work": "What I do.", "result": "What you get."}
+
+
+class ServicesValidate(unittest.TestCase):
+    def setUp(self):
+        self.c = copy.deepcopy(load_content(ROOT))
+        self.c["services"] = {
+            "badges": ["AEO focus"],
+            "shift": {"heading": "Search has changed", "text": "People ask AI now."},
+            "groups": [{"id": "ai-search", "heading": "AI answers", "services": [a_service()]}],
+            "steps": [{"title": "Free audit", "text": "A."}, {"title": "Plan", "text": "B."},
+                      {"title": "Fixes", "text": "C."}],
+            "case_study": {"heading": "This site", "text": "Text.", "points": ["One point."]},
+            "audit": {"heading": "Get a free SEO audit", "lead": "Tell me your website.", "points": ["One."]},
+            "reviews": [], "faq": []}
+        self.s = self.c["services"]
+
+    def assertRejects(self, pattern):
+        with self.assertRaisesRegex(ContentError, pattern):
+            validate(self.c)
+
+    def test_services_loaded(self):
+        services = load_content(ROOT)["services"]
+        self.assertIn("groups", services)
+        self.assertIn("reviews", services)
+
+    def test_sample_setup_is_valid(self):
+        validate(self.c)
+
+    def test_service_needs_short(self):
+        del self.s["groups"][0]["services"][0]["short"]
+        self.assertRejects(r"services\.groups\[0\]\.services\[0\]\.short")
+
+    def test_three_steps(self):
+        self.s["steps"].pop()
+        self.assertRejects(r"services\.steps: .*3")
+
+    def test_case_study_points_list(self):
+        self.s["case_study"]["points"] = "x"
+        self.assertRejects(r"services\.case_study\.points")
+
+    def test_audit_points_list(self):
+        self.s["audit"]["points"] = "x"
+        self.assertRejects(r"services\.audit\.points")
+
+    def test_service_needs_result(self):
+        del self.s["groups"][0]["services"][0]["result"]
+        self.assertRejects(r"services\.groups\[0\]\.services\[0\]\.result")
+
+    def test_duplicate_id(self):
+        self.s["groups"].append({"id": "speed", "heading": "Speed", "services": [a_service()]})
+        self.assertRejects("twice")
+
+    def test_id_cannot_take_a_page_id(self):
+        # "audit" would steal the jump target of both "Get a free audit" buttons
+        self.s["groups"][0]["services"][0]["id"] = "audit"
+        self.assertRejects("used by the page")
+        self.s["groups"][0]["services"][0]["id"] = "ai-seo"
+        self.s["groups"][0]["id"] = "faq"          # its heading would get the id faq-title
+        self.assertRejects("used by the page")
+
+    def test_id_must_be_slug(self):
+        self.s["groups"][0]["services"][0]["id"] = "Chat GPT"
+        self.assertRejects(r"services\.groups\[0\]\.services\[0\]\.id")
+
+    def test_sample_review_refused(self):
+        review = {"name": "Client name", "field": "Shop", "project": "Audit", "quote": "Great."}
+        self.s["reviews"] = [review]
+        self.assertRejects("sample")
+        review.update(name="Real Person", quote="Lorem ipsum dolor.")
+        self.assertRejects("sample")
+
+    def test_real_review_mentioning_sample_accepted(self):
+        self.s["reviews"] = [{"name": "Real Person", "field": "Shop", "project": "Audit",
+                              "quote": "He sent me a sample report before we started."}]
+        validate(self.c)
+
+    def test_sample_name_refused(self):
+        self.s["reviews"] = [{"name": "Sample Client", "field": "Shop", "project": "Audit", "quote": "Great."}]
+        self.assertRejects("sample")
+
+    def test_review_source_must_be_safe_link(self):
+        self.s["reviews"] = [{"name": "Real Person", "field": "Shop", "project": "Audit", "quote": "Great.",
+                              "source": "javascript:x"}]
+        self.assertRejects(r"services\.reviews\[0\]\.source")
+
+    def test_html_refused(self):
+        self.s["shift"]["text"] = "A <b>lead</b>."
+        self.assertRejects(r"services\.shift\.text: HTML")
+
+
+class ServicesContent(unittest.TestCase):
+    """The live Services copy: AEO/GEO first, honest, and each AI card saying something of its own."""
+    GROUPS = {"ai-search": ["ai-seo", "google-ai-overviews", "chatgpt-seo", "gemini-seo", "copilot-seo"],
+              "site-health": ["website-audit", "technical-seo"],
+              "speed": ["page-speed", "core-web-vitals"],
+              "pages": ["keyword-research", "on-page-seo"],
+              "links": ["link-building"]}
+
+    def setUp(self):
+        self.s = load_content(ROOT)["services"]
+        self.cards = [c for g in self.s["groups"] for c in g["services"]]
+
+    def all_text(self):
+        parts = [*self.s["badges"], self.s["shift"]["heading"], self.s["shift"]["text"],
+                 self.s["case_study"]["heading"], self.s["case_study"]["text"], *self.s["case_study"]["points"],
+                 self.s["audit"]["heading"], self.s["audit"]["lead"], *self.s["audit"]["points"]]
+        parts += [x for step in self.s["steps"] for x in (step["title"], step["text"])]
+        for g in self.s["groups"]:
+            parts += [g["heading"]]
+        for c in self.cards:
+            parts += [c["name"], c["short"], c["problem"], c["work"], c["result"]]
+        for f in self.s["faq"]:
+            parts += [f["q"], f["a"]]
+        return parts
+
+    def test_groups_and_services_in_order(self):
+        self.assertEqual({g["id"]: [c["id"] for c in g["services"]] for g in self.s["groups"]}, self.GROUPS)
+        self.assertEqual([g["id"] for g in self.s["groups"]], list(self.GROUPS))
+
+    def test_no_reviews_until_real_ones(self):
+        self.assertEqual(self.s["reviews"], [])
+
+    def test_card_length(self):
+        for c in self.cards:
+            n = word_count(" ".join((c["problem"], c["work"], c["result"])))
+            self.assertTrue(45 <= n <= 110, f"{c['id']}: {n} words")
+
+    def test_ai_cards_do_not_repeat_each_other(self):
+        seen = {}
+        for c in self.s["groups"][0]["services"]:
+            for part in ("problem", "work", "result"):
+                for sentence in re.split(r"(?<=[.!?])\s+", c[part]):
+                    key = sentence.strip().lower()
+                    if key:
+                        self.assertNotIn(key, seen, f"{c['id']} repeats {seen.get(key)}: {sentence}")
+                        seen[key] = c["id"]
+
+    def test_no_puffery(self):
+        headings = [g["heading"] for g in self.s["groups"]] + [c["name"] for c in self.cards]
+        for h in headings:
+            self.assertNotIn("expert", h.lower(), h)
+        for text in self.all_text():
+            self.assertNotIn("guarantee", text.lower().replace("guaranteed?", ""), text)
+            self.assertNotIn("#1", text)
+
+    def test_no_placeholder_left(self):
+        for text in self.all_text():
+            self.assertNotIn("placeholder", text.lower(), text)
+
+    def test_aeo_and_geo_explained(self):
+        faq = " ".join(f["q"] + " " + f["a"] for f in self.s["faq"])
+        self.assertIn("AEO", faq)
+        self.assertIn("GEO", faq)
+
+    def test_short_lines_are_short(self):
+        for c in self.cards:
+            self.assertTrue(4 <= word_count(c["short"]) <= 14, f"{c['id']}: {c['short']}")
+
+    def test_case_study_points_stay_true(self):
+        # only tool pages, About and Services carry questions, so "every page" would overclaim
+        first = self.s["case_study"]["points"][0]
+        self.assertIn("every tool page", first)
+
+    def test_three_badges_four_points(self):
+        self.assertEqual(len(self.s["badges"]), 3)
+        self.assertEqual(len(self.s["case_study"]["points"]), 4)
+        self.assertEqual(len(self.s["audit"]["points"]), 3)
+
+    def test_faq_size(self):
+        self.assertTrue(4 <= len(self.s["faq"]) <= 6)
+
+    def card(self, sid):
+        return next(c for c in self.cards if c["id"] == sid)
+
+    def test_ai_overviews_claims_no_special_markup(self):
+        # Google: AI Overviews need no special markup; FAQ rich results are limited to gov/health sites
+        self.assertNotIn("markup", " ".join(self.card("google-ai-overviews").values()).lower())
+
+    def test_no_outcome_promises_on_cards(self):
+        self.assertNotIn("Passing scores", self.card("core-web-vitals")["result"])
+        self.assertNotIn("wherever", self.card("gemini-seo")["result"])
+
+    def test_gemini_business_profile_only_for_local(self):
+        self.assertIn("if you serve customers locally", self.card("gemini-seo")["work"])
+
+    def test_chatgpt_names_its_crawler(self):
+        self.assertIn("OAI-SearchBot", self.card("chatgpt-seo")["work"])
+
+    def test_case_study_does_not_count_a_client(self):
+        self.assertNotIn("first client", self.s["case_study"]["text"])
+
+
+class AboutFaq(unittest.TestCase):
+    """The questions about Mogdho Paul: written in the third person so search and AI tools can quote them."""
+    def setUp(self):
+        self.about = load_content(ROOT)["faq"]["about"]
+
+    def test_about_faq_size(self):
+        self.assertTrue(6 <= len(self.about) <= 8, len(self.about))
+
+    def test_about_faq_first_answer(self):
+        first = self.about[0]
+        self.assertEqual(first["q"], "Who is Mogdho Paul?")
+        sentence = first["a"].split(". ")[0]
+        self.assertTrue(sentence.startswith("Mogdho Paul is"), sentence)
+        self.assertIn("Bangladesh", sentence)
+
+    def test_about_faq_uses_tool_page_names(self):
+        built = next(i["a"] for i in self.about if i["q"] == "What has Mogdho Paul built?")
+        self.assertIsNone(re.search(r"How Many Time\b", built), "the app is called How Many Times")
+        self.assertIn("(/currency-converter/)", built)
+
+    def test_about_faq_third_person(self):
+        for item in self.about:
+            words = LINK.sub(r"\1", item["a"])  # only the words people read, not link addresses like wa.me
+            self.assertIsNone(re.search(r"\bI\b|\bI'm\b|\b[Mm]y\b|\b[Mm]e\b", words), item["q"])
 
 
 class Validate(unittest.TestCase):

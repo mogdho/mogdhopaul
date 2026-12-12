@@ -9,8 +9,8 @@
     "featured": true
   },
   {
-    "name": "QuickNotes",
-    "url": "https://github.com/mogdho/QuickNotes",
+    "name": "QuickOCR",
+    "url": "https://github.com/mogdho/QuickOCR",
     "description": "Copies text from anything on your screen, such as photos, videos, PDFs and apps, in any language, including Bangla. Double-tap Right Alt and drag over it.",
     "home_blurb": "",
     "language": "AutoHotkey",

@@ -14,20 +14,25 @@
   <meta property="og:title" content="Minimal New Tab Page for Chrome – NN-tab | Mogdho Paul">
   <meta property="og:description" content="A minimal new tab page for Chrome with a clock, bookmarks, notes and a quote. Free, private extension by Mogdho Paul: nothing leaves your computer.">
   <meta property="og:image" content="https://mogdhopaul.com/nn-tab/og.jpg?v=89fe180140">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Share card: Minimal New Tab Page for Chrome – NN-tab">
   <meta property="og:site_name" content="Mogdho Paul">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Minimal New Tab Page for Chrome – NN-tab | Mogdho Paul">
   <meta name="twitter:description" content="A minimal new tab page for Chrome with a clock, bookmarks, notes and a quote. Free, private extension by Mogdho Paul: nothing leaves your computer.">
   <meta name="twitter:image" content="https://mogdhopaul.com/nn-tab/og.jpg?v=89fe180140">
+  <meta name="twitter:image:alt" content="Share card: Minimal New Tab Page for Chrome – NN-tab">
   <meta name="theme-color" content="#0072ce">
 
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=1c9b5bc730">
-  <script src="/script.js?v=dc5a41ca40"></script>
+  <link rel="stylesheet" href="/style.css?v=b10c477ffc">
+  <script src="/script.js?v=af6c04f9e9"></script>
 
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW"></script>
   <script>
@@ -88,6 +93,63 @@
     ]
   }
   </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I add NN-tab to Chrome?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It isn't in the Chrome Web Store yet, so you add it by hand. Download NN-tab.zip, right-click it, choose Extract All, then move the NN-tab folder somewhere it can stay, like Documents. Open chrome://extensions, switch on Developer mode at the top right, click Load unpacked and choose the NN-tab folder."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I delete the NN-tab folder after adding it?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Chrome uses that folder every time it opens a new tab, so keep it somewhere it can stay, like Documents. If you delete it, NN-tab stops working."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does NN-tab work in Edge or Brave?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The steps are the same, but open edge://extensions in Edge, where Developer mode is in the menu on the left, or brave://extensions in Brave."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where are NN-tab's settings?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Click the NN-tab icon in the toolbar. If you can't see it, pin it from the puzzle-piece icon. The settings have Theme, Wallpaper, Sharper icons and Backup to a file."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are my bookmarks and notes private?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Bookmarks, notes and settings stay on your computer, with no account and no tracking. Sharper icons, which is off at first, looks up clearer icons online."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I update or remove NN-tab?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "To update, download it again, unzip it into the same NN-tab folder, then click the reload arrow on NN-tab in chrome://extensions. To remove it, click Remove on NN-tab there, then delete the NN-tab folder."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -102,11 +164,12 @@
             <li><a href="/about/">About</a></li>
             <li><a href="/photos/">Photos</a></li>
             <li><a href="/projects/">Projects</a></li>
-            <li><a href="/blog/">Blog</a></li>
+            <li><a href="/services/">Services</a></li>
             <li class="site-nav__more">
               <details>
                 <summary><span>More</span></summary>
                 <ul class="site-nav__menu">
+                  <li><a href="/blog/">Blog</a></li>
                   <li><a href="/currency-converter/">Currency converter</a></li>
                 </ul>
               </details>
@@ -251,6 +314,46 @@ Please:
       <p class="muted more-link">Made by Mogdho Paul. Curious how it works? <a href="https://github.com/mogdho/NN-tab">See it on GitHub</a>.</p>
     </section>
 
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details class="faq__item">
+        <summary>How do I add NN-tab to Chrome?</summary>
+        <div class="faq__answer">
+          <p>It isn't in the Chrome Web Store yet, so you add it by hand. Download NN-tab.zip, right-click it, choose Extract All, then move the NN-tab folder somewhere it can stay, like Documents. Open chrome://extensions, switch on Developer mode at the top right, click Load unpacked and choose the NN-tab folder.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>Can I delete the NN-tab folder after adding it?</summary>
+        <div class="faq__answer">
+          <p>No. Chrome uses that folder every time it opens a new tab, so keep it somewhere it can stay, like Documents. If you delete it, NN-tab stops working.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>Does NN-tab work in Edge or Brave?</summary>
+        <div class="faq__answer">
+          <p>Yes. The steps are the same, but open edge://extensions in Edge, where Developer mode is in the menu on the left, or brave://extensions in Brave.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>Where are NN-tab's settings?</summary>
+        <div class="faq__answer">
+          <p>Click the NN-tab icon in the toolbar. If you can't see it, pin it from the puzzle-piece icon. The settings have Theme, Wallpaper, Sharper icons and Backup to a file.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>Are my bookmarks and notes private?</summary>
+        <div class="faq__answer">
+          <p>Yes. Bookmarks, notes and settings stay on your computer, with no account and no tracking. Sharper icons, which is off at first, looks up clearer icons online.</p>
+        </div>
+      </details>
+      <details class="faq__item">
+        <summary>How do I update or remove NN-tab?</summary>
+        <div class="faq__answer">
+          <p>To update, download it again, unzip it into the same NN-tab folder, then click the reload arrow on NN-tab in chrome://extensions. To remove it, click Remove on NN-tab there, then delete the NN-tab folder.</p>
+        </div>
+      </details>
+    </section>
+
     <section aria-labelledby="from-blog-title" class="more-posts">
       <h2 id="from-blog-title">From the blog</h2>
       <ul>
@@ -262,7 +365,7 @@ Please:
       <h2 id="more-tools-title">More free tools by Mogdho Paul</h2>
       <ul class="project-list">
       <li class="project">
-        <h3><a href="/quicknotes/">QuickNotes</a></h3>
+        <h3><a href="/quickocr/">QuickOCR</a></h3>
         <p>Copy text from any photo, video or app, even in Bangla.</p>
         <span class="project__lang">Windows app</span>
       </li>

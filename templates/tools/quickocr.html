@@ -1,15 +1,15 @@
     <section aria-labelledby="what-title">
       <h2 id="what-title">What $name does</h2>
       <div class="prose">
-        <p class="lead">Ever needed the text from a photo, a paused video or a scanned PDF, and ended up typing it out by hand? QuickNotes reads it for you. Drag a box over the text, and it lands on your clipboard, ready to paste.</p>
+        <p class="lead">Ever needed the text from a photo, a paused video or a scanned PDF, and ended up typing it out by hand? QuickOCR reads it for you. Drag a box over the text, and it lands on your clipboard, ready to paste.</p>
       </div>
       <ul class="ledger">
-        <li class="ledger__head" aria-hidden="true"><span></span><span>Normally</span><span>With QuickNotes</span></li>
-        <li><span class="ledger__when">Text in a photo or a screenshot</span><span class="ledger__before"><span class="visually-hidden">Normally: </span>Type it out</span><span class="ledger__after"><span class="visually-hidden">With QuickNotes: </span>Drag, copied</span></li>
-        <li><span class="ledger__when">Subtitles or a slide in a paused video</span><span class="ledger__before"><span class="visually-hidden">Normally: </span>Type it out</span><span class="ledger__after"><span class="visually-hidden">With QuickNotes: </span>Drag, copied</span></li>
-        <li><span class="ledger__when">A scanned PDF you can’t select</span><span class="ledger__before"><span class="visually-hidden">Normally: </span>Can’t copy</span><span class="ledger__after"><span class="visually-hidden">With QuickNotes: </span>Copied</span></li>
-        <li><span class="ledger__when">An error message or a button in an app</span><span class="ledger__before"><span class="visually-hidden">Normally: </span>Can’t copy</span><span class="ledger__after"><span class="visually-hidden">With QuickNotes: </span>Copied</span></li>
-        <li><span class="ledger__when">Bangla or Hindi text</span><span class="ledger__before"><span class="visually-hidden">Normally: </span>Most readers fail</span><span class="ledger__after"><span class="visually-hidden">With QuickNotes: </span>Read correctly</span></li>
+        <li class="ledger__head" aria-hidden="true"><span></span><span>Normally</span><span>With QuickOCR</span></li>
+        <li><span class="ledger__when">Text in a photo or a screenshot</span><span class="ledger__before"><span class="visually-hidden">Normally: </span>Type it out</span><span class="ledger__after"><span class="visually-hidden">With QuickOCR: </span>Drag, copied</span></li>
+        <li><span class="ledger__when">Subtitles or a slide in a paused video</span><span class="ledger__before"><span class="visually-hidden">Normally: </span>Type it out</span><span class="ledger__after"><span class="visually-hidden">With QuickOCR: </span>Drag, copied</span></li>
+        <li><span class="ledger__when">A scanned PDF you can’t select</span><span class="ledger__before"><span class="visually-hidden">Normally: </span>Can’t copy</span><span class="ledger__after"><span class="visually-hidden">With QuickOCR: </span>Copied</span></li>
+        <li><span class="ledger__when">An error message or a button in an app</span><span class="ledger__before"><span class="visually-hidden">Normally: </span>Can’t copy</span><span class="ledger__after"><span class="visually-hidden">With QuickOCR: </span>Copied</span></li>
+        <li><span class="ledger__when">Bangla or Hindi text</span><span class="ledger__before"><span class="visually-hidden">Normally: </span>Most readers fail</span><span class="ledger__after"><span class="visually-hidden">With QuickOCR: </span>Read correctly</span></li>
       </ul>
       <p class="muted ledger__foot">It waits quietly by the clock. Right Alt keeps working as usual: only a quick double-tap starts a scan. A typical scan takes about two seconds.</p>
     </section>
@@ -31,7 +31,7 @@ $ai
       <ol class="steps">
         <li>
           <h3>Download it</h3>
-          <p>Click the download button. You get one small file, QuickNotes.exe. There is nothing to install.</p>
+          <p>Click the download button. You get one small file, QuickOCR.exe. There is nothing to install.</p>
         </li>
         <li>
           <h3>Double-click the file</h3>
@@ -40,17 +40,17 @@ $ai
         </li>
         <li>
           <h3>Add your free Gemini key, once</h3>
-          <p>QuickNotes uses Google Gemini to read text, which is why it understands Bangla and other languages. The key is free, and a setup window walks you through it the first time:</p>
+          <p>QuickOCR uses Google Gemini to read text, which is why it understands Bangla and other languages. The key is free, and a setup window walks you through it the first time:</p>
           <ol class="plain-steps">
             <li>Click <strong>Open AI Studio</strong> and sign in with your Google account.</li>
-            <li>Click <strong>Create API key</strong>, then <strong>Copy</strong>. The key appears in the QuickNotes window by itself.</li>
+            <li>Click <strong>Create API key</strong>, then <strong>Copy</strong>. The key appears in the QuickOCR window by itself.</li>
             <li>Click <strong>Test</strong>. When it says the key works, click <strong>Save</strong>.</li>
           </ol>
           <p class="muted">Your key is locked to your Windows account, so only you, on this PC, can use it.</p>
         </li>
         <li>
           <h3>That’s it</h3>
-          <p>Double-tap Right Alt and try it. To have QuickNotes ready every time you turn on your PC, right-click the scan icon and tick <strong>Start with Windows</strong>.</p>
+          <p>Double-tap Right Alt and try it. To have QuickOCR ready every time you turn on your PC, right-click the scan icon and tick <strong>Start with Windows</strong>.</p>
           <p class="muted">Can’t see the icon? Click the small up arrow next to the clock.</p>
         </li>
       </ol>
@@ -61,7 +61,7 @@ $ai
         <h2 id="menu-title">The menu by the clock</h2>
         <p>Right-click the scan icon to change how it works.</p>
         <div class="tray" aria-hidden="true">
-          <p class="tray__title">QuickNotes</p>
+          <p class="tray__title">QuickOCR</p>
           <p class="tray__item">Scan text on screen</p>
           <p class="tray__item">How to use</p>
           <p class="tray__item">Change shortcut…</p>
@@ -70,6 +70,7 @@ $ai
           <p class="tray__item is-checked">Sound when copied</p>
           <p class="tray__item">Change Gemini API key</p>
           <p class="tray__item tray__item--split">Exit</p>
+          <p class="tray__item tray__item--split">Uninstall QuickOCR...</p>
         </div>
       </div>
       <dl class="options">
@@ -81,6 +82,7 @@ $ai
         <div><dt>Sound when copied</dt><dd>A soft sound when the text is ready, so you don’t have to look.</dd></div>
         <div><dt>Change Gemini API key</dt><dd>Paste a new key, for example if the old one stops working.</dd></div>
         <div><dt>Exit</dt><dd>Closes it until you open it again.</dd></div>
+        <div><dt>Uninstall QuickOCR...</dt><dd>Removes it from your PC: its startup task, settings, saved key and the program file. It asks first.</dd></div>
       </dl>
     </section>
 
@@ -96,14 +98,14 @@ $ai
     <section aria-labelledby="remove-title">
       <h2 id="remove-title">Removing it</h2>
       <ol class="plain-steps">
-        <li>Right-click the scan icon and untick <strong>Start with Windows</strong>.</li>
-        <li>Right-click the icon again and click <strong>Exit</strong>.</li>
-        <li>Delete QuickNotes.exe. To remove your saved key and settings too, type <strong>%AppData%</strong> into the File Explorer address bar and delete the <strong>QuickNotes</strong> folder.</li>
+        <li>Right-click the scan icon and choose <strong>Uninstall QuickOCR...</strong>, the last item in the menu.</li>
+        <li>Click <strong>Yes</strong> to confirm. It removes the startup task, your settings and the saved Gemini key, and deletes QuickOCR.exe. Other files in that folder are left alone.</li>
       </ol>
+      <p class="muted">On an older version without that option: untick <strong>Start with Windows</strong>, click <strong>Exit</strong>, delete QuickOCR.exe, then type <strong>%AppData%</strong> into the File Explorer address bar and delete the <strong>QuickOCR</strong> folder.</p>
     </section>
 
     <section aria-labelledby="get-title" class="get-it">
-      <h2 id="get-title">Get QuickNotes</h2>
+      <h2 id="get-title">Get QuickOCR</h2>
       <p>Free, for Windows 10 and 11.</p>
       $button
       <p class="muted more-link">Made by Mogdho Paul. Curious how it works? <a href="$repo">See it on GitHub</a>.</p>

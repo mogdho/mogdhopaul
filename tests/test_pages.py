@@ -1,9 +1,11 @@
+import html
 import json
 import re
 import unittest
 
-from scripts.build_site import TOOLS, download_url, posts_newest_first, project_href
-from tests.helpers import PAGES, ROOT, parse
+from scripts.build_site import TOOLS, download_url, llms_txt, posts_newest_first, project_href
+from scripts.content import load_content
+from tests.helpers import PAGES, ROOT, jpeg_size, parse
 
 # Expected values come from content/*.json, so edits made in the admin still pass.
 # Checks pinned to today's wording live in test_content_snapshot.py (skipped on GitHub).
@@ -13,19 +15,55 @@ IDENTITY = _SITE["identity"]
 SAME_AS = [p["url"] for p in _SITE["profiles"]]
 CONTACT = [f"mailto:{_SITE['contact']['email']}", _SITE["contact"]["whatsapp"]]
 BANNED = ("Mugdho", "Mogdha", "AI-Assisted")
-URLS = {"home": "/", "about": "/about/", "projects": "/projects/", "photos": "/photos/",
-        "quicknotes": "/quicknotes/", "deskwidget": "/deskwidget/", "alwaysnumlock": "/alwaysnumlock/", "capslock-copypaste": "/capslock-copypaste/",
+URLS = {"home": "/", "about": "/about/", "projects": "/projects/", "services": "/services/", "photos": "/photos/",
+        "quickocr": "/quickocr/", "deskwidget": "/deskwidget/", "alwaysnumlock": "/alwaysnumlock/", "capslock-copypaste": "/capslock-copypaste/",
         "copilot2gemini": "/copilot2gemini/", "nn-tab": "/nn-tab/", "yt-mini-pip": "/yt-mini-pip/",
         "ytmodify": "/ytmodify/", "how-many-time": "/how-many-time/",
         "converter": "/currency-converter/", "blog": "/blog/"}
 _POSTS = json.loads((ROOT / "content" / "posts.json").read_text(encoding="utf-8"))
 if _POSTS:
     URLS["post"] = f"/blog/{_POSTS[0]['slug']}/"
-NAV_URLS = ("/", "/about/", "/photos/", "/projects/", "/blog/")
+NAV_URLS = ("/", "/about/", "/photos/", "/projects/", "/services/")
 NEWSLETTER_ACTION = "https://assets.mailerlite.com/jsonp/2766333/forms/203146168597743038/subscribe"
 POPUP_ACTION = "https://assets.mailerlite.com/jsonp/2766333/forms/203507418593756671/subscribe"
 POPUP_PAGES = {"projects", "converter", "post", *TOOLS}
 MORSE = "-- --- --. -.. .... --- / .--. .- ..- .-.."
+
+
+_FAQ = json.loads((ROOT / "content" / "faq.json").read_text(encoding="utf-8"))
+
+
+class FaqRules:
+    """A page with questions: one FAQ section, and the same questions, in order, as FAQPage data."""
+    min_questions = 4
+
+    def test_faq_matches_structured_data(self):
+        self.assertEqual(self.p.html.count('<section class="faq"'), 1)
+        section = re.search(r'<section class="faq".*?</section>', self.p.html, re.S).group(0)
+        shown = [html.unescape(s) for s in re.findall(r"<summary>(.*?)</summary>", section, re.S)]
+        self.assertGreaterEqual(len(shown), self.min_questions)
+        blocks = [d for d in self.p.jsonld if d.get("@type") == "FAQPage"]
+        self.assertEqual(len(blocks), 1)
+        self.assertEqual([q["name"] for q in blocks[0]["mainEntity"]], shown)
+
+
+class EveryToolHasFaq(unittest.TestCase):
+    def test_every_tool_has_faq(self):
+        for key in [*TOOLS, "currency-converter"]:
+            self.assertTrue(4 <= len(_FAQ["tools"].get(key, [])) <= 6, key)
+
+    def test_windows_remove_answers_say_where(self):
+        # Quoted on its own by search or an AI, a removal answer must say where the menu is.
+        for key, tool in TOOLS.items():
+            if tool["kind"] != "windows":
+                continue
+            remove = [i["a"] for i in _FAQ["tools"][key] if i["q"].startswith("How do I remove")]
+            self.assertEqual(len(remove), 1, key)
+            self.assertIn("by the clock", remove[0], key)
+
+    def test_nn_tab_privacy_claims_no_more_than_sources(self):
+        privacy = next(i["a"] for i in _FAQ["tools"]["nn-tab"] if "private" in i["q"])
+        self.assertNotIn("Only Sharper icons", privacy)
 
 
 class CommonPageRules:
@@ -56,6 +94,19 @@ class CommonPageRules:
     def test_og_twitter(self):
         for k in ("og:title", "og:description", "og:url", "og:image", "twitter:card"):
             self.assertIn(k, self.p.meta)
+
+    def test_share_card_is_the_pages_own(self):
+        # link previews are 1200x630: each page has its own card, not a cropped portrait
+        m = self.p.meta
+        image = m["og:image"].split("?")[0]
+        self.assertEqual(image, m["og:url"] + "og.jpg")
+        self.assertEqual(m["twitter:image"], m["og:image"])
+        size = jpeg_size(ROOT / image.removeprefix("https://mogdhopaul.com/"))
+        self.assertEqual(size, (1200, 630))
+        self.assertEqual((m["og:image:width"], m["og:image:height"]), ("1200", "630"))
+        self.assertEqual(m["og:image:type"], "image/jpeg")
+        self.assertTrue(m["og:image:alt"].strip())
+        self.assertEqual(m["twitter:image:alt"], m["og:image:alt"])
 
     def test_one_h1(self):
         self.assertEqual(self.p.h1_count, 1)
@@ -103,10 +154,11 @@ class CommonPageRules:
         for u in NAV_URLS:
             self.assertIn(u, self.p.hrefs)
 
-    def test_more_menu_has_converter(self):
+    def test_more_menu_has_blog_and_converter(self):
         self.assertIn('<summary><span>More</span></summary>', self.p.html)
         menu = self.p.html[self.p.html.index('class="site-nav__menu"'):]
-        self.assertIn('href="/currency-converter/"', menu[:menu.index("</ul>")])
+        menu = menu[:menu.index("</ul>")]
+        self.assertLess(menu.index('href="/blog/"'), menu.index('href="/currency-converter/"'))
 
     def test_images_have_alt_and_size(self):
         for img in self.p.imgs:
@@ -150,7 +202,7 @@ class HomePage(CommonPageRules, unittest.TestCase):
         self.assertIn('href="/blog/">All articles</a>', section)
 
 
-class AboutPage(CommonPageRules, unittest.TestCase):
+class AboutPage(FaqRules, CommonPageRules, unittest.TestCase):
     page_key = "about"
 
     def test_sections_listed(self):
@@ -177,7 +229,7 @@ class ProjectsPage(CommonPageRules, unittest.TestCase):
             self.assertEqual(project["group"] == "extensions", f'>{project["name"]}</a>' in section, project["name"])
 
 
-class ToolPageRules(CommonPageRules):
+class ToolPageRules(FaqRules, CommonPageRules):
     def test_download_goes_straight_to_the_file(self):
         # The button downloads the newest release's file; no stop on the GitHub page.
         tool = TOOLS[self.page_key]
@@ -247,8 +299,8 @@ class ToolPageRules(CommonPageRules):
         self.assertIn('<h2 id="setup-title"', after_box[:after_box.index("<h2 ") + 30])
 
 
-class QuickNotesPage(ToolPageRules, unittest.TestCase):
-    page_key = "quicknotes"
+class QuickOCRPage(ToolPageRules, unittest.TestCase):
+    page_key = "quickocr"
 
     def test_privacy_warning(self):
         # the selected area goes to Google Gemini, so the page has to say so and warn about private data
@@ -260,7 +312,7 @@ class QuickNotesPage(ToolPageRules, unittest.TestCase):
         html, text = self.p.html, self.p.text
         self.assertIn("Ask your AI", text)
         self.assertEqual(html.count('class="ask-ai__prompt"'), 2)
-        self.assertIn(download_url(TOOLS["quicknotes"]), text)   # the official file, in the prompt itself
+        self.assertIn(download_url(TOOLS["quickocr"]), text)   # the official file, in the prompt itself
         self.assertIn("6.5 MB", text)                              # measured, so the AI doesn't guess
         self.assertIn("before you run", text)                      # the agent asks first
         self.assertIn("Never ask for", text)                       # and keeps away from the Gemini key
@@ -312,6 +364,101 @@ class HowManyTimesPage(ToolPageRules, unittest.TestCase):
     page_key = "how-many-time"
 
 
+_SERVICES = json.loads((ROOT / "content" / "services.json").read_text(encoding="utf-8"))
+
+
+class ServicesPage(FaqRules, CommonPageRules, unittest.TestCase):
+    page_key = "services"
+    min_questions = 1
+
+    def service_ids(self):
+        return [s["id"] for g in _SERVICES["groups"] for s in g["services"]]
+
+    def test_every_service_has_one_anchor(self):
+        for sid in self.service_ids():
+            self.assertEqual(self.p.html.count(f'id="{sid}"'), 1, sid)
+
+    def test_ai_answers_group_first(self):
+        first = re.search(r'<section class="service-group[^"]*" id="([a-z0-9-]+)"', self.p.html).group(1)
+        self.assertEqual(first, "ai-search")
+
+    def test_contact_has_whatsapp_and_email(self):
+        self.assertIn(_SITE["contact"]["whatsapp"], self.p.hrefs)
+        self.assertIn(f"mailto:{_SITE['contact']['email']}", self.p.hrefs)
+
+    def test_service_markup_lists_every_service(self):
+        # Service (not ProfessionalService, a local-business type where provider isn't allowed)
+        self.assertFalse(any(d.get("@type") == "ProfessionalService" for d in self.p.jsonld))
+        block = next(d for d in self.p.jsonld if d.get("@type") == "Service")
+        offers = block["hasOfferCatalog"]["itemListElement"]
+        self.assertEqual([o["itemOffered"]["url"] for o in offers],
+                         [f"https://mogdhopaul.com/services/#{sid}" for sid in self.service_ids()])
+        self.assertEqual(block["provider"]["@type"], "Person")
+        works = [s["work"] for g in _SERVICES["groups"] for s in g["services"]]
+        self.assertEqual([o["itemOffered"]["description"] for o in offers], works)
+
+    def test_card_labels_read_with_a_pause(self):
+        self.assertIn('The problem<span class="visually-hidden">:</span>', self.p.html)
+
+    def test_two_audit_buttons_cover_and_after_group_two(self):
+        buttons = [m.start() for m in re.finditer(r'<a class="button" href="#audit"', self.p.html)]
+        self.assertEqual(len(buttons), 2)
+        self.assertLess(buttons[0], self.p.html.index('<main'))
+        self.assertLess(self.p.html.index('id="site-health"'), buttons[1])
+        self.assertLess(buttons[1], self.p.html.index('id="speed"'))
+
+    def test_tiles_show_short_line_and_fold_details(self):
+        for g in _SERVICES["groups"]:
+            for s in g["services"]:
+                tile = re.search(rf'<article class="service" id="{s["id"]}">(.*?)</article>', self.p.html, re.S).group(1)
+                self.assertIn(html.escape(s["short"], quote=False), tile)
+                details = re.search(r"<details.*?</details>", tile, re.S).group(0)
+                for label in ("The problem", "What I do", "What you get"):
+                    self.assertIn(label, details)
+
+    def test_first_group_marked_main_focus(self):
+        self.assertIn('class="service-group service-group--lead" id="ai-search"', self.p.html)
+        self.assertEqual(self.p.html.count("Main focus"), 1)
+
+    def test_steps_and_case_study_points(self):
+        steps = re.search(r'<ol class="service-steps">(.*?)</ol>', self.p.html, re.S).group(1)
+        self.assertEqual(steps.count("<li>"), 3)
+        checks = re.search(r'<ul class="checks">(.*?)</ul>', self.p.html, re.S).group(1)
+        self.assertEqual(checks.count("<li>"), 4)
+        self.assertNotIn("✓", self.p.html)  # check marks are drawn, never the emoji-range character
+
+    def test_audit_form_posts_to_web3forms(self):
+        form = re.search(r'<form[^>]*data-audit-form.*?</form>', self.p.html, re.S).group(0)
+        self.assertIn('action="https://api.web3forms.com/submit"', form)
+        self.assertIn('method="post"', form)
+        self.assertIn('name="access_key" value="14347dd3-ecd3-4ba4-a9f7-9bee6e5f161b"', form)
+        for name in ("name", "email", "website"):
+            field = re.search(rf'<input[^>]*name="{name}"[^>]*>', form).group(0)
+            self.assertIn("required", field, name)
+            field_id = re.search(r'id="([^"]+)"', field).group(1)
+            self.assertIn(f'<label for="{field_id}"', form, name)
+        self.assertRegex(form, r'<textarea[^>]*name="message"')
+        # Web3Forms' own spam trap: a checkbox with the hidden attribute (no box that could widen the page)
+        trap = re.search(r'<input[^>]*name="botcheck"[^>]*>', form).group(0)
+        self.assertRegex(trap, r'\shidden[\s>]')
+        self.assertNotIn("class=", trap)
+        # people type "mysite.com": a text field with a URL keyboard, not type="url" that rejects it
+        website = re.search(r'<input[^>]*name="website"[^>]*>', form).group(0)
+        self.assertIn('type="text"', website)
+        self.assertIn('inputmode="url"', website)
+        # the result appears in its own line, so the privacy note stays
+        status = re.search(r'<p[^>]*data-audit-status[^>]*>(.*?)</p>', form, re.S)
+        self.assertRegex(status.group(0), r'aria-live="polite"')
+        self.assertEqual(status.group(1).strip(), "")
+        self.assertIn("Your details are only used to reply to you.", form)
+        self.assertIn('id="audit"', self.p.html)
+
+    def test_no_review_markup(self):
+        text = json.dumps(self.p.jsonld)
+        self.assertNotIn('"Review"', text)
+        self.assertNotIn("AggregateRating", text)
+
+
 class PhotosPage(CommonPageRules, unittest.TestCase):
     page_key = "photos"
 
@@ -338,7 +485,7 @@ class PhotosPage(CommonPageRules, unittest.TestCase):
 
 
 
-class ConverterPage(CommonPageRules, unittest.TestCase):
+class ConverterPage(FaqRules, CommonPageRules, unittest.TestCase):
     page_key = "converter"
 
     def test_both_currencies(self):
@@ -383,6 +530,10 @@ class BlogPage(CommonPageRules, unittest.TestCase):
 class PostPage(CommonPageRules, unittest.TestCase):
     page_key = "post"
 
+    def test_more_menu_marked_current_on_post(self):
+        # Blog lives in the More menu, so a post marks More as the current section
+        self.assertIn('site-nav__more is-current', self.p.html)
+
     def setUp(self):
         super().setUp()
         self.post = _POSTS[0]
@@ -416,6 +567,88 @@ class PostPage(CommonPageRules, unittest.TestCase):
         if self.post["tool"] in TOOLS:
             tool_page = parse(ROOT / self.post["tool"] / "index.html")
             self.assertIn(f"/blog/{self.post['slug']}/", tool_page.hrefs)
+
+
+# The AutoHotkey apps remove themselves from their tray menu (Uninstall <name>...).
+AHK_TOOLS = ("quickocr", "alwaysnumlock", "capslock-copypaste", "copilot2gemini")
+
+
+class UninstallFromTheTray(unittest.TestCase):
+    def test_menu_and_removal_steps_use_uninstall(self):
+        for slug in AHK_TOOLS:
+            p, name = parse(PAGES[slug]), TOOLS[slug]["name"]
+            item = f"Uninstall {name}..."
+            menu = re.search(r'<div class="tray".*?</div>', p.html, re.S).group(0)
+            self.assertIn(item, menu, slug)
+            self.assertLess(menu.index(">Exit<"), menu.index(item), slug)   # last, below Exit, like the app
+            removal = re.search(r'<section aria-labelledby="remove-title">.*?</section>', p.html, re.S).group(0)
+            self.assertIn(item, removal, slug)
+
+    def test_faq_and_ai_facts_use_uninstall(self):
+        from scripts.ai_facts import AI_FACTS
+        for slug in AHK_TOOLS:
+            item = f"Uninstall {TOOLS[slug]['name']}..."
+            remove = next(i["a"] for i in _FAQ["tools"][slug] if i["q"].startswith("How do I remove"))
+            self.assertIn(item, remove, slug)
+            self.assertTrue(any(item in fact for fact in AI_FACTS[slug]["facts"]), slug)
+
+
+class QuickNotesIsNowQuickOCR(unittest.TestCase):
+    def test_old_address_redirects(self):
+        old = (ROOT / "quicknotes" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<meta http-equiv="refresh" content="0; url=/quickocr/">', old)
+        self.assertIn('<link rel="canonical" href="https://mogdhopaul.com/quickocr/">', old)
+        self.assertIn('<meta name="robots" content="noindex">', old)
+        self.assertIn('href="/quickocr/"', old)    # a plain link too, for anyone the refresh doesn't move
+        xml = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertNotIn("/quicknotes/", xml)
+
+    def test_no_page_still_says_quicknotes(self):
+        # only the QuickOCR page names the old app, in its FAQ, so people searching the old name find it
+        for key, path in PAGES.items():
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("/quicknotes/", text, key)
+            if key != "quickocr":
+                self.assertNotIn("QuickNotes", text, key)
+        faq = [i for i in _FAQ["tools"]["quickocr"] if "QuickNotes" in i["q"]]
+        self.assertEqual(len(faq), 1)
+        self.assertIn("QuickNotes is now QuickOCR", faq[0]["a"])
+
+
+class LlmsTxt(unittest.TestCase):
+    """llms.txt: a plain summary of the site for AI tools (https://llmstxt.org)."""
+    def setUp(self):
+        self.txt = (ROOT / "llms.txt").read_text(encoding="utf-8")
+
+    def test_starts_with_name_and_summary(self):
+        self.assertTrue(self.txt.startswith(f"# Mogdho Paul\n\n> {IDENTITY}\n"))
+        self.assertEqual(len(re.findall(r"(?m)^# ", self.txt)), 1)
+
+    def test_lists_services_tools_and_posts(self):
+        for group in _SERVICES["groups"]:
+            for s in group["services"]:
+                self.assertIn(f"(https://mogdhopaul.com/services/#{s['id']})", self.txt)
+        for slug, tool in TOOLS.items():
+            link = f"(https://mogdhopaul.com/{slug}/)"
+            (self.assertNotIn if tool.get("discontinued") else self.assertIn)(link, self.txt)
+        for post in _POSTS:
+            self.assertIn(f"(https://mogdhopaul.com/blog/{post['slug']}/)", self.txt)
+
+    def test_site_links_point_at_real_pages(self):
+        links = re.findall(r"\]\(https://mogdhopaul\.com/([^)#]*)(?:#[^)]*)?\)", self.txt)
+        self.assertTrue(links)
+        for path in links:
+            self.assertTrue((ROOT / path / "index.html").exists(), path)
+        self.assertNotRegex(self.txt, r"\]\(/")       # an AI reads the file alone: full addresses only
+
+    def test_contact_and_freshness(self):
+        for address in CONTACT:
+            self.assertIn(f"({address})", self.txt)
+        self.assertEqual(self.txt, llms_txt(load_content(ROOT)))
+
+    def test_ci_publishes_it(self):
+        wf = (ROOT / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8")
+        self.assertIn(" llms.txt", next(line for line in wf.splitlines() if "git add -A" in line))
 
 
 class Sitemap(unittest.TestCase):
