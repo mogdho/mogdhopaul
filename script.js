@@ -439,7 +439,8 @@ document.addEventListener('DOMContentLoaded', function () {
   // Tubelight menu: a pill sits behind the current page and glides to whichever link you point at
   var nav = document.querySelector('.site-nav');
   var ul = nav && nav.querySelector(':scope > ul');
-  if (ul && window.matchMedia('(min-width: 48rem)').matches) {
+  // pages built with Astro have the React Tubelight Navbar instead
+  if (ul && !document.querySelector('[data-react-nav]') && window.matchMedia('(min-width: 48rem)').matches) {
     var pill = document.createElement('span');
     pill.className = 'tubelight'; pill.setAttribute('aria-hidden', 'true');
     ul.prepend(pill);

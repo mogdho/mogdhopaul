@@ -13,7 +13,8 @@ const decode = (s) => s.replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos);/gi, (m, c)
   if (named) return named;
   return String.fromCodePoint(c[1].toLowerCase() === 'x' ? parseInt(c.slice(2), 16) : parseInt(c.slice(1), 10));
 });
-const norm = (s) => decode(s).replace(/<!DOCTYPE html>/i, '').replace(/>\s+</g, '><').replace(/\s+/g, ' ')
+// the menu is now the React Tubelight Navbar on purpose, so the <nav> is left out of the comparison
+const norm = (s) => decode(s).replace(/<nav class="site-nav"[\s\S]*?<\/nav>/, '<nav>').replace(/<!DOCTYPE html>/i, '').replace(/>\s+</g, '><').replace(/\s+/g, ' ')
   .replace(/\s*\/>/g, '>').trim();
 let bad = 0;
 for (const rel of Object.keys(pages)) {

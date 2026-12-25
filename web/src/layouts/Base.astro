@@ -2,10 +2,20 @@
 // The page shell, the same as templates/base.html. Content parts come from the Python builder
 // (scripts/build_site.py --emit-parts), so both builds share one source of content and rules.
 // React components ("islands") go in this file or in a page, and load only where they are used.
+import { NavBar } from '../components/TubelightNav';
+import '../components/tubelight-nav.css';
 interface Props { p: Record<string, string> }
 const { p } = Astro.props;
 // fields the Python builder already escaped; Astro escapes attributes itself, so undo theirs first
 const plain = (s: string) => s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+// the menu's page links become the Tubelight Navbar (React); "More" and the theme switch stay as they are
+const NAV = [['Home', '/'], ['About', '/about/'], ['Photos', '/photos/'], ['Projects', '/projects/'], ['Services', '/services/'], ['Blog', '/blog/']];
+const path = new URL(p.canonical).pathname;
+const current = (NAV.slice().reverse().find(([, url]) => url === '/' ? path === '/' : path.startsWith(url)) || [''])[0];
+// drop only the top-level page links (now in the Navbar) and Blog from "More"; the converter stays there
+const restOfNav = p.nav
+  .replace(/^\s*<li><a href="\/(about\/|photos\/|projects\/|services\/)?"[^>]*>[^<]*<\/a><\/li>\s*$/gm, '')
+  .replace(/^\s*<li><a href="\/blog\/"[^>]*>Blog<\/a><\/li>\s*$/m, '');
 const imageAlt = plain(p.image_alt), whatsapp = plain(p.whatsapp), email = plain(p.email);
 ---
 <html lang="en">
@@ -59,7 +69,8 @@ const imageAlt = plain(p.image_alt), whatsapp = plain(p.whatsapp), email = plain
         <a class="site-header__name" href="/">Mogdho Paul</a>
         <nav class="site-nav" aria-label="Main">
           <ul>
-            <Fragment set:html={p.nav} />
+            <li class="tubelight-slot"><NavBar client:idle items={NAV.map(([name, url]) => ({ name, url }))} current={current} /></li>
+            <Fragment set:html={restOfNav} />
           </ul>
         </nav>
       </header>
