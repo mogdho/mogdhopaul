@@ -2879,3 +2879,100 @@ html.js .theme-toggle {
 :root[data-theme="dark"] .only-dark {
   display: block;
 }
+
+/* ==========================================================================
+   Motion: every action answers with a short, soft movement. Only position, size and fade are animated,
+   so it stays smooth on any phone, and nothing waits for an animation. People who turn off animations
+   in their system settings get none of this.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* moving between pages: the old page fades away while the new one rises in; the header stays put */
+  @view-transition { navigation: auto; }
+  .site-header { view-transition-name: site-header; }
+  ::view-transition-old(root) { animation: mp-leave 180ms ease-in both; }
+  ::view-transition-new(root) { animation: mp-enter 320ms var(--ease-out) both; }
+  /* the theme switch draws its own circle instead */
+  html.mp-theming .site-header { view-transition-name: none; }
+  html.mp-theming::view-transition-old(root), html.mp-theming::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+  /* the page opening: the name rises word by word, the lead and photo follow */
+  html.js .cover__name .mp-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.06em; }
+  html.js .cover__name .mp-word > span { display: inline-block; animation: mp-rise 700ms var(--ease-out) both;
+                                         animation-delay: calc(var(--i, 0) * 70ms); }
+  html.js .cover__lead, html.js .cover__kicker, html.js .byline, html.js .badges, html.js .cover__actions,
+  html.js .download { animation: mp-enter 600ms var(--ease-out) 250ms both; }
+  html.js .passport-photo { animation: mp-print-drop 800ms var(--ease-out) 150ms both; }
+  .passport-photo { transition: transform 300ms var(--ease-out), box-shadow 300ms; }
+  .passport-photo:hover { transform: rotate(1deg) scale(1.04); }
+
+  /* sections, cards and rows slide up as they scroll into view, one after another */
+  html.js .mp-reveal { opacity: 0; transform: translateY(24px); }
+  html.js .mp-reveal.is-in { opacity: 1; transform: none;
+                             transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+                             transition-delay: calc(var(--i, 0) * 70ms); }
+  /* skill stamps are pressed onto the page */
+  html.js .skill.mp-reveal { opacity: 1; transform: none; }
+  html.js .skill.mp-reveal .skill__stamp { opacity: 0; transform: rotate(var(--tilt, -6deg)) scale(1.5); }
+  html.js .skill.mp-reveal.is-in .skill__stamp { opacity: 1; transform: rotate(var(--tilt, -6deg));
+    transition: transform 380ms cubic-bezier(0.3, 1.5, 0.5, 1), opacity 200ms;
+    transition-delay: calc(var(--i, 0) * 80ms); }
+
+  /* buttons lift on hover and press in on click */
+  .button { transition: transform 160ms var(--ease-out), box-shadow 160ms, background-color 160ms; }
+  .button:hover { transform: translateY(-2px); }
+  .button:active { transform: translateY(1px) scale(0.97); transition-duration: 60ms; }
+  .button__icon { transition: transform 200ms var(--ease-out); }
+  .button:hover .button__icon { transform: translateY(2px); }
+
+  /* menu links: a line sweeps in under the one you point at */
+  .site-nav a { position: relative; }
+  .site-nav > ul > li > a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px;
+    background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 250ms var(--ease-out); }
+  .site-nav > ul > li > a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .site-nav__more details[open] .site-nav__menu { animation: mp-menu 200ms var(--ease-out) both; }
+  .site-nav__more summary::after { transition: transform 200ms var(--ease-out); }
+
+  /* cards and prints lift toward you */
+  .home-post, .service, .pane, .review { transition: transform 250ms var(--ease-out), box-shadow 250ms; }
+  .home-post:hover, .service:hover { transform: translateY(-4px); }
+  .photo { transition: transform 300ms var(--ease-out), box-shadow 300ms; }
+  .photo:hover { transform: rotate(0deg) scale(1.03); z-index: 1; }
+  .project { transition: background-color 200ms; }
+  .project h3 a { display: inline-block; transition: transform 200ms var(--ease-out); }
+  .project:hover h3 a { transform: translateX(6px); }
+  .post__thumb img, .home-post img { transition: transform 400ms var(--ease-out); }
+  .post:hover .post__thumb img, .home-post:hover img { transform: scale(1.05); }
+
+  /* questions and "How I do it" fold open smoothly */
+  :root { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; overflow: clip;
+    transition: block-size 300ms var(--ease-out), content-visibility 300ms allow-discrete; }
+  details[open]::details-content { block-size: auto; }
+  .site-nav details::details-content { block-size: auto; transition: none; }
+  .faq__item summary::after { transition: transform 250ms var(--ease-out); }
+  .faq__item[open] summary::after { transform: rotate(180deg); }
+
+  /* the light/dark switch spins its icon */
+  .theme-toggle svg { transition: transform 400ms var(--ease-out); }
+  .theme-toggle:active svg { transform: rotate(90deg) scale(0.8); }
+
+  /* small confirmations */
+  .mp-pop { animation: mp-pop 300ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+  /* the Morse line types itself */
+  html.js .morse.mp-typing { visibility: hidden; }
+
+  /* a reading line along the top of blog posts, driven by the scroll itself */
+  @supports (animation-timeline: scroll()) {
+    .mp-progress { position: fixed; z-index: 30; inset: 0 0 auto; height: 3px; background: var(--button);
+      transform-origin: left; animation: mp-grow linear both; animation-timeline: scroll(root); }
+  }
+}
+
+@keyframes mp-leave { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes mp-enter { from { opacity: 0; transform: translateY(14px); } }
+@keyframes mp-rise { from { transform: translateY(105%); } }
+@keyframes mp-print-drop { from { opacity: 0; transform: translateY(-30px) rotate(-12deg) scale(1.08); } }
+@keyframes mp-menu { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+@keyframes mp-pop { 40% { transform: scale(1.12); } }
+@keyframes mp-grow { from { transform: scaleX(0); } }

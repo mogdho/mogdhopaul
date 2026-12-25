@@ -252,3 +252,98 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 });
+
+// Motion: the name rises word by word, sections slide in as they scroll into view, the Morse line types
+// itself, and switching the theme spreads out from the button. Nothing here runs for people who turn off
+// animations, and the page is fully readable before any of it starts.
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // the page name, one word at a time (screen readers still read the plain heading)
+  document.querySelectorAll('.cover__name').forEach(function (h) {
+    if (h.querySelector('a, br')) return;
+    var words = h.textContent.trim().split(/\s+/);
+    h.setAttribute('aria-label', h.textContent.trim());
+    h.innerHTML = words.map(function (w, i) {
+      var safe = w.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      return '<span class="mp-word" aria-hidden="true"><span style="--i:' + i + '">' + safe + '</span></span>';
+    }).join(' ');
+  });
+
+  // everything worth noticing slides in as it scrolls into view; neighbours follow one after another
+  var targets = document.querySelectorAll([
+    'main h2', '.section-head', '.project', '.skill', '.home-post', '.post', '.service', '.pane',
+    '.service-steps li', '.steps > li', '.checks li', '.case-study', '.audit', '.faq__item', '.options > div',
+    '.plain-steps li', '.ledger li', '.ask-ai', '.tray', '.get-it', '.related li', '.prose > p', '.answer',
+    '.newsletter', '.review'
+  ].join(','));
+  var io = 'IntersectionObserver' in window && new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      io.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
+  if (io) {
+    targets.forEach(function (el) {
+      if (el.closest('.cover, .visually-hidden') || el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+      var siblings = [].filter.call(el.parentNode.children, function (s) { return s.matches(el.tagName); });
+      el.style.setProperty('--i', Math.min(siblings.indexOf(el), 6));
+      el.classList.add('mp-reveal');
+      io.observe(el);
+    });
+  }
+
+  // the Morse line types itself, dot by dash, when it comes into view
+  var morse = document.querySelector('.morse');
+  if (morse && io) {
+    var full = morse.textContent;
+    morse.classList.add('mp-typing');
+    new IntersectionObserver(function (entries, obs) {
+      if (!entries[0].isIntersecting) return;
+      obs.disconnect();
+      morse.textContent = '';
+      morse.classList.remove('mp-typing');
+      var n = 0;
+      (function type() {
+        morse.textContent = full.slice(0, ++n);
+        if (n < full.length) setTimeout(type, full[n - 1] === ' ' ? 90 : 35);
+      })();
+    }, { threshold: 0.6 }).observe(morse);
+  }
+
+  // a reading line along the top of blog posts
+  if (document.querySelector('.byline')) {
+    var bar = document.createElement('div');
+    bar.className = 'mp-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+  }
+
+  // a little pop when something is copied or sent
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy-prompt], button[type="submit"]');
+    if (!b) return;
+    b.classList.remove('mp-pop'); void b.offsetWidth; b.classList.add('mp-pop');
+  });
+
+  // switching light/dark spreads out in a circle from the switch (where the browser can do it)
+  var toggle = document.querySelector('[data-theme-toggle]');
+  if (toggle && document.startViewTransition) {
+    toggle.addEventListener('click', function (e) {
+      if (!e.isTrusted || toggle.dataset.mpBusy) return;
+      e.stopImmediatePropagation();
+      toggle.dataset.mpBusy = 1;
+      document.documentElement.classList.add('mp-theming');
+      var r = toggle.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      var t = document.startViewTransition(function () { toggle.click(); });
+      t.ready.then(function () {
+        document.documentElement.animate(
+          { clipPath: ['circle(0 at ' + x + 'px ' + y + 'px)', 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)'] },
+          { duration: 450, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', pseudoElement: '::view-transition-new(root)' });
+      });
+      t.finished.then(function () { delete toggle.dataset.mpBusy; document.documentElement.classList.remove('mp-theming'); });
+    }, true);
+  }
+});
