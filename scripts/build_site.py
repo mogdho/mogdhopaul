@@ -1139,11 +1139,21 @@ def _newsletter_popup(page):
 
 def build(root=None):
     """All pages as {relative path: html}. Raises ContentError if the content breaks a rule."""
+    base = _template("base") if root is None or Path(root) == ROOT else None
+    parts = page_parts(root)
+    base = base or Template((Path(root) / "templates" / "base.html").read_text(encoding="utf-8"))
+    return {rel: base.substitute({k: v for k, v in f.items() if not k.startswith("raw_")}) for rel, f in parts.items()}
+
+
+def page_parts(root=None):
+    """Every page's parts, as filled into templates/base.html: {relative path: {field: value}}. The Astro
+    build (web/) renders pages from these, so both builds share one source of content and rules.
+    raw_title and raw_description are the same text before HTML escaping, for Astro to escape itself."""
     global ROOT
     if root is not None and Path(root) != ROOT:
         saved, ROOT = ROOT, Path(root)
         try:
-            return build()
+            return page_parts()
         finally:
             ROOT = saved
     content = load_content(ROOT)
@@ -1165,7 +1175,8 @@ def build(root=None):
         path = "/" + rel.removesuffix("index.html")
         fallback = (_post_image(next(p for p in posts if p["slug"] == page[5:]), portrait)
                     if page.startswith("post:") else portrait)
-        pages[rel] = _template("base").substitute(
+        pages[rel] = dict(
+            raw_title=title, raw_description=description,
             title=e(title), description=e(description), canonical=f"{SITE}{path}", og_type=og_type,
             jsonld=jsonld, cover_class="" if page == "home" else " cover--short", nav=_indent(_nav(path), 12),
             css_v=css_v, js_v=js_v, image=_og_image(rel, fallback), **_og_image_details(rel, title),
@@ -1264,8 +1275,24 @@ def redirect_page(new_path, note):
             f'  <p>{e(note)}. <a href="{new_path}">Go to the new page</a>.</p>\n</body>\n</html>\n')
 
 
+def emit_parts(path):
+    """Write every page's parts as JSON for the Astro build in web/."""
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(page_parts(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def main(argv=None):
-    argparse.ArgumentParser(description="Build the site pages from content/.").parse_args(argv)
+    ap = argparse.ArgumentParser(description="Build the site pages from content/.")
+    ap.add_argument("--emit-parts", metavar="FILE", help="only write every page's parts as JSON (for web/)")
+    args = ap.parse_args(argv)
+    if args.emit_parts:
+        try:
+            emit_parts(args.emit_parts)
+        except ContentError as exc:
+            print(f"Content problem, nothing changed: {exc}", file=sys.stderr)
+            return 1
+        return 0
     try:
         pages = build(ROOT)
         content = load_content(ROOT)

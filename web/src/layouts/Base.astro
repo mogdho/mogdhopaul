@@ -1,0 +1,106 @@
+---
+// The page shell, the same as templates/base.html. Content parts come from the Python builder
+// (scripts/build_site.py --emit-parts), so both builds share one source of content and rules.
+// React components ("islands") go in this file or in a page, and load only where they are used.
+interface Props { p: Record<string, string> }
+const { p } = Astro.props;
+// fields the Python builder already escaped; Astro escapes attributes itself, so undo theirs first
+const plain = (s: string) => s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const imageAlt = plain(p.image_alt), whatsapp = plain(p.whatsapp), email = plain(p.email);
+---
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{p.raw_title}</title>
+  <meta name="description" content={p.raw_description}>
+  <meta name="author" content="Mogdho Paul">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href={p.canonical}>
+
+  <meta property="og:type" content={p.og_type}>
+  <meta property="og:url" content={p.canonical}>
+  <meta property="og:title" content={p.raw_title}>
+  <meta property="og:description" content={p.raw_description}>
+  <meta property="og:image" content={p.image}>
+  <Fragment set:html={p.image_size} />
+  <meta property="og:image:alt" content={imageAlt}>
+  <meta property="og:site_name" content="Mogdho Paul">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={p.raw_title}>
+  <meta name="twitter:description" content={p.raw_description}>
+  <meta name="twitter:image" content={p.image}>
+  <meta name="twitter:image:alt" content={imageAlt}>
+  <meta name="theme-color" content="#0072ce">
+
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href={`/style.css${p.css_v}`}>
+  <script is:inline src={`/script.js${p.js_v}`}></script>
+
+  <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW"></script>
+  <script is:inline>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-LDY4Z5D7MW');
+  </script>
+  <Fragment set:html={p.jsonld} />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class={`cover${p.cover_class}`}>
+    <div class="page">
+      <header class="site-header">
+        <a class="site-header__name" href="/">Mogdho Paul</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <Fragment set:html={p.nav} />
+          </ul>
+        </nav>
+      </header>
+
+      <Fragment set:html={p.cover} />
+    </div>
+  </div>
+
+  <main id="main" class="page">
+    <slot name="before-main" />
+    <Fragment set:html={p.main} />
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="page">
+      <div class="newsletter">
+        <div>
+          <h2 id="nl-title">Get the newsletter</h2>
+          <p>One useful day-to-day tip each week.</p>
+        </div>
+        <form class="newsletter__form" action="https://assets.mailerlite.com/jsonp/2766333/forms/203146168597743038/subscribe" method="post" aria-labelledby="nl-title" data-newsletter>
+          <label class="visually-hidden" for="nl-email">Email address</label>
+          <div class="newsletter__row">
+            <input id="nl-email" type="email" name="fields[email]" placeholder="you@example.com" autocomplete="email" required>
+            <input type="hidden" name="ml-submit" value="1">
+            <input type="hidden" name="anticsrf" value="true">
+            <button class="button" type="submit">Subscribe</button>
+          </div>
+          <p class="newsletter__note" aria-live="polite" data-newsletter-status>One short email a week. No spam, unsubscribe anytime.</p>
+        </form>
+      </div>
+      <h2>Find me</h2>
+      <p>The quickest way to reach me is <a href={whatsapp}>WhatsApp</a>. You can also <a href={`mailto:${email}`}>email me</a>.</p>
+      <ul class="profile-links">
+        <Fragment set:html={p.profiles} />
+      </ul>
+      <p class="mrz" aria-hidden="true">P&lt;BGDPAUL&lt;&lt;MOGDHO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
+      <p class="copyright">© 2026 Mogdho Paul</p>
+    </div>
+  </footer>
+  <Fragment set:html={p.popup} />
+</body>
+</html>

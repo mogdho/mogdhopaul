@@ -1,0 +1,14 @@
+---
+// One route for every page the Python builder lists, at the same address as today.
+import Base from '../layouts/Base.astro';
+import pages from '../data/pages.json';
+
+export function getStaticPaths() {
+  return Object.entries(pages as Record<string, Record<string, string>>).map(([rel, p]) => ({
+    params: { path: rel.replace(/\/?index\.html$/, '') || undefined },
+    props: { p },
+  }));
+}
+const { p } = Astro.props;
+---
+<Base p={p} />

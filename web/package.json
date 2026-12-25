@@ -1,0 +1,16 @@
+{
+  "name": "mogdhopaul-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev",
+    "parity": "node scripts/parity.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.11",
+    "astro": "7.5.3",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  }
+}
