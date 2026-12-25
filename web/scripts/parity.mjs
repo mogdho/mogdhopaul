@@ -14,7 +14,8 @@ const decode = (s) => s.replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos);/gi, (m, c)
   return String.fromCodePoint(c[1].toLowerCase() === 'x' ? parseInt(c.slice(2), 16) : parseInt(c.slice(1), 10));
 });
 // the menu is now the React Tubelight Navbar on purpose, so the <nav> is left out of the comparison
-const norm = (s) => decode(s).replace(/<nav class="site-nav"[\s\S]*?<\/nav>/, '<nav>').replace(/<!DOCTYPE html>/i, '').replace(/>\s+</g, '><').replace(/\s+/g, ' ')
+// Astro adds each component's styles and loader scripts; those are left out too
+const norm = (s) => decode(s).replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<script type="module"[\s\S]*?<\/script>/g, '').replace(/<nav class="site-nav"[\s\S]*?<\/nav>/, '<nav>').replace(/<!DOCTYPE html>/i, '').replace(/>\s+</g, '><').replace(/\s+/g, ' ')
   .replace(/\s*\/>/g, '>').trim();
 let bad = 0;
 for (const rel of Object.keys(pages)) {
