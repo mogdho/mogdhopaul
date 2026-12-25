@@ -5,9 +5,12 @@ document.documentElement.classList.add('js');
 // Theme: light unless the reader chose dark with the toggle in the menu. Set here, before the page
 // paints, so a dark page never flashes light.
 var THEME_KEY = 'mp-theme';
+// the switch goes light -> dark -> sage (a soft green, from the Sage Garden theme) -> light
+var NEXT_THEME = { light: 'dark', dark: 'sage', sage: 'light' };
+function currentTheme() { return document.documentElement.getAttribute('data-theme') || 'light'; }
 function applyTheme(theme) {
   var root = document.documentElement;
-  if (theme === 'dark') root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+  if (theme === 'dark' || theme === 'sage') root.setAttribute('data-theme', theme); else root.removeAttribute('data-theme');
   // the browser's address bar takes the cover colour, read from style.css so it's defined in one place
   var bar = document.querySelector('meta[name="theme-color"]');
   var cover = getComputedStyle(root).getPropertyValue('--cover').trim();
@@ -16,21 +19,20 @@ function applyTheme(theme) {
 (function () {
   var saved = null;
   try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* private mode: stay light */ }
-  if (saved === 'dark') applyTheme('dark');
+  if (saved === 'dark' || saved === 'sage') applyTheme(saved);
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
   var toggle = document.querySelector('[data-theme-toggle]');
   if (!toggle) return;
   function show() {
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    var label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    var label = 'Switch to ' + NEXT_THEME[currentTheme()] + ' mode';
     toggle.setAttribute('aria-label', label);
     toggle.title = label;
   }
   show();
   toggle.addEventListener('click', function () {
-    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    var next = NEXT_THEME[currentTheme()];
     applyTheme(next);
     try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* not remembered, still switched */ }
     show();
@@ -120,15 +122,23 @@ document.addEventListener('DOMContentLoaded', function () {
       e.preventDefault();
       button.disabled = true;
       status.textContent = 'Sending…';
-      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+      var data = new FormData(form), wanted = data.getAll('services');
+      data.delete('services');
+      if (wanted.length) data.set('services', wanted.join(', '));
+      var bar = form.querySelector('[data-audit-progress]');
+      if (bar) { bar.hidden = false; bar.classList.remove('is-done', 'is-failed'); }
+      fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
         .then(function (res) { return res.json(); })
         .then(function (data) {
           if (!data.success) throw new Error('rejected');
           form.reset();
+          form.dispatchEvent(new Event('mp-reset'));
+          if (bar) bar.classList.add('is-done');
           status.textContent = 'Thanks! Your request is on its way, and I\'ll reply by email.';
         })
         .catch(function () {
           status.textContent = 'That did not go through. Please try again, or message me on WhatsApp.';
+          if (bar) bar.classList.add('is-failed');
         })
         .then(function () { button.disabled = false; });
     });
@@ -177,21 +187,93 @@ document.addEventListener('DOMContentLoaded', function () {
   popup.addEventListener('click', function (e) { if (e.target === popup) popup.close(); });
 });
 
-// Blog topic buttons: show only the articles about one topic. Without JavaScript they stay hidden
-// and every article is listed.
+// Blog: a search box, topic chips you can combine (each gets a check), and pages of five articles.
+// Without JavaScript the controls stay hidden and every article is listed.
 document.addEventListener('DOMContentLoaded', function () {
   var filter = document.querySelector('[data-topic-filter]');
-  if (!filter) return;
-  var buttons = filter.querySelectorAll('button');
-  var posts = document.querySelectorAll('.post[data-topic]');
+  var list = document.querySelector('.posts');
+  if (!filter || !list) return;
+  var PER_PAGE = 5, page = 1, picked = [];
+  var posts = [].slice.call(list.querySelectorAll('.post[data-topic]'));
+  var all = filter.querySelector('[data-topic=""]');
   filter.hidden = false;
-  buttons.forEach(function (button) {
-    button.addEventListener('click', function () {
-      var topic = button.getAttribute('data-topic');
-      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
-      posts.forEach(function (post) { post.hidden = topic !== '' && post.getAttribute('data-topic') !== topic; });
+  filter.querySelectorAll('button').forEach(function (b) {
+    b.insertAdjacentHTML('afterbegin', '<span class="chip__check" aria-hidden="true">&#10003;</span>');
+  });
+  var search = document.createElement('div');
+  search.className = 'post-search';
+  search.innerHTML = '<label class="visually-hidden" for="post-q">Search articles</label>' +
+    '<input id="post-q" type="search" placeholder="Search articles" autocomplete="off">' +
+    '<span class="post-search__count" aria-live="polite"></span>';
+  filter.before(search);
+  var input = search.querySelector('input'), count = search.querySelector('.post-search__count');
+  var empty = document.createElement('p');
+  empty.className = 'post-empty'; empty.hidden = true;
+  empty.textContent = 'No articles match. Try another word, or clear the topics.';
+  list.after(empty);
+  var pager = document.createElement('ul');
+  pager.className = 'pager'; pager.setAttribute('aria-label', 'Pages');
+  empty.after(pager);
+
+  function pages(current, total) {   // 1 … 4 5 6 … 9, like usePagination
+    if (total <= 7) return Array.from({ length: total }, function (_, i) { return i + 1; });
+    var out = [1], from = Math.max(2, current - 1), to = Math.min(total - 1, current + 1);
+    if (from > 2) out.push('gap');
+    for (var i = from; i <= to; i++) out.push(i);
+    if (to < total - 1) out.push('gap');
+    out.push(total);
+    return out;
+  }
+  function render(animate) {
+    var q = input.value.trim().toLowerCase();
+    var matches = posts.filter(function (post) {
+      var okTopic = !picked.length || picked.indexOf(post.getAttribute('data-topic')) >= 0;
+      return okTopic && (!q || post.textContent.toLowerCase().indexOf(q) >= 0);
+    });
+    var total = Math.max(1, Math.ceil(matches.length / PER_PAGE));
+    page = Math.min(page, total);
+    var shown = matches.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    posts.forEach(function (post) {
+      var i = shown.indexOf(post);
+      post.hidden = i < 0;
+      post.classList.remove('is-entering');
+      if (i >= 0 && animate) { void post.offsetWidth; post.style.setProperty('--i', i); post.classList.add('is-entering'); }
+    });
+    count.textContent = matches.length === posts.length ? posts.length + ' articles' : matches.length + ' of ' + posts.length + ' articles';
+    empty.hidden = matches.length > 0;
+    pager.innerHTML = '';
+    if (total < 2) return;
+    function add(label, target, opts) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.innerHTML = label;
+      if (opts && opts.aria) b.setAttribute('aria-label', opts.aria);
+      if (target === page && !(opts && opts.aria)) b.setAttribute('aria-current', 'page');
+      if (opts && opts.disabled) b.disabled = true;
+      b.addEventListener('click', function () { page = target; render(true); list.scrollIntoView({ block: 'start' }); });
+      li.appendChild(b); pager.appendChild(li);
+    }
+    add('&larr;', page - 1, { aria: 'Previous page', disabled: page === 1 });
+    pages(page, total).forEach(function (n) {
+      if (n === 'gap') { var li = document.createElement('li'); li.className = 'pager__gap'; li.textContent = '…'; pager.appendChild(li); }
+      else add(String(n), n);
+    });
+    add('&rarr;', page + 1, { aria: 'Next page', disabled: page === total });
+  }
+  filter.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var topic = b.getAttribute('data-topic');
+      if (topic === '') picked = [];
+      else if (picked.indexOf(topic) >= 0) picked.splice(picked.indexOf(topic), 1);
+      else picked.push(topic);
+      filter.querySelectorAll('button').forEach(function (x) {
+        var t2 = x.getAttribute('data-topic');
+        x.setAttribute('aria-pressed', String(t2 === '' ? !picked.length : picked.indexOf(t2) >= 0));
+      });
+      page = 1; render(true);
     });
   });
+  input.addEventListener('input', function () { page = 1; render(true); });
+  render(false);
 });
 
 // "Ask your AI" on tool pages: two tabs (chat or agent) and a Copy button for each prompt.
@@ -286,7 +368,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
   if (io) {
     targets.forEach(function (el) {
-      if (el.closest('.cover, .visually-hidden') || el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+      // the blog list animates on its own when it is filtered or paged
+      if (el.closest('.cover, .visually-hidden, .posts') || el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
       var siblings = [].filter.call(el.parentNode.children, function (s) { return s.matches(el.tagName); });
       el.style.setProperty('--i', Math.min(siblings.indexOf(el), 6));
       el.classList.add('mp-reveal');
@@ -345,5 +428,106 @@ document.addEventListener('DOMContentLoaded', function () {
       });
       t.finished.then(function () { delete toggle.dataset.mpBusy; document.documentElement.classList.remove('mp-theming'); });
     }, true);
+  }
+});
+
+
+// Components from the 21st.dev bookmarks: the gliding menu pill, the photo stack and the service picker.
+document.addEventListener('DOMContentLoaded', function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Tubelight menu: a pill sits behind the current page and glides to whichever link you point at
+  var nav = document.querySelector('.site-nav');
+  var ul = nav && nav.querySelector(':scope > ul');
+  if (ul && window.matchMedia('(min-width: 48rem)').matches) {
+    var pill = document.createElement('span');
+    pill.className = 'tubelight'; pill.setAttribute('aria-hidden', 'true');
+    ul.prepend(pill);
+    nav.classList.add('has-tubelight');
+    var links = [].slice.call(ul.querySelectorAll(':scope > li > a, :scope > li > details > summary'));
+    var home = ul.querySelector(':scope > li > a[aria-current]') ||
+               (ul.querySelector('.site-nav__more.is-current summary'));
+    function moveTo(el) {
+      if (!el) { pill.classList.remove('is-on'); return; }
+      var r = el.getBoundingClientRect(), base = ul.getBoundingClientRect();
+      pill.style.left = (r.left - base.left - 6) + 'px';
+      pill.style.width = (r.width + 12) + 'px';
+      pill.classList.add('is-on');
+    }
+    if (reduce) pill.style.transition = 'none';
+    moveTo(home);
+    links.forEach(function (a) {
+      a.addEventListener('mouseenter', function () { moveTo(a); });
+      a.addEventListener('focus', function () { moveTo(a); });
+    });
+    ul.addEventListener('mouseleave', function () { moveTo(home); });
+    window.addEventListener('resize', function () { moveTo(home); });
+  }
+
+  // Home: the latest travel photos become a stack you flip through, with the place and date beside it
+  var strip = document.querySelector('.photo-strip');
+  var cards = strip ? [].slice.call(strip.querySelectorAll('.photo')) : [];
+  if (cards.length > 1) {
+    var stack = document.createElement('div');
+    stack.className = 'photo-stack';
+    stack.innerHTML = '<div class="photo-stack__deck"></div><div class="photo-stack__text">' +
+      '<p class="photo-stack__place" aria-live="polite"></p><p class="photo-stack__date"></p>' +
+      '<div class="photo-stack__nav"><button type="button" aria-label="Previous photo"><span style="--turn:-12deg">&larr;</span></button>' +
+      '<button type="button" aria-label="Next photo"><span>&rarr;</span></button></div></div>';
+    var deck = stack.querySelector('.photo-stack__deck');
+    var tilts = cards.map(function (_, i) { return [-6, 4, -3, 7, -5, 3][i % 6]; });
+    cards.forEach(function (c) { c.classList.remove('fade'); c.classList.add('photo-stack__card'); deck.appendChild(c); });
+    strip.replaceWith(stack);
+    var placeEl = stack.querySelector('.photo-stack__place'), dateEl = stack.querySelector('.photo-stack__date');
+    var at = 0;
+    function show(n) {
+      at = (n + cards.length) % cards.length;
+      cards.forEach(function (c, i) {
+        var d = (i - at + cards.length) % cards.length;   // 0 is the front card
+        c.style.zIndex = String(cards.length - d);
+        c.style.transform = d === 0 ? 'rotate(0deg) translateZ(0)'
+          : 'translateY(' + (-d * 10) + 'px) scale(' + (1 - d * 0.06) + ') rotate(' + tilts[i] + 'deg)';
+        c.style.opacity = d > 2 ? '0' : '1';
+        c.setAttribute('aria-hidden', String(d !== 0));
+        var link = c.querySelector('a'); if (link) link.tabIndex = d === 0 ? 0 : -1;
+      });
+      var front = cards[at];
+      var place = (front.querySelector('.photo__place') || {}).textContent || 'On the road';
+      placeEl.innerHTML = place.split(/\s+/).map(function (w, i) {
+        return '<span style="--i:' + i + '">' + w.replace(/</g, '&lt;') + '</span>';
+      }).join(' ');
+      dateEl.textContent = (front.querySelector('time') || {}).textContent || '';
+    }
+    stack.querySelectorAll('.photo-stack__nav button')[0].addEventListener('click', function () { show(at - 1); });
+    stack.querySelectorAll('.photo-stack__nav button')[1].addEventListener('click', function () { show(at + 1); });
+    show(0);
+  }
+
+  // Audit form: the services you pick move up into a "picked" row; click one there to put it back
+  var picker = document.querySelector('[data-tag-picker]');
+  if (picker) {
+    var picked = document.createElement('div'), options = document.createElement('div');
+    picked.className = 'tag-picker__picked'; options.className = 'tag-picker__options';
+    picked.innerHTML = '<span class="tag-picker__empty">Nothing picked yet</span>';
+    var tags = [].slice.call(picker.querySelectorAll('.tag'));
+    tags.forEach(function (t2) { options.appendChild(t2); });
+    picker.appendChild(picked); picker.appendChild(options);
+    var emptyNote = picked.querySelector('.tag-picker__empty');
+    function place(tag, animate) {
+      var on = tag.querySelector('input').checked;
+      var home2 = on ? picked : options;
+      if (tag.parentNode !== home2) {
+        if (on) home2.appendChild(tag);
+        else options.insertBefore(tag, tags.slice(tags.indexOf(tag) + 1).find(function (x) { return x.parentNode === options; }) || null);
+        if (animate && !reduce) { tag.classList.remove('is-moving'); void tag.offsetWidth; tag.classList.add('is-moving'); }
+      }
+      emptyNote.hidden = !!picked.querySelector('.tag');
+    }
+    tags.forEach(function (tag) {
+      var box = tag.querySelector('input');
+      box.addEventListener('change', function () { place(tag, true); box.focus(); });
+    });
+    var form = picker.closest('form');
+    if (form) form.addEventListener('mp-reset', function () { tags.forEach(function (t2) { place(t2, false); }); });
   }
 });

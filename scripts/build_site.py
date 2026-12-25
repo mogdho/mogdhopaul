@@ -588,6 +588,15 @@ def _faq_items(content, page):
     return faq.get("tools", {}).get(key, []) if key else []
 
 
+def _profile_link(profile):
+    """A footer profile link: a round icon that opens out to show the name (icons/<label>.svg when there is one)."""
+    icon = f"icons/{profile['label'].lower()}.svg"
+    mark = (f'<span class="profile-links__icon" style="--icon: url(/{icon}{_version(icon)})" aria-hidden="true"></span>'
+            if (ROOT / icon).exists() else "")
+    return (f'<li><a href="{e(profile["url"])}" rel="me">{mark}'
+            f'<span class="profile-links__name">{e(profile["label"])}</span></a></li>')
+
+
 def _check_faq_tools(faq):
     for key in faq.get("tools", {}):
         if key not in TOOLS and key != FAQ_CONVERTER_KEY:
@@ -676,6 +685,9 @@ def _audit_section(services, site):
     sends it in the background (data-audit-form); without it, the form posts straight to Web3Forms."""
     audit = services["audit"]
     points = "\n".join(f"          <li>{inline(p)}</li>" for p in audit["points"])
+    topics = "\n".join(f'          <label class="tag"><input type="checkbox" name="services" value="{e(s["name"])}">'
+                       f'<span>{e(s["name"], quote=False)}</span></label>'
+                       for g in services["groups"] for s in g["services"])
     return f'''
     <section class="audit" id="audit" aria-labelledby="audit-title">
       <div class="audit__offer">
@@ -698,9 +710,14 @@ def _audit_section(services, site):
         <input id="audit-email" type="email" name="email" autocomplete="email" required>
         <label for="audit-website">Website address</label>
         <input id="audit-website" type="text" name="website" placeholder="yoursite.com" inputmode="url" autocomplete="url" required>
-        <label for="audit-message">What would you like to improve? <span class="audit__optional">(optional)</span></label>
+        <fieldset class="audit__topics" data-tag-picker>
+          <legend>What do you need help with? <span class="audit__optional">(optional)</span></legend>
+{topics}
+        </fieldset>
+        <label for="audit-message">Anything else? <span class="audit__optional">(optional)</span></label>
         <textarea id="audit-message" name="message" rows="3"></textarea>
         <p class="audit__actions"><button class="button" type="submit">Send my audit request</button></p>
+        <div class="progress" data-audit-progress role="progressbar" aria-label="Sending" hidden><span></span></div>
         <p class="audit__status" data-audit-status aria-live="polite"></p>
         <p class="audit__note">Your details are only used to reply to you.</p>
       </form>
@@ -1062,7 +1079,8 @@ THEME_TOGGLE = "\n".join([
     'stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/>'
     '<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>',
     '    <span class="theme-toggle__to-dark" aria-hidden="true">Dark</span>'
-    '<span class="theme-toggle__to-light" aria-hidden="true">Light</span>',
+    '<span class="theme-toggle__to-light" aria-hidden="true">Light</span>'
+    '<span class="theme-toggle__to-sage" aria-hidden="true">Sage</span>',
     '  </button>',
     '</li>'])
 
@@ -1132,8 +1150,7 @@ def build(root=None):
     site, posts = content["site"], content["posts"]
     _check_post_tools(posts)
     _check_faq_tools(content["faq"])
-    profiles = _indent("\n".join(f'<li><a href="{e(p["url"])}" rel="me">{e(p["label"])}</a></li>'
-                                 for p in site["profiles"]), 8)
+    profiles = _indent("\n".join(_profile_link(p) for p in site["profiles"]), 8)
     v = _portrait_version()
     portrait = f"{SITE}/mogdhopaul.jpeg{v}"
     css_v, js_v = _version("style.css"), _version("script.js")

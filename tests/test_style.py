@@ -10,11 +10,14 @@ class StyleRules(unittest.TestCase):
         self.js = (ROOT / "script.js").read_text(encoding="utf-8")
 
     def test_no_gradients_glass_or_gradient_text(self):
+        # one exception: the footer's blurred glow (from the Ruixen Gradient Footer on 21st.dev)
+        css = re.sub(r"\.site-footer::before \{[^}]*\}", "", self.css)
         for bad in ("linear-gradient", "radial-gradient", "conic-gradient", "background-clip: text", "backdrop-filter"):
-            self.assertNotIn(bad, self.css)
+            self.assertNotIn(bad, css)
 
     def test_no_infinite_animation(self):
-        self.assertNotIn("infinite", self.css)
+        # one exception: the bar that moves only while the audit form is sending
+        self.assertNotIn("infinite", re.sub(r"\.progress span \{[^}]*\}", "", self.css))
 
     def test_reduced_motion(self):
         self.assertIn("prefers-reduced-motion: reduce", self.css)
