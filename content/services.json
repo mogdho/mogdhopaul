@@ -152,7 +152,7 @@
   ],
   "case_study": {
     "heading": "Case study: this website",
-    "text": "My own site is my first case study, built to answer \"who is Mogdho Paul?\" for Google and for AI tools.",
+    "text": "My own site is my first case study, built to answer \"who is Mogdho Paul?\" for Google and for AI tools. The free tools I've built are on my [projects page](/projects/).",
     "points": [
       "Questions on every tool page, written the way people search",
       "Structured data Google and AI tools can read",

@@ -228,6 +228,20 @@ def _jsonld(data):
     return f'\n  <script type="application/ld+json">\n{_indent(text, 2)}\n  </script>\n'
 
 
+PROJECT_GROUPS = ("windows", "extensions", "browser")  # in the order the Projects page shows them
+
+
+def projects_jsonld(projects):
+    """The Projects page as a list, in the order it's shown, for search engines."""
+    shown = [p for g in PROJECT_GROUPS for p in projects if p["group"] == g]
+    items = [{"@type": "ListItem", "position": i, "name": p["name"],
+              "url": f"{SITE}{href}" if (href := project_href(p)).startswith("/") else href}
+             for i, p in enumerate(shown, 1)]
+    return {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Projects by Mogdho Paul",
+            "url": f"{SITE}/projects/", "author": AUTHOR, "inLanguage": "en",
+            "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": items}}
+
+
 def _project_items(projects, indent, home):
     items = []
     for p in projects:
@@ -855,7 +869,11 @@ def _meta(page, site, v="", photos=None, posts=None):
                            "AutoHotkey", "Video Editing", "Premiere Pro", "After Effects", "Travel Photography"],
             "sameAs": profiles,
         }
-        return ("Mogdho Paul — Developer & SEO Specialist from Bangladesh", site["identity"], "profile", _jsonld(person))
+        # names the site in Google's results ("Mogdho Paul" above the address, not "mogdhopaul.com")
+        website = {"@context": "https://schema.org", "@type": "WebSite", "name": "Mogdho Paul",
+                   "alternateName": "mogdhopaul.com", "url": f"{SITE}/"}
+        return ("Mogdho Paul — Developer & SEO Specialist from Bangladesh", site["identity"], "profile",
+                _jsonld(person) + _jsonld(website))
     if page == "about":
         about = {"@context": "https://schema.org", "@type": "ProfilePage", "url": f"{SITE}/about/",
                  "name": "About Mogdho Paul",
@@ -877,9 +895,11 @@ def _meta(page, site, v="", photos=None, posts=None):
                 "Copilot and Google AI Overviews.", "website",
                 _jsonld(_breadcrumbs([("Services", "/services/")])))  # the services themselves: see build()
     if page == "projects":
-        return ("Free Windows Apps, Chrome Extensions & Web Tools | Mogdho Paul",
-                "Free tools by Mogdho Paul: AlwaysNumLock, Copilot2Gemini, Capslock-CopyPaste, NN-tab, ytModify, "
-                "a RON and EUR to BDT converter and more.", "website", "")
+        # the list itself needs the projects: see build()
+        return ("Projects by Mogdho Paul",
+                "Projects by Mogdho Paul: free Windows apps, Chrome extensions and web tools, such as QuickOCR, "
+                "Desk Widgets, AlwaysNumLock, ytModify and NN-tab.", "website",
+                _jsonld(_breadcrumbs([("Projects", "/projects/")])))
     return ("Travel Photos by Mogdho Paul",
             "Travel photos by Mogdho Paul: old towns, cities and quiet places, each stamped with where and when it "
             "was taken.", "website", _jsonld(_gallery(photos or [])))
@@ -1140,6 +1160,8 @@ def build(root=None):
     pages = {}
     for rel, page in {**PAGES, **post_pages(posts)}.items():
         title, description, og_type, jsonld = _meta(page, site, v, content["photos"], posts)
+        if page == "projects":
+            jsonld = _jsonld(projects_jsonld(content["projects"])) + jsonld
         if page == "services":
             jsonld = _jsonld(services_jsonld(content["services"])) + jsonld
         faq = faq_jsonld(_faq_items(content, page))

@@ -28,6 +28,11 @@ class ContentSnapshot(unittest.TestCase):
     def test_video_showcase_linked(self):
         self.assertIn("https://video-showcase.mogdhopaul.com/", parse(PAGES["home"]).hrefs)
 
+    def test_home_and_services_text_link_to_projects(self):
+        for key in ("home", "services"):
+            main = PAGES[key].read_text(encoding="utf-8").split("<main", 1)[1]
+            self.assertIn('<a href="/projects/">projects page</a>', main, key)
+
     def test_known_projects_listed(self):
         p = parse(PAGES["projects"])
         for name in ("Copilot2Gemini", "NN-tab", "leaflet", "video-showcase-paul"):

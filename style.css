@@ -629,6 +629,11 @@ main {
 }
 
 /* ---------- Projects: entries on a visa page ---------- */
+/* the few lines that open the Projects page, clear of the cover above */
+.projects-intro {
+  margin-top: var(--s7);
+}
+
 .project-list {
   margin: var(--s5) 0 0;
   padding: 0;

@@ -182,6 +182,13 @@ class HomePage(CommonPageRules, unittest.TestCase):
         self.assertEqual(person["url"], "https://mogdhopaul.com/")
         self.assertNotIn("alternateName", person)
 
+    def test_website_jsonld_names_the_site(self):
+        # Google takes the site name shown above a result from the home page's WebSite data
+        site = next(d for d in self.p.jsonld if d.get("@type") == "WebSite")
+        self.assertEqual(site["name"], "Mogdho Paul")
+        self.assertEqual(site["alternateName"], "mogdhopaul.com")
+        self.assertEqual(site["url"], "https://mogdhopaul.com/")
+
     def test_video_section(self):
         self.assertIn('id="video-title"', self.p.html)
         self.assertIn("video editing", self.p.text.lower())
@@ -221,6 +228,22 @@ class ProjectsPage(CommonPageRules, unittest.TestCase):
         for project in _PROJECTS:
             self.assertIn(project["name"], self.p.text)
             self.assertIn(project_href(project), self.p.hrefs)
+
+    def test_title_and_description_lead_with_projects(self):
+        # the page's name comes first, as on About and Photos, so Google can use it as a sitelink
+        self.assertEqual(self.p.title, "Projects by Mogdho Paul")
+        self.assertTrue(self.p.meta["description"].startswith("Projects by Mogdho Paul"))
+
+    def test_structured_data_lists_every_project(self):
+        page = next(d for d in self.p.jsonld if d.get("@type") == "CollectionPage")
+        self.assertEqual(page["url"], "https://mogdhopaul.com/projects/")
+        items = page["mainEntity"]["itemListElement"]
+        self.assertEqual([i["position"] for i in items], list(range(1, len(_PROJECTS) + 1)))
+        self.assertEqual({i["name"] for i in items}, {p["name"] for p in _PROJECTS})
+        for i in items:
+            self.assertTrue(i["url"].startswith("https://"), i["url"])
+        crumbs = next(d for d in self.p.jsonld if d.get("@type") == "BreadcrumbList")
+        self.assertEqual(crumbs["itemListElement"][-1]["name"], "Projects")
 
     def test_extensions_have_their_own_section(self):
         html = self.p.html

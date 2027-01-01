@@ -22,7 +22,7 @@
 
 - [About](https://mogdhopaul.com/about/): The story of Mogdho Paul: growing up in Brahmanbaria and Dhaka, learning SEO and web development, and travelling with a camera.
 - [Services](https://mogdhopaul.com/services/): SEO, AEO and GEO by Mogdho Paul: get your website found on Google and quoted in ChatGPT, Gemini, Copilot and Google AI Overviews.
-- [Projects](https://mogdhopaul.com/projects/): Free tools by Mogdho Paul: AlwaysNumLock, Copilot2Gemini, Capslock-CopyPaste, NN-tab, ytModify, a RON and EUR to BDT converter and more.
+- [Projects](https://mogdhopaul.com/projects/): Projects by Mogdho Paul: free Windows apps, Chrome extensions and web tools, such as QuickOCR, Desk Widgets, AlwaysNumLock, ytModify and NN-tab.
 - [Blog](https://mogdhopaul.com/blog/): Short how-to articles by Mogdho Paul: plain fixes for everyday annoyances on Windows and in Chrome, and for sending money home to Bangladesh.
 - [Photos](https://mogdhopaul.com/photos/): Travel photos by Mogdho Paul: old towns, cities and quiet places, each stamped with where and when it was taken.
 
