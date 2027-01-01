@@ -19,9 +19,9 @@ from pathlib import Path
 from string import Template
 
 from scripts.ai_facts import AI_FACTS
-from scripts.content import (IDENTITY_BANNED, LINK, TOPICS, ContentError, inline, load_content, render_article,
+from scripts.content import (heading_id, IDENTITY_BANNED, LINK, TOPICS, ContentError, inline, load_content, render_article,
                              render_text, word_count)
-from scripts.render_photos import MONTHS, alt_text, render_items
+from scripts.render_photos import EXTRA_WIDTHS, MONTHS, alt_text, extra_size, render_carousel, render_items
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://mogdhopaul.com"
@@ -31,9 +31,8 @@ PAGES = {"index.html": "home", "about/index.html": "about",
 NAV = [("/", "Home"), ("/about/", "About"), ("/photos/", "Photos"), ("/projects/", "Projects"),
        ("/services/", "Services")]
 MORE = [("/blog/", "Blog"), ("/currency-converter/", "Currency converter")]  # the "More" dropdown at the end of the menu
-STRIP_COUNT = 3  # newest photos on the home page; all of them are on the Photos page
 PORTRAIT_FILES = ("mogdhopaul.webp", "mogdhopaul.jpeg")  # replaced by the admin's Profile photo
-# The portrait in the blue cover of a page: file in /portraits/ (also in half size as <name>-400.webp), width, height
+# The portrait in the blue cover of a page: file in /portraits/ (also in half size as <name>-400.webp, and the wide ones as <name>-600.webp), width, height
 COVER_PORTRAITS = {"home": ("home", 808, 1024), "about": ("about", 808, 1024), "projects": ("projects", 808, 1024),
                    "services": ("services", 870, 1024), "blog": ("blog", 598, 700), "photos": ("blog", 598, 700)}
 AUTHOR = {"@type": "Person", "name": "Mogdho Paul", "url": f"{SITE}/"}  # for structured data
@@ -185,15 +184,35 @@ def _version(*names):
     return f"?v={h.hexdigest()[:10]}" if found else ""
 
 
+def _text_version(text):
+    return f"?v={hashlib.sha256(text.encode()).hexdigest()[:10]}" if text else ""
+
+
+def small_css(root):
+    """style.css without comments and spare spaces. The pages load this copy (style.min.css); edit style.css.
+    Text in quotes is left as it is."""
+    source = Path(root) / "style.css"
+    if not source.exists():
+        return ""
+    parts = re.split(r'("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')', re.sub(r"/\*.*?\*/", "", source.read_text(encoding="utf-8"), flags=re.S))
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r"\s*([{};,])\s*", r"\1", re.sub(r"\s+", " ", parts[i])).replace(";}", "}")
+    return "".join(parts).strip() + "\n"
+
+
 def _cover_portrait(page):
     """The portrait that stands between the live sky and the text, or nothing."""
     if page not in COVER_PORTRAITS:
         return ""
     name, width, height = COVER_PORTRAITS[page]
-    large, small = (f"/portraits/{f}{_version(f'portraits/{f}')}" for f in (f"{name}.webp", f"{name}-400.webp"))
+    sizes = {width // 2: f"{name}-400.webp", 600: f"{name}-600.webp", width: f"{name}.webp"}
+    if width <= 600:
+        del sizes[600]
+    sizes = {w: f"/portraits/{f}{_version(f'portraits/{f}')}" for w, f in sizes.items()}
+    srcset = ", ".join(f"{src} {w}w" for w, src in sizes.items())
     wide = " cover__portrait--wide" if name == "blog" else ""
     return (f'  <div class="cover__portrait{wide}">\n'
-            f'    <img src="{large}" srcset="{small} {width // 2}w, {large} {width}w" '
+            f'    <img src="{sizes[width]}" srcset="{srcset}" '
             'sizes="(min-width: 48rem) 22rem, 16rem" alt="Portrait of Mogdho Paul" '
             f'width="{width}" height="{height}" fetchpriority="high">\n'
             '  </div>\n')
@@ -246,15 +265,65 @@ def projects_jsonld(projects):
             "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": items}}
 
 
-def _project_items(projects, indent, home):
+def _social_logo(url):
+    """The site's own logo for the footer, from social-icons/<address>.svg; "" if there is none."""
+    host = url.split("/")[2].lower().removeprefix("www.")
+    for name in (host, host.partition(".")[2]):  # a blog's own address falls back to wordpress.com
+        file = f"social-icons/{name}.svg"
+        if name and (ROOT / file).exists():
+            return (f'<span class="social-logo"><img src="/{file}{_version(file)}" alt="" width="40" height="40" '
+                    'loading="lazy" decoding="async"></span>')
+    return ""
+
+
+PROJECT_LOGO_DIR = "project-logos"  # one picture per project, named after its repository
+
+
+def _project_logo(p):
+    """The project's own logo, or its initials when it has none."""
+    name = p["url"].rstrip("/").rsplit("/", 1)[1].lower()
+    for ext in ("svg", "webp"):
+        file = f"{PROJECT_LOGO_DIR}/{name}.{ext}"
+        if (ROOT / file).exists():
+            return (f'<img src="/{file}{_version(file)}" alt="{e(p["name"])} logo" width="96" height="96" loading="lazy" '
+                    'decoding="async" draggable="false">')
+    return f'<span aria-hidden="true">{e(skill_mark(p["name"]))}</span>'
+
+
+def _project_cards(projects):
+    """Every project as a ticket for the home page's row (carousel.js), the featured ones first. The title's
+    link covers the whole ticket, so the line at the bottom is only drawn."""
+    cards = []
+    for p in sorted(projects, key=lambda p: not p["featured"]):
+        href = project_href(p)
+        cards.append(
+            '<li class="ticket">\n'
+            f'  <div class="ticket__logo">{_project_logo(p)}</div>\n'
+            f'  <h3><a href="{e(href)}" draggable="false">{e(p["name"])}</a></h3>\n'
+            f'  <p>{inline(p["home_blurb"] or p["description"])}</p>\n'
+            f'  <span class="ticket__go" aria-hidden="true"><span class="card-button">{_project_go(href)}{GO_ARROW}</span></span>\n'
+            '</li>')
+    return _indent("\n".join(cards), 10)
+
+
+def _project_go(href):
+    return "See how it works" if href.startswith("/") else "See it on GitHub" if "github.com" in href else "Open it"
+
+
+def _project_items(projects, indent):
+    """The Projects page's rows: logo, name and text, button. The name's link covers the whole row."""
     items = []
     for p in projects:
-        text = (p["home_blurb"] or p["description"]) if home else p["description"]
+        href = project_href(p)
         items.append(
-            '<li class="project">\n'
-            f'  <h3><a href="{e(project_href(p))}">{e(p["name"])}</a></h3>\n'
-            f'  <p>{inline(text)}</p>\n'
-            f'  <span class="project__lang">{e(p["language"])}</span>\n'
+            '<li class="shelf__item">\n'
+            f'  <div class="shelf__logo">{_project_logo(p)}</div>\n'
+            '  <div class="shelf__text">\n'
+            f'    <h3><a href="{e(href)}">{e(p["name"])}</a></h3>\n'
+            f'    <p>{inline(" ".join(p["description"].split()))}</p>\n'
+            f'    <span class="shelf__lang">{e(p["language"])}</span>\n'
+            '  </div>\n'
+            f'  <span class="card-button" aria-hidden="true">{_project_go(href)}{GO_ARROW}</span>\n'
             '</li>'
         )
     return _indent("\n".join(items), indent)
@@ -279,10 +348,50 @@ def skill_mark(name):
     return (words[0] if words else name)[:2].capitalize()
 
 
+def _story_src(photo, width):
+    return f"/about/img/{photo['file']}-{width}.webp"
+
+
+def _story_photo(photo, paired=False):
+    """A photo in the About story, its caption in the corner. Wide ones fill the column; tall ones sit beside the text."""
+    wide = photo["width"] > photo["height"]
+    kind = "wide" if wide else "half" if paired else "side"
+    sizes = ("(min-width: 48rem) 38rem, 92vw" if wide else "(min-width: 48rem) 19rem, 46vw" if paired
+             else "(min-width: 48rem) 18rem, 92vw")
+    small, large = _story_src(photo, 600), _story_src(photo, photo["width"])
+    return (f'<figure class="story-photo story-photo--{kind}">'
+            f'<img src="{small}" srcset="{small} 600w, {large} {photo["width"]}w" sizes="{sizes}" '
+            f'width="{photo["width"]}" height="{photo["height"]}" alt="{html.escape(photo["alt"])}" '
+            f'loading="lazy" decoding="async">'
+            f'<figcaption>{html.escape(photo["caption"], quote=False)}</figcaption></figure>')
+
+
+def _story(section):
+    """An About section: its paragraphs with its photos in between. Photos past the last paragraph go at the end."""
+    paras = render_text(section["text"]).split("\n")
+    photos = section.get("photos", [])
+    out = []
+    for i in range(len(paras) + 1):
+        if i:
+            out.append(paras[i - 1])
+        here = [p for p in photos if min(p["after"], len(paras)) == i]
+        if len(here) == 2 and all(p["width"] <= p["height"] for p in here):
+            out.append('<div class="story-pair">\n' + "\n".join(f"  {_story_photo(p, True)}" for p in here) + "\n</div>")
+        else:
+            out += [_story_photo(p) for p in here]
+    return "\n".join(out)
+
+
+def live_icon(icon_id):
+    """The moving version of a skill's logo (templates/live-icons/, moved by style.css), or "" if it has none."""
+    path = ROOT / "templates" / "live-icons" / Path(skill_icon_path(icon_id)).name
+    return path.read_text(encoding="utf-8").strip() if path.exists() else ""
+
+
 def _skill_item(item, group):
     for icon_id in (item["icon"], DEFAULT_SKILL_ICONS[group]):
         if icon_id and (ROOT / skill_icon_path(icon_id)).exists():
-            inner = f'<span class="skill__icon" style="--icon: url(/{skill_icon_path(icon_id)})"></span>'
+            inner = live_icon(icon_id) or f'<span class="skill__icon" style="--icon: url(/{skill_icon_path(icon_id)})"></span>'
             break
     else:
         inner = e(skill_mark(item["name"]))
@@ -310,6 +419,10 @@ def _skills(skills):
 def newest_first(photos):
     """Newest date first; photos with the same date: the one uploaded last first (uploads are added at the end)."""
     return [p for _, p in sorted(enumerate(photos), key=lambda ip: (ip[1]["date"], ip[0]), reverse=True)]
+
+
+GO_ARROW = ('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" '
+            'stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>')
 
 
 DOWNLOAD_ICON = ('<svg class="button__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" '
@@ -373,13 +486,13 @@ def _cover(page, site, v="", posts=None):
         "projects": ("Projects by Mogdho Paul",
                      "Small tools I built because something annoyed me enough. Each one is free and on GitHub."),
         "blog": ("Blog",
-                 "Short, plain fixes for everyday annoyances on Windows, in Chrome and with sending money home. "
+                 "Plain answers about SEO, small automations and everyday annoyances on Windows and in Chrome. "
                  "Written by Mogdho Paul."),
         "converter": ("Leu and euro to taka",
                       "See what you send from Romania or Europe and what arrives in Bangladesh, with the 2.5% "
                       "government incentive added."),
         "photos": ("Travel photos",
-                   "Places I've been, stamped with where and when. Taken by Mogdho Paul, newest first. "
+                   "Places I've been, in Bangladesh and beyond. Taken by Mogdho Paul, newest first. "
                    'More on <a href="https://www.instagram.com/mogdhopaul/">my Instagram</a>.'),
     }[page]
     return _indent(
@@ -454,6 +567,18 @@ def reading_minutes(post):
     return max(1, round(words / WORDS_PER_MINUTE))
 
 
+# Articles that aren't about one tool can point to one of these pages instead:
+# name, address, kind, text on the card, button
+POST_PAGES = {
+    "services": ("Free SEO audit", "/services/#audit", "SEO by Mogdho Paul",
+                 "Send your website address and get the three biggest things holding it back, in plain words.",
+                 "Get a free audit"),
+    "projects": ("Small tools by Mogdho Paul", "/projects/", "Automation",
+                 "Free Windows apps, Chrome extensions and web tools, each made to remove one annoying step.",
+                 "Try the tools"),
+}
+
+
 def _post_tool(post):
     """The page a post is about, as (name, path, label, short), or None."""
     slug = post.get("tool") or ""
@@ -462,6 +587,8 @@ def _post_tool(post):
     if slug in TOOLS:
         t = TOOLS[slug]
         return t["name"], f"/{slug}/", KIND_LABELS[t["kind"]], t["short"]
+    if slug in POST_PAGES:
+        return POST_PAGES[slug][:4]
     return None
 
 
@@ -471,26 +598,28 @@ def _check_post_tools(posts):
             raise ContentError(f"posts[{i}].tool: there is no tool page called {post['tool']!r}")
 
 
-def _post_items(posts):
-    """The blog page's list: each post with its date pressed as a stamp."""
-    items = []
-    for i, p in enumerate(posts_newest_first(posts)):
-        thumb = _post_cover(p, "thumb.webp")
-        # The thumbnail repeats the title link, so it's skipped by keyboard and screen readers.
-        pic = (f'  <a class="post__thumb" href="/blog/{p["slug"]}/" tabindex="-1" aria-hidden="true">'
-               f'<img src="{thumb}" alt="{e(p["title"])}" width="480" height="252"'
-               f'{"" if i < 2 else " loading=" + chr(34) + "lazy" + chr(34)} decoding="async"></a>\n') if thumb else ""
-        items.append(
-            f'<li class="post{" post--thumb" if thumb else ""}" data-topic="{p["topic"]}">\n'
-            f'  <time class="post__date" datetime="{p["date"]}">{_short_date(p["date"])}</time>\n'
+def _post_card(p, heading="h2", summary=True, first=False):
+    """One article as a card: picture, topic and date, title, summary. The title's link covers the whole card."""
+    thumb, cover = _post_cover(p, "thumb.webp"), _post_cover(p)
+    # The picture repeats the title, so screen readers skip it. The big first card gets the sharper cover.
+    sharp = f' srcset="{thumb} 480w, {cover} 1200w" sizes="(min-width: 48rem) 36rem, 92vw"' if first and cover else ""
+    pic = (f'  <img class="post__thumb" src="{thumb}"{sharp} alt="{e(p["title"])}" aria-hidden="true" width="480" '
+           f'height="252"{"" if first else " loading=" + chr(34) + "lazy" + chr(34)} decoding="async">\n') if thumb else ""
+    return (f'<li class="post" data-topic="{p["topic"]}">\n'
             + pic +
-            '  <div>\n'
-            f'    <h2><a href="/blog/{p["slug"]}/">{e(p["title"])}</a></h2>\n'
-            f'    <p>{e(p["summary"])}</p>\n'
-            f'    <p class="post__meta">{TOPICS[p["topic"]]} · {reading_minutes(p)} min read</p>\n'
+            '  <div class="post__text">\n'
+            f'    <p class="post__meta"><span class="post__topic">{TOPICS[p["topic"]]}</span>'
+            f'<time datetime="{p["date"]}">{_short_date(p["date"])}</time><span>{reading_minutes(p)} min read</span></p>\n'
+            f'    <{heading}><a href="/blog/{p["slug"]}/">{e(p["title"])}</a></{heading}>\n'
+            + (f'    <p>{e(p["summary"])}</p>\n' if summary else "") +
+            f'    <span class="post__go card-button" aria-hidden="true">Read it{GO_ARROW}</span>\n'
             '  </div>\n'
             '</li>')
-    return _indent("\n".join(items), 6)
+
+
+def _post_items(posts):
+    """The blog page's cards, newest first; the first one is big."""
+    return _indent("\n".join(_post_card(p, first=i == 0) for i, p in enumerate(posts_newest_first(posts))), 6)
 
 
 def _topic_chips(posts):
@@ -510,9 +639,11 @@ def _tool_card(post):
     if not tool:
         return ""
     name, path, label, short = tool
-    action = "Open the converter" if path == CONVERTER["path"] else f"Get {name}"
+    page = POST_PAGES.get(post["tool"])
+    action = page[4] if page else "Open the converter" if path == CONVERTER["path"] else f"Get {name}"
     # A fix for an annoyance (apps and extensions); a web tool is simply something to try.
-    kicker = "Try it" if label in ("Web app", CONVERTER["label"]) else "The one-click fix"
+    kicker = ("See for yourself" if page else "Try it" if label in ("Web app", CONVERTER["label"])
+              else "The one-click fix")
     return ('<aside class="toolcard" aria-label="The tool for this">\n'
             f'  <div><p class="toolcard__kicker">{kicker} · {label}</p>\n'
             f'  <p class="toolcard__name">{e(name)}</p>\n'
@@ -532,14 +663,36 @@ def _article_body(post):
 
 
 def _more_posts(post, posts):
-    others = [p for p in posts_newest_first(posts) if p["slug"] != post["slug"]][:MORE_POSTS]
+    """Three other articles, the ones on the same topic first."""
+    others = [p for p in posts_newest_first(posts) if p["slug"] != post["slug"]]
+    others = sorted(others, key=lambda p: p["topic"] != post["topic"])[:MORE_POSTS]
     if not others:
         return ""
-    items = "\n".join(f'        <li><a href="/blog/{p["slug"]}/">{e(p["title"])}</a></li>' for p in others)
-    return ('    <section aria-labelledby="more-posts-title" class="more-posts">\n'
+    items = _indent("\n".join(_post_card(p, "h3", summary=False) for p in others), 8)
+    return ('    <section aria-labelledby="more-posts-title">\n'
             '      <h2 id="more-posts-title">More from the blog</h2>\n'
-            f'      <ul>\n{items}\n      </ul>\n'
+            f'      <ul class="posts posts--few">\n{items}\n      </ul>\n'
             '    </section>\n')
+
+
+def _contents(post):
+    """"On this page": links to the article's headings, beside the text on wide screens."""
+    heads = [m.strip() for m in re.findall(r"^## (.+)$", post["body"], re.M)]
+    if len(heads) < 3:
+        return ""
+    items = "".join(f'<li><a href="#{heading_id(h)}">{e(h, quote=False)}</a></li>' for h in heads)
+    return ('<nav class="contents" aria-labelledby="contents-title">\n'
+            '  <p id="contents-title">On this page</p>\n'
+            f'  <ol>{items}</ol>\n</nav>\n')
+
+
+def _author_box():
+    photo = f"/mogdhopaul.webp{_version('mogdhopaul.webp')}"
+    return ('\n<aside class="author" aria-label="About the author">\n'
+            f'  <img src="{photo}" alt="Mogdho Paul" width="72" height="72" loading="lazy" decoding="async">\n'
+            '  <p><b>Written by Mogdho Paul</b>, a developer and SEO specialist from Bangladesh who builds small web '
+            'tools and automations. <a href="/about/">About me</a>, <a href="/projects/">my tools</a> and '
+            '<a href="/services/">my SEO services</a>.</p>\n</aside>')
 
 
 HOME_POSTS = 3  # newest articles on the home page
@@ -550,27 +703,13 @@ def _home_posts(posts):
     newest = posts_newest_first(posts)[:HOME_POSTS]
     if not newest:
         return ""
-    cards = []
-    for p in newest:
-        thumb = _post_cover(p, "thumb.webp")
-        # the title sits right next to it in the same link, so screen readers skip the picture
-        pic = (f'          <img src="{thumb}" alt="{e(p["title"])}" aria-hidden="true" width="480" height="252" '
-               'loading="lazy" decoding="async">\n' if thumb else "")
-        cards.append(
-            '        <li class="home-post">\n'
-            f'          <a href="/blog/{p["slug"]}/">\n'
-            + ("  " + pic if pic else "") +
-            f'            <span class="home-post__title">{e(p["title"])}</span>\n'
-            '          </a>\n'
-            f'          <p class="post__meta"><time datetime="{p["date"]}">{_short_date(p["date"])}</time>'
-            f' · {TOPICS[p["topic"]]} · {reading_minutes(p)} min read</p>\n'
-            '        </li>')
+    cards = _indent("\n".join(_post_card(p, "h3", summary=False) for p in newest), 8)
     return ('    <section aria-labelledby="blog-title">\n'
             '      <div class="section-head">\n'
             '        <h2 id="blog-title">From the blog</h2>\n'
             '        <a href="/blog/">All articles</a>\n'
             '      </div>\n'
-            '      <ul class="home-posts">\n' + "\n".join(cards) + '\n      </ul>\n'
+            f'      <ul class="posts posts--few">\n{cards}\n      </ul>\n'
             '    </section>\n\n')
 
 
@@ -638,7 +777,7 @@ def faq_jsonld(items):
                             "acceptedAnswer": {"@type": "Answer", "text": plain_text(item["a"])}} for item in items]}
 
 
-SERVICE_PARTS = (("problem", "The problem"), ("work", "What I do"), ("result", "What you get"))
+SERVICE_PARTS = (("problem", "The problem"), ("work", "What I do"))
 
 
 WEB3FORMS_URL = "https://api.web3forms.com/submit"
@@ -650,7 +789,7 @@ CHECK_ICON = ('<svg class="checks__icon" viewBox="0 0 24 24" width="18" height="
 
 
 def _service_tiles(group):
-    """Each service as a tile: its name and one line, with the full story folded under "How I do it"."""
+    """Each service as a tile: its name, one line and what you get, with the rest folded under "How I do it"."""
     tiles = []
     for s in group["services"]:
         parts = "\n".join(f'      <p><span class="service__label">{label}<span class="visually-hidden">:</span></span> '
@@ -659,6 +798,7 @@ def _service_tiles(group):
         tiles.append(f'  <article class="service" id="{s["id"]}">\n'
                      f'    <h3>{e(s["name"], quote=False)}</h3>\n'
                      f'    <p class="service__short">{inline(s["short"])}</p>\n'
+                     f'    <p class="service__result"><b>What you get:</b> {inline(s["result"])}</p>\n'
                      '    <details class="service__more">\n'
                      '      <summary>How I do it</summary>\n'
                      f'{parts}\n'
@@ -679,9 +819,17 @@ def _service_groups(services):
             f'aria-labelledby="{g["id"]}-title">\n'
             f'  <div class="service-group__head"><span class="service-group__num" aria-hidden="true">{n:02d}</span>'
             f'<h2 id="{g["id"]}-title">{e(g["heading"], quote=False)}</h2>{tag}</div>\n'
+            f'  <p class="service-group__summary">{inline(g["summary"])}</p>\n'
             f'  <div class="service-grid">\n{_indent(_service_tiles(g), 2)}\n  </div>{cta}\n'
             '</section>')
     return _indent("\n\n".join(sections), 4)
+
+
+def _service_overview(services):
+    """The short version beside the intro: each group, linked, with the names of its services."""
+    return "\n".join(f'          <li><a href="#{g["id"]}">{e(g["heading"], quote=False)}</a> '
+                     f'<span>{e(", ".join(s["name"] for s in g["services"]), quote=False)}</span></li>'
+                     for g in services["groups"])
 
 
 def _audit_section(services, site):
@@ -754,6 +902,8 @@ def services_jsonld(services):
 def _services_page(services, site):
     case = services["case_study"]
     return _template("services").substitute(
+        intro_heading=e(services["intro"]["heading"], quote=False),
+        intro_text=_indent(render_text(services["intro"]["text"]), 8), overview=_service_overview(services),
         shift_heading=e(services["shift"]["heading"], quote=False), shift_text=inline(services["shift"]["text"]),
         groups=_service_groups(services),
         steps="\n".join(f'      <li><b>{e(s["title"], quote=False)}</b> {inline(s["text"])}</li>'
@@ -770,7 +920,7 @@ def _services_cover(services):
         '<div class="cover__body cover__body--portrait cover__body--services">\n'
         f'{_cover_portrait("services")}'
         '  <div>\n'
-        '    <h1 class="cover__name">SEO services</h1>\n'
+        '    <h1 class="cover__name">SEO services by Mogdho Paul</h1>\n'
         '    <p class="cover__lead">Get found on Google, and inside the answers people get from ChatGPT, '
         'Gemini and Copilot.</p>\n'
         '    <p class="cover__actions"><a class="button" href="#audit">Get a free SEO audit</a></p>\n'
@@ -827,7 +977,7 @@ def _meta(page, site, v="", photos=None, posts=None):
             "image": _post_image(post, f"{SITE}/mogdhopaul.jpeg{v}"),
         }
         tool = _post_tool(post)
-        if tool:
+        if tool and post["tool"] not in POST_PAGES:
             article["about"] = {"@type": "SoftwareApplication" if tool[1] != CONVERTER["path"] else "WebApplication",
                                 "name": tool[0], "url": f"{SITE}{tool[1]}"}
         crumbs = _breadcrumbs([("Blog", "/blog/"), (post["title"], f"/blog/{post['slug']}/")])
@@ -839,9 +989,9 @@ def _meta(page, site, v="", photos=None, posts=None):
                 "url": f"{SITE}/blog/", "author": AUTHOR, "inLanguage": "en",
                 "blogPost": [{"@type": "BlogPosting", "headline": p["title"], "url": f"{SITE}/blog/{p['slug']}/",
                               "datePublished": p["date"], "author": AUTHOR} for p in posts_newest_first(posts)]}
-        return ("Blog: Plain Fixes for Windows, Chrome & Money | Mogdho Paul",
-                "Short how-to articles by Mogdho Paul: plain fixes for everyday annoyances on Windows and in Chrome, "
-                "and for sending money home to Bangladesh.", "website",
+        return ("Blog: SEO, Automation, Windows & Chrome | Mogdho Paul",
+                "Short articles by Mogdho Paul: plain answers about SEO and small automations, and fixes for everyday "
+                "annoyances on Windows and in Chrome.", "website",
                 _jsonld(blog) + _jsonld(_breadcrumbs([("Blog", "/blog/")])))
     if page.startswith("tool:"):
         slug = page[5:]
@@ -877,7 +1027,10 @@ def _meta(page, site, v="", photos=None, posts=None):
     if page == "about":
         about = {"@context": "https://schema.org", "@type": "ProfilePage", "url": f"{SITE}/about/",
                  "name": "About Mogdho Paul",
-                 "mainEntity": {"@type": "Person", "name": "Mogdho Paul", "url": f"{SITE}/"}}
+                 "mainEntity": {"@type": "Person", "name": "Mogdho Paul", "url": f"{SITE}/"},
+                 "image": [{"@type": "ImageObject", "contentUrl": f"{SITE}{_story_src(p, p['width'])}",
+                            "width": p["width"], "height": p["height"], "caption": p["alt"]}
+                           for s in site["about"]["sections"] for p in s.get("photos", [])]}
         return ("About Mogdho Paul — Developer from Bangladesh",
                 "The story of Mogdho Paul: growing up in Brahmanbaria and Dhaka, learning SEO and web development, "
                 "and travelling with a camera.", "profile", _jsonld(about))
@@ -890,8 +1043,8 @@ def _meta(page, site, v="", photos=None, posts=None):
                 "Convert Romanian leu (RON) or euro (EUR) to Bangladeshi taka (BDT) at today's rate, with the 2.5% "
                 "remittance incentive. Free tool by Mogdho Paul.", "website", _jsonld(app) + _jsonld(crumbs))
     if page == "services":
-        return ("SEO Services: Get Found on Google and in AI Answers | Mogdho Paul",
-                "SEO, AEO and GEO by Mogdho Paul: get your website found on Google and quoted in ChatGPT, Gemini, "
+        return ("SEO Services by Mogdho Paul: Google and AI Answers",
+                "SEO services by Mogdho Paul: get your website found on Google and quoted in ChatGPT, Gemini, "
                 "Copilot and Google AI Overviews.", "website",
                 _jsonld(_breadcrumbs([("Services", "/services/")])))  # the services themselves: see build()
     if page == "projects":
@@ -901,8 +1054,8 @@ def _meta(page, site, v="", photos=None, posts=None):
                 "Desk Widgets, AlwaysNumLock, ytModify and NN-tab.", "website",
                 _jsonld(_breadcrumbs([("Projects", "/projects/")])))
     return ("Travel Photos by Mogdho Paul",
-            "Travel photos by Mogdho Paul: old towns, cities and quiet places, each stamped with where and when it "
-            "was taken.", "website", _jsonld(_gallery(photos or [])))
+            "Travel photos by Mogdho Paul: old towns, cities and quiet places "
+            "in Bangladesh, India, France and Romania, newest first.", "website", _jsonld(_gallery(photos or [])))
 
 
 def public_place(place):
@@ -1023,7 +1176,8 @@ def _main_block(page, content):
         figure = (f'<figure class="post-cover"><img src="{cover}" alt="{e(post["title"])}, by Mogdho Paul" '
                   'width="1200" height="630" fetchpriority="high"></figure>\n') if cover else ""
         return _template("post").substitute(
-            article=_indent(figure + answer + _article_body(post), 6), more=_more_posts(post, posts))
+            contents=_indent(_contents(post), 6), more=_more_posts(post, posts),
+            article=_indent(figure + answer + _article_body(post) + _author_box(), 8))
     if page == "blog":
         items = _post_items(posts) or '      <li class="empty-note">The first articles are on their way.</li>'
         return _template("blog").substitute(chips=_topic_chips(posts), posts=items)
@@ -1042,16 +1196,16 @@ def _main_block(page, content):
     photos = newest_first(content["photos"])
     if page == "home":
         return _template("home").substitute(
-            photos=render_items(photos, STRIP_COUNT, eager=3, link="/photos/"),
+            photos=_indent(render_carousel(photos, "/photos/"), 6), carousel_v=_version("carousel.js"),
             lead=inline(site["home"]["lead"]),
             intro=_indent(render_text(site["home"]["text"]), 8),
             skills=_skills(site["skills"]),
-            projects=_project_items([p for p in projects if p["featured"]], 8, home=True),
+            projects=_project_cards(projects),
             blog=_home_posts(posts),
             video=_indent(render_text(site["home"]["video"]), 8),
         )
     if page == "about":
-        sections = "\n\n".join(f"<h2>{html.escape(s['heading'], quote=False)}</h2>\n{render_text(s['text'])}"
+        sections = "\n\n".join(f"<h2>{html.escape(s['heading'], quote=False)}</h2>\n{_story(s)}"
                                for s in site["about"]["sections"])
         faq = faq_section(_faq_items(content, page), FAQ_HEADINGS["about"])
         return _template("about").substitute(sections=_indent(sections, 6) + _indent(faq, 2))
@@ -1060,14 +1214,15 @@ def _main_block(page, content):
         return (page_html.rstrip("\n") + faq_section(_faq_items(content, page))
                 + _from_the_blog("currency-converter", posts) + _related(CONVERTER["path"]))
     if page == "services":
-        return _services_page(content["services"], site)
+        return _services_page(content["services"], site).rstrip("\n") + _from_the_blog("services", posts)
     if page == "projects":
         return _template("projects").substitute(
-            windows=_project_items([p for p in projects if p["group"] == "windows"], 6, home=False),
-            extensions=_project_items([p for p in projects if p["group"] == "extensions"], 6, home=False),
-            browser=_project_items([p for p in projects if p["group"] == "browser"], 6, home=False),
-        )
-    return _template("photos").substitute(photos=render_items(photos, None))
+            **{f"{g}_n": sum(p["group"] == g for p in projects) for g in PROJECT_GROUPS},
+            windows=_project_items([p for p in projects if p["group"] == "windows"], 8),
+            extensions=_project_items([p for p in projects if p["group"] == "extensions"], 8),
+            browser=_project_items([p for p in projects if p["group"] == "browser"], 8),
+        ).rstrip("\n") + _from_the_blog("projects", posts)
+    return _template("photos").substitute(photos=render_items(photos, None), photos_v=_version("photos.js"))
 
 
 # The light/dark switch at the end of the menu. Light is the default; script.js shows the button,
@@ -1152,11 +1307,12 @@ def build(root=None):
     site, posts = content["site"], content["posts"]
     _check_post_tools(posts)
     _check_faq_tools(content["faq"])
-    profiles = _indent("\n".join(f'<li><a href="{e(p["url"])}" rel="me">{e(p["label"])}</a></li>'
+    profiles = _indent("\n".join(f'<li><a href="{e(p["url"])}" rel="me">{_social_logo(p["url"])}{e(p["label"])}</a></li>'
                                  for p in site["profiles"]), 8)
     v = _portrait_version()
     portrait = f"{SITE}/mogdhopaul.jpeg{v}"
-    css_v, js_v, sky_v = _version("style.css"), _version("script.js"), _version("sky.js")
+    css_v, js_v, sky_v = _text_version(small_css(ROOT)), _version("script.js"), _version("sky.js")
+    cells_v = _version("cells.js")
     pages = {}
     for rel, page in {**PAGES, **post_pages(posts)}.items():
         title, description, og_type, jsonld = _meta(page, site, v, content["photos"], posts)
@@ -1173,7 +1329,7 @@ def build(root=None):
         pages[rel] = _template("base").substitute(
             title=e(title), description=e(description), canonical=f"{SITE}{path}", og_type=og_type,
             jsonld=jsonld, cover_class="" if page == "home" else " cover--short", nav=_indent(_nav(path), 12),
-            css_v=css_v, js_v=js_v, sky_v=sky_v, image=_og_image(rel, fallback), **_og_image_details(rel, title),
+            css_v=css_v, js_v=js_v, sky_v=sky_v, cells_v=cells_v, image=_og_image(rel, fallback), **_og_image_details(rel, title),
             cover=_services_cover(content["services"]) if page == "services" else _cover(page, site, v, posts),
             main=_main_block(page, content).rstrip("\n"), whatsapp=e(site["contact"]["whatsapp"]),
             email=e(site["contact"]["email"]), profiles=profiles, popup=_newsletter_popup(page),
@@ -1250,6 +1406,7 @@ def unused_skill_icons(root, site):
 
 def unused_images(root, photos):
     keep = {Path(p[k]).name for p in photos for k in ("src", "thumb")}
+    keep |= {Path(extra_size(p, w)).name for p in photos for w in EXTRA_WIDTHS}
     img = Path(root) / "photos" / "img"
     return sorted(p for p in img.glob("*") if p.is_file() and p.name not in keep) if img.exists() else []
 
@@ -1281,6 +1438,8 @@ def main(argv=None):
         return 1
     if admin is not None:
         (ROOT / "admin" / "index.html").write_text(admin, encoding="utf-8")
+    if css := small_css(ROOT):
+        (ROOT / "style.min.css").write_text(css, encoding="utf-8", newline="\n")
     for rel, page in pages.items():
         out = ROOT / rel
         out.parent.mkdir(parents=True, exist_ok=True)

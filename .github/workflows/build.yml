@@ -6,12 +6,19 @@ on:
     paths:
       - "content/**"
       - "photos/img/**"
+      - "about/img/**"
       - "skill-icons/**"
+      - "project-logos/**"
+      - "gigs/**"
+      - "social-icons/**"
       - "mogdhopaul.webp"
       - "mogdhopaul.jpeg"
       - "style.css"
       - "script.js"
       - "sky.js"
+      - "cells.js"
+      - "carousel.js"
+      - "photos.js"
       - "portraits/**"
       - "templates/**"
       - "scripts/**"
@@ -44,10 +51,11 @@ jobs:
           node-version: "24"
 
       # Blog cover images: made only for new or renamed posts (Chrome is already on the runner).
-      - name: Make images for new blog posts
+      - name: Make images for new blog posts and smaller copies of new photos
         run: |
           pip install --quiet pillow
           python -m scripts.post_images
+          python -m scripts.photo_sizes
 
       - name: Build pages from content
         run: python -m scripts.build_site
@@ -67,7 +75,7 @@ jobs:
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A index.html about projects services photos admin/index.html skill-icons quickocr quicknotes deskwidget alwaysnumlock capslock-copypaste copilot2gemini nn-tab ytmodify how-many-time currency-converter blog sitemap.xml llms.txt
+            git add -A style.min.css index.html about projects services photos admin/index.html skill-icons quickocr quicknotes deskwidget alwaysnumlock capslock-copypaste copilot2gemini nn-tab ytmodify how-many-time currency-converter blog sitemap.xml llms.txt
             git commit -m "chore: rebuild pages"
             git pull --rebase
             git push

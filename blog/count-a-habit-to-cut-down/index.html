@@ -31,16 +31,32 @@
   <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=c287c76431">
-  <script src="/script.js?v=af6c04f9e9"></script>
+  <link rel="stylesheet" href="/style.min.css?v=3b40bb8376">
+  <script>
+    // before the first paint: JavaScript is on, and the dark theme if the reader chose it (script.js does the rest)
+    (function (r) {
+      r.classList.add('js');
+      try { if (localStorage.getItem('mp-theme') === 'dark') r.setAttribute('data-theme', 'dark'); } catch (e) {}
+    })(document.documentElement);
+  </script>
+  <script defer src="/script.js?v=fff49deada"></script>
+  <script defer src="/sky.js?v=fb6c9d2df5"></script>
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-LDY4Z5D7MW');
+    // Google Analytics comes after the page itself, so it never slows the page down; the visit is still counted
+    addEventListener('load', function () {
+      setTimeout(function () {
+        var s = document.createElement('script');
+        s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW';
+        document.head.appendChild(s);
+      }, 0);
+    });
   </script>
+  <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/admin/*"}}, {"not": {"selector_matches": "[download]"}}]}, "eagerness": "moderate"}]}</script>
 
   <script type="application/ld+json">
   {
@@ -100,7 +116,6 @@
     ]
   }
   </script>
-  <script src="/sky.js?v=0f53bbe816"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -145,52 +160,82 @@
       </div>
     </div>
   </div>
-  <script>window.skyStart&&skyStart()</script>
 
   <main id="main" class="page">
-    <article class="article">
-      <figure class="post-cover"><img src="/blog/count-a-habit-to-cut-down/og.jpg?v=d63b3cd6af" alt="Want to cut down on a habit? Start by counting it, by Mogdho Paul" width="1200" height="630" fetchpriority="high"></figure>
-      <div class="answer"><p class="answer__label">Short answer</p>
-      <p>Counting a habit honestly is one of the simplest ways to cut down, because you see the real number instead of a guess. Keep it private and fast: one tap each time, and a monthly limit to aim for.</p></div>
-      <p>Most of us guess how often we do the thing we're trying to cut down on, and most of us guess low. Smoking, drinking, junk food, scrolling at night: the real number is usually a surprise.</p>
-      <h2 id="why-counting-helps">Why counting helps</h2>
-      <ul>
-      <li><strong>You see the truth.</strong> A number is harder to argue with than a feeling.</li>
-      <li><strong>You notice the moment.</strong> Reaching for your phone to count makes you pause, and sometimes that pause is enough.</li>
-      <li><strong>You can see progress.</strong> A slightly better week is easy to miss without a record.</li>
-      </ul>
-      <aside class="toolcard" aria-label="The tool for this">
-        <div><p class="toolcard__kicker">Try it · Web app</p>
-        <p class="toolcard__name">How Many Times</p>
-        <p>A private one-tap tracker for a habit you’re cutting down.</p></div>
-        <a class="button" href="/how-many-time/">Get How Many Times</a>
-      </aside>
-      <h2 id="make-it-easy-or-you-ll-stop">Make it easy, or you'll stop</h2>
-      <p>Counting only works if it takes a second and nobody else sees it. A notes app is slow, and a fitness app wants an account. What helps most:</p>
-      <ol>
-      <li><strong>One tap</strong> each time it happens, nothing to type.</li>
-      <li><strong>A monthly limit</strong> you choose, so you have something to aim for.</li>
-      <li><strong>A quick look at the week</strong>, compared with the week before.</li>
-      <li><strong>Privacy</strong>, with a PIN and nothing stored online.</li>
-      </ol>
-      <h2 id="the-app-i-made-for-this">The app I made for this</h2>
-      <p><a href="/how-many-time/">How Many Times</a> is a free app that does exactly that. There's one big button to tap when you slip, a heart for each month that drains as you get closer to your limit, and a chart of your last seven days.</p>
-      <p>It runs in your browser, on your phone or computer, with no sign-up. Everything stays on your device, locked with your PIN. Add it to your home screen and it opens like a normal app, even without internet.</p>
-      <p>Be kind to yourself when the number is high. The point isn't a perfect month: it's a slightly better one than last time.</p>
-    </article>
+    <div class="post-layout">
+      <nav class="contents" aria-labelledby="contents-title">
+        <p id="contents-title">On this page</p>
+        <ol><li><a href="#why-counting-helps">Why counting helps</a></li><li><a href="#make-it-easy-or-you-ll-stop">Make it easy, or you'll stop</a></li><li><a href="#the-app-i-made-for-this">The app I made for this</a></li></ol>
+      </nav>      <article class="article">
+        <figure class="post-cover"><img src="/blog/count-a-habit-to-cut-down/og.jpg?v=d63b3cd6af" alt="Want to cut down on a habit? Start by counting it, by Mogdho Paul" width="1200" height="630" fetchpriority="high"></figure>
+        <div class="answer"><p class="answer__label">Short answer</p>
+        <p>Counting a habit honestly is one of the simplest ways to cut down, because you see the real number instead of a guess. Keep it private and fast: one tap each time, and a monthly limit to aim for.</p></div>
+        <p>Most of us guess how often we do the thing we're trying to cut down on, and most of us guess low. Smoking, drinking, junk food, scrolling at night: the real number is usually a surprise.</p>
+        <h2 id="why-counting-helps">Why counting helps</h2>
+        <ul>
+        <li><strong>You see the truth.</strong> A number is harder to argue with than a feeling.</li>
+        <li><strong>You notice the moment.</strong> Reaching for your phone to count makes you pause, and sometimes that pause is enough.</li>
+        <li><strong>You can see progress.</strong> A slightly better week is easy to miss without a record.</li>
+        </ul>
+        <aside class="toolcard" aria-label="The tool for this">
+          <div><p class="toolcard__kicker">Try it · Web app</p>
+          <p class="toolcard__name">How Many Times</p>
+          <p>A private one-tap tracker for a habit you’re cutting down.</p></div>
+          <a class="button" href="/how-many-time/">Get How Many Times</a>
+        </aside>
+        <h2 id="make-it-easy-or-you-ll-stop">Make it easy, or you'll stop</h2>
+        <p>Counting only works if it takes a second and nobody else sees it. A notes app is slow, and a fitness app wants an account. What helps most:</p>
+        <ol>
+        <li><strong>One tap</strong> each time it happens, nothing to type.</li>
+        <li><strong>A monthly limit</strong> you choose, so you have something to aim for.</li>
+        <li><strong>A quick look at the week</strong>, compared with the week before.</li>
+        <li><strong>Privacy</strong>, with a PIN and nothing stored online.</li>
+        </ol>
+        <h2 id="the-app-i-made-for-this">The app I made for this</h2>
+        <p><a href="/how-many-time/">How Many Times</a> is a free app that does exactly that. There's one big button to tap when you slip, a heart for each month that drains as you get closer to your limit, and a chart of your last seven days.</p>
+        <p>It runs in your browser, on your phone or computer, with no sign-up. Everything stays on your device, locked with your PIN. Add it to your home screen and it opens like a normal app, even without internet.</p>
+        <p>Be kind to yourself when the number is high. The point isn't a perfect month: it's a slightly better one than last time.</p>
+        <aside class="author" aria-label="About the author">
+          <img src="/mogdhopaul.webp?v=4b581d46f6" alt="Mogdho Paul" width="72" height="72" loading="lazy" decoding="async">
+          <p><b>Written by Mogdho Paul</b>, a developer and SEO specialist from Bangladesh who builds small web tools and automations. <a href="/about/">About me</a>, <a href="/projects/">my tools</a> and <a href="/services/">my SEO services</a>.</p>
+        </aside>
+      </article>
+    </div>
 
-    <section aria-labelledby="more-posts-title" class="more-posts">
+    <section aria-labelledby="more-posts-title">
       <h2 id="more-posts-title">More from the blog</h2>
-      <ul>
-        <li><a href="/blog/copy-text-from-image-windows/">How to copy text from a photo or screenshot on Windows</a></li>
-        <li><a href="/blog/romania-to-bangladesh-remittance-incentive/">Sending money from Romania to Bangladesh: how the 2.5% incentive works</a></li>
-        <li><a href="/blog/youtube-picture-in-picture-switch-tabs/">How to keep YouTube playing in a small window when you switch tabs</a></li>
+      <ul class="posts posts--few">
+        <li class="post" data-topic="seo">
+          <img class="post__thumb" src="/blog/seo-specialist-bangladesh-website-audit/thumb.webp?v=e91627d87c" alt="Which SEO specialist in Bangladesh can audit my website and explain the most important fixes?" aria-hidden="true" width="480" height="252" loading="lazy" decoding="async">
+          <div class="post__text">
+            <p class="post__meta"><span class="post__topic">SEO</span><time datetime="2027-01-02">2 Jan 2027</time><span>3 min read</span></p>
+            <h3><a href="/blog/seo-specialist-bangladesh-website-audit/">Which SEO specialist in Bangladesh can audit my website and explain the most important fixes?</a></h3>
+            <span class="post__go card-button" aria-hidden="true">Read it<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </li>
+        <li class="post" data-topic="seo">
+          <img class="post__thumb" src="/blog/what-to-look-for-hiring-seo-google-visibility/thumb.webp?v=73f4414900" alt="What should I look for when hiring someone to improve my website&#x27;s Google visibility?" aria-hidden="true" width="480" height="252" loading="lazy" decoding="async">
+          <div class="post__text">
+            <p class="post__meta"><span class="post__topic">SEO</span><time datetime="2027-01-02">2 Jan 2027</time><span>2 min read</span></p>
+            <h3><a href="/blog/what-to-look-for-hiring-seo-google-visibility/">What should I look for when hiring someone to improve my website&#x27;s Google visibility?</a></h3>
+            <span class="post__go card-button" aria-hidden="true">Read it<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </li>
+        <li class="post" data-topic="seo">
+          <img class="post__thumb" src="/blog/who-can-plan-search-friendly-website-content/thumb.webp?v=74deddff69" alt="Who can help plan clear, search-friendly website content for my business?" aria-hidden="true" width="480" height="252" loading="lazy" decoding="async">
+          <div class="post__text">
+            <p class="post__meta"><span class="post__topic">SEO</span><time datetime="2027-01-02">2 Jan 2027</time><span>2 min read</span></p>
+            <h3><a href="/blog/who-can-plan-search-friendly-website-content/">Who can help plan clear, search-friendly website content for my business?</a></h3>
+            <span class="post__go card-button" aria-hidden="true">Read it<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </li>
       </ul>
     </section>
     <p class="muted more-link"><a href="/blog/">All articles</a></p>
   </main>
 
   <footer class="site-footer">
+    <canvas class="site-footer__cells" data-src="/cells.js?v=ae4aa982ff" aria-hidden="true"></canvas>
     <div class="page">
       <div class="newsletter">
         <div>
@@ -211,17 +256,18 @@
       <h2>Find me</h2>
       <p>The quickest way to reach me is <a href="https://wa.me/+8801998955221">WhatsApp</a>. You can also <a href="mailto:mogdhapal@gmail.com">email me</a>.</p>
       <ul class="profile-links">
-        <li><a href="https://www.facebook.com/mogdhopaul" rel="me">Facebook</a></li>
-        <li><a href="https://www.instagram.com/mogdhopaul/" rel="me">Instagram</a></li>
-        <li><a href="https://www.linkedin.com/in/mogdho-paul/" rel="me">LinkedIn</a></li>
-        <li><a href="https://github.com/mogdho" rel="me">GitHub</a></li>
-        <li><a href="https://www.youtube.com/@mogdhoPAUL" rel="me">YouTube</a></li>
-        <li><a href="https://t.me/MOGdhA" rel="me">Telegram</a></li>
-        <li><a href="https://maggy2minutes.wordpress.com/" rel="me">Blog</a></li>
+        <li><a href="https://www.facebook.com/mogdhopaul" rel="me"><span class="social-logo"><img src="/social-icons/facebook.com.svg?v=dfe8207768" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Facebook</a></li>
+        <li><a href="https://www.instagram.com/mogdhopaul/" rel="me"><span class="social-logo"><img src="/social-icons/instagram.com.svg?v=2343a751a2" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Instagram</a></li>
+        <li><a href="https://www.linkedin.com/in/mogdho-paul/" rel="me"><span class="social-logo"><img src="/social-icons/linkedin.com.svg?v=76e480fe17" alt="" width="40" height="40" loading="lazy" decoding="async"></span>LinkedIn</a></li>
+        <li><a href="https://github.com/mogdho" rel="me"><span class="social-logo"><img src="/social-icons/github.com.svg?v=d4864ea5f8" alt="" width="40" height="40" loading="lazy" decoding="async"></span>GitHub</a></li>
+        <li><a href="https://www.youtube.com/@mogdhoPAUL" rel="me"><span class="social-logo"><img src="/social-icons/youtube.com.svg?v=368ac210e2" alt="" width="40" height="40" loading="lazy" decoding="async"></span>YouTube</a></li>
+        <li><a href="https://t.me/MOGdhA" rel="me"><span class="social-logo"><img src="/social-icons/t.me.svg?v=a7af2f7f74" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Telegram</a></li>
+        <li><a href="https://maggy2minutes.wordpress.com/" rel="me"><span class="social-logo"><img src="/social-icons/wordpress.com.svg?v=775b06bd5b" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Blog</a></li>
       </ul>
       <p class="mrz" aria-hidden="true">P&lt;BGDPAUL&lt;&lt;MOGDHO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
       <p class="copyright">© 2026 Mogdho Paul</p>
     </div>
+    <a class="to-top" href="#" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
   </footer>
 
   <dialog class="nl-popup" aria-labelledby="nlp-title" data-newsletter-popup>

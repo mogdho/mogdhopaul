@@ -13,8 +13,13 @@ class StyleRules(unittest.TestCase):
         for bad in ("linear-gradient", "radial-gradient", "conic-gradient", "background-clip: text", "backdrop-filter"):
             self.assertNotIn(bad, self.css)
 
-    def test_no_infinite_animation(self):
-        self.assertNotIn("infinite", self.css)
+    def test_only_the_skill_logos_and_the_swipe_hint_move_without_end(self):
+        # and only for readers who have not asked for less motion
+        loops = [line.strip() for line in self.css.splitlines() if "infinite" in line]
+        self.assertEqual([line.split(" {")[0] for line in loops], [".live *", ".skills .skill__icon",
+                                                                 "html.js .carousel:not(.is-used) .carousel__arrow"])
+        calm = self.css.index("@media (prefers-reduced-motion: no-preference)")
+        self.assertLess(calm, self.css.index(loops[0]))
 
     def test_reduced_motion(self):
         self.assertIn("prefers-reduced-motion: reduce", self.css)

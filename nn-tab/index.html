@@ -31,16 +31,32 @@
   <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=c287c76431">
-  <script src="/script.js?v=af6c04f9e9"></script>
+  <link rel="stylesheet" href="/style.min.css?v=3b40bb8376">
+  <script>
+    // before the first paint: JavaScript is on, and the dark theme if the reader chose it (script.js does the rest)
+    (function (r) {
+      r.classList.add('js');
+      try { if (localStorage.getItem('mp-theme') === 'dark') r.setAttribute('data-theme', 'dark'); } catch (e) {}
+    })(document.documentElement);
+  </script>
+  <script defer src="/script.js?v=fff49deada"></script>
+  <script defer src="/sky.js?v=fb6c9d2df5"></script>
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-LDY4Z5D7MW');
+    // Google Analytics comes after the page itself, so it never slows the page down; the visit is still counted
+    addEventListener('load', function () {
+      setTimeout(function () {
+        var s = document.createElement('script');
+        s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW';
+        document.head.appendChild(s);
+      }, 0);
+    });
   </script>
+  <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/admin/*"}}, {"not": {"selector_matches": "[download]"}}]}, "eagerness": "moderate"}]}</script>
 
   <script type="application/ld+json">
   {
@@ -150,7 +166,6 @@
     ]
   }
   </script>
-  <script src="/sky.js?v=0f53bbe816"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -199,7 +214,6 @@
       </div>
     </div>
   </div>
-  <script>window.skyStart&&skyStart()</script>
 
   <main id="main" class="page">
     <section aria-labelledby="what-title">
@@ -412,6 +426,7 @@ Please:
   </main>
 
   <footer class="site-footer">
+    <canvas class="site-footer__cells" data-src="/cells.js?v=ae4aa982ff" aria-hidden="true"></canvas>
     <div class="page">
       <div class="newsletter">
         <div>
@@ -432,17 +447,18 @@ Please:
       <h2>Find me</h2>
       <p>The quickest way to reach me is <a href="https://wa.me/+8801998955221">WhatsApp</a>. You can also <a href="mailto:mogdhapal@gmail.com">email me</a>.</p>
       <ul class="profile-links">
-        <li><a href="https://www.facebook.com/mogdhopaul" rel="me">Facebook</a></li>
-        <li><a href="https://www.instagram.com/mogdhopaul/" rel="me">Instagram</a></li>
-        <li><a href="https://www.linkedin.com/in/mogdho-paul/" rel="me">LinkedIn</a></li>
-        <li><a href="https://github.com/mogdho" rel="me">GitHub</a></li>
-        <li><a href="https://www.youtube.com/@mogdhoPAUL" rel="me">YouTube</a></li>
-        <li><a href="https://t.me/MOGdhA" rel="me">Telegram</a></li>
-        <li><a href="https://maggy2minutes.wordpress.com/" rel="me">Blog</a></li>
+        <li><a href="https://www.facebook.com/mogdhopaul" rel="me"><span class="social-logo"><img src="/social-icons/facebook.com.svg?v=dfe8207768" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Facebook</a></li>
+        <li><a href="https://www.instagram.com/mogdhopaul/" rel="me"><span class="social-logo"><img src="/social-icons/instagram.com.svg?v=2343a751a2" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Instagram</a></li>
+        <li><a href="https://www.linkedin.com/in/mogdho-paul/" rel="me"><span class="social-logo"><img src="/social-icons/linkedin.com.svg?v=76e480fe17" alt="" width="40" height="40" loading="lazy" decoding="async"></span>LinkedIn</a></li>
+        <li><a href="https://github.com/mogdho" rel="me"><span class="social-logo"><img src="/social-icons/github.com.svg?v=d4864ea5f8" alt="" width="40" height="40" loading="lazy" decoding="async"></span>GitHub</a></li>
+        <li><a href="https://www.youtube.com/@mogdhoPAUL" rel="me"><span class="social-logo"><img src="/social-icons/youtube.com.svg?v=368ac210e2" alt="" width="40" height="40" loading="lazy" decoding="async"></span>YouTube</a></li>
+        <li><a href="https://t.me/MOGdhA" rel="me"><span class="social-logo"><img src="/social-icons/t.me.svg?v=a7af2f7f74" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Telegram</a></li>
+        <li><a href="https://maggy2minutes.wordpress.com/" rel="me"><span class="social-logo"><img src="/social-icons/wordpress.com.svg?v=775b06bd5b" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Blog</a></li>
       </ul>
       <p class="mrz" aria-hidden="true">P&lt;BGDPAUL&lt;&lt;MOGDHO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
       <p class="copyright">© 2026 Mogdho Paul</p>
     </div>
+    <a class="to-top" href="#" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
   </footer>
 
   <dialog class="nl-popup" aria-labelledby="nlp-title" data-newsletter-popup>

@@ -35,18 +35,19 @@ The device remembers you until you press **Log out**.
 - **Add photos** lets you pick one or several at once (JPG or PNG; iPhone HEIC photos need to be
   saved as JPG first). They are made smaller on your device and their location data is removed,
   so the original never leaves your phone.
-- Type the **Place** (in English) and check the **Date**. Leave Place empty to show only the date.
+- Type the **Place** (in English) and check the **Date**. They are not written on the photo; search engines and screen readers use them.
 - Photos are shown in a fixed frame, so some of each photo is cut off. **Drag the photo** inside its
   frame to choose which part stays; the small frame shows how it looks on the home page.
   **Centre** puts it back in the middle. The whole photo is uploaded, so you can change this any time.
-- The three newest photos appear on the home page (tapping one opens it on the Photos page); all of
-  them are on the Photos page.
+- Every photo appears in the home page's carousel (tapping the middle one opens it on the Photos page)
+  and as a tile on the Photos page.
 
 **Projects**
 - Edit any field, add or delete projects, and move them up or down.
-- **Section** puts a project under *Windows, made calmer*, *Chrome extensions* or *In the browser*.
+- **Section** puts a project under *Windows section*, *Chrome extensions* or *Browser web apps*.
 - Projects that have their own page on the site (such as AlwaysNumLock or NN-tab) link to it by themselves.
-- Tick **Show on home page** for exactly three.
+- The home page shows every project as a card. Tick **Show first on home page** for exactly three.
+- A card shows the picture in `project-logos/` named after the project's repository, or its initials.
 - The short version is used on the home page; leave it empty to use the full description.
 
 **Blog**
@@ -54,7 +55,8 @@ The device remembers you until you press **Log out**.
   mogdhopaul.com/blog/…/) is made from the title as you type; don't change it after it's published,
   or old links stop working.
 - **Topic** sorts it on the blog page. **Tool it's about** adds a card in the middle
-  of the article that links to that tool's page, and the tool's page links back to the article.
+  of the article that links to that tool's page, and the tool's page links back to the article. For an
+  article about SEO or automation, choose **SEO services (free audit)** or **Projects page** instead.
 - **Title in Google** (optional): for a long title, a shorter one (under 56 characters) for Google and
   shared links, so the result isn't cut off. The article keeps its full title.
 - **Summary** is shown on the blog page and under the title in Google: keep it under 140 characters.

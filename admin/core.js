@@ -7,11 +7,12 @@ export const GROUPS = ['windows', 'extensions', 'browser'];
 export const SKILL_GROUPS = ['stack', 'tools'];
 
 // ---------- blog (mirrors TOPICS, SLUG and SUMMARY_MAX in scripts/content.py, and the tool pages in scripts/build_site.py) ----------
-export const TOPICS = { windows: 'Windows', chrome: 'Chrome', money: 'Money', other: 'Life' };
+export const TOPICS = { windows: 'Windows', chrome: 'Chrome', money: 'Money', automation: 'Automation', seo: 'SEO', other: 'Life' };
 export const POST_TOOLS = [
   ['', 'None'], ['quickocr', 'QuickOCR'], ['deskwidget', 'Desk Widgets'], ['alwaysnumlock', 'AlwaysNumLock'], ['capslock-copypaste', 'Capslock-CopyPaste'],
   ['copilot2gemini', 'Copilot2Gemini'], ['nn-tab', 'NN-tab'], ['ytmodify', 'ytModify'],
   ['how-many-time', 'How Many Times'], ['currency-converter', 'Currency converter'],
+  ['services', 'SEO services (free audit)'], ['projects', 'Projects page'],
 ];
 export const SUMMARY_MAX = 140;
 export const SEO_TITLE_MAX = 56; // plus " | Mogdho Paul" = 70, about what Google shows

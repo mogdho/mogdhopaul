@@ -162,7 +162,10 @@ class CommonPageRules:
 
     def test_images_have_alt_and_size(self):
         for img in self.p.imgs:
-            self.assertTrue(img.get("alt"), img)
+            if img["src"].startswith("/social-icons/"):
+                self.assertEqual(img.get("alt"), "", img)  # its name is written right below it
+            else:
+                self.assertTrue(img.get("alt"), img)
             self.assertIn("width", img)
             self.assertIn("height", img)
 
@@ -193,11 +196,29 @@ class HomePage(CommonPageRules, unittest.TestCase):
         self.assertIn('id="video-title"', self.p.html)
         self.assertIn("video editing", self.p.text.lower())
 
+    def test_fiverr_gigs_after_projects(self):
+        h = self.p.html
+        self.assertLess(h.index('id="projects-title"'), h.index('id="gigs-title"'))
+        self.assertEqual(h.count('class="gig"'), 2)
+        for link in re.findall(r'href="(https://www\.fiverr\.com/[^"]+)"', h):
+            self.assertNotIn("?", link)  # no tracking parts
+
     def test_morse_name(self):
         self.assertIn(MORSE, self.p.text)
 
-    def test_photo_strip(self):
-        self.assertIn('class="photo-strip"', self.p.html)
+    def test_photo_carousel_has_every_photo_without_frame_or_stamp(self):
+        photos = json.loads((ROOT / "content" / "photos.json").read_text(encoding="utf-8"))
+        start = self.p.html.index('class="carousel"')
+        box = self.p.html[start:self.p.html.index("</section>", start)]
+        self.assertEqual(box.count('class="carousel__item"'), len(photos))
+        for p in photos:
+            self.assertIn(f'href="/photos/#photo-{p["id"]}"', box)
+        self.assertNotIn("photo__label", self.p.html)
+        self.assertNotIn("<figure", box)
+        if len(photos) > 1:
+            self.assertIn('aria-label="Previous photo"', box)
+            self.assertIn('aria-label="Next photo"', box)
+        self.assertRegex(box, r'<script defer src="/carousel\.js\?v=[0-9a-f]{10}">')
 
     def test_newest_three_posts(self):
         if not _POSTS:
@@ -219,6 +240,18 @@ class AboutPage(FaqRules, CommonPageRules, unittest.TestCase):
     def test_jsonld(self):
         page = next(d for d in self.p.jsonld if d.get("@type") in ("AboutPage", "ProfilePage"))
         self.assertEqual(page["mainEntity"]["name"], "Mogdho Paul")
+
+    def test_story_photos(self):
+        photos = [p for s in _SITE["about"]["sections"] for p in s.get("photos", [])]
+        page = next(d for d in self.p.jsonld if d.get("@type") == "ProfilePage")
+        self.assertEqual(len(page["image"]), len(photos))
+        for p in photos:
+            self.assertIn("Mogdho Paul", p["alt"])
+            self.assertIn(f">{p['caption']}</figcaption>", self.p.html)
+            for width in (600, p["width"]):
+                path = ROOT / "about" / "img" / f"{p['file']}-{width}.webp"
+                self.assertTrue(path.is_file(), path)
+                self.assertLess(path.stat().st_size, 250_000, path)
 
 
 class ProjectsPage(CommonPageRules, unittest.TestCase):
@@ -245,9 +278,15 @@ class ProjectsPage(CommonPageRules, unittest.TestCase):
         crumbs = next(d for d in self.p.jsonld if d.get("@type") == "BreadcrumbList")
         self.assertEqual(crumbs["itemListElement"][-1]["name"], "Projects")
 
+    def test_phone_buttons_match_the_sections(self):
+        for group in ("windows", "extensions", "browser"):
+            count = sum(p["group"] == group for p in _PROJECTS)
+            self.assertRegex(self.p.html, rf'<button type="button" data-group="{group}"[^>]*>[^<]+<span>{count}</span>')
+            self.assertIn(f'<section class="shelf" data-group="{group}">', self.p.html)
+
     def test_extensions_have_their_own_section(self):
         html = self.p.html
-        section = html[html.index("<h2>Chrome extensions</h2>"):html.index("<h2>In the browser</h2>")]
+        section = html[html.index("<h2>Chrome extensions</h2>"):html.index("<h2>Browser web apps</h2>")]
         for project in _PROJECTS:
             self.assertEqual(project["group"] == "extensions", f'>{project["name"]}</a>' in section, project["name"])
 
@@ -432,8 +471,16 @@ class ServicesPage(FaqRules, CommonPageRules, unittest.TestCase):
                 tile = re.search(rf'<article class="service" id="{s["id"]}">(.*?)</article>', self.p.html, re.S).group(1)
                 self.assertIn(html.escape(s["short"], quote=False), tile)
                 details = re.search(r"<details.*?</details>", tile, re.S).group(0)
-                for label in ("The problem", "What I do", "What you get"):
+                for label in ("The problem", "What I do"):
                     self.assertIn(label, details)
+                self.assertIn(f"<b>What you get:</b> {html.escape(s['result'], quote=False)}", tile.split("<details")[0])
+
+    def test_intro_says_who_and_links_every_group(self):
+        self.assertIn(">SEO services by Mogdho Paul</h1>", self.p.html)
+        intro = self.p.html[self.p.html.index('class="services-intro"'):self.p.html.index('class="shift"')]
+        self.assertIn("Mogdho Paul", intro)
+        for g in _SERVICES["groups"]:
+            self.assertIn(f'href="#{g["id"]}"', intro)
 
     def test_first_group_marked_main_focus(self):
         self.assertIn('class="service-group service-group--lead" id="ai-search"', self.p.html)
@@ -690,7 +737,7 @@ class Sitemap(unittest.TestCase):
         js = (ROOT / "admin" / "core.js").read_text(encoding="utf-8")
         block = js[js.index("export const POST_TOOLS"):js.index("export const SUMMARY_MAX")]
         listed = set(re.findall(r"\['([a-z0-9-]+)', '", block))
-        self.assertEqual(listed, set(TOOLS) | {"currency-converter"})
+        self.assertEqual(listed, set(TOOLS) | {"currency-converter", "services", "projects"})
 
 
 class Publishing(unittest.TestCase):
@@ -733,9 +780,32 @@ class LiveSky(unittest.TestCase):
             page = (ROOT / url.strip("/") / "index.html").read_text(encoding="utf-8")
             with self.subTest(page=name):
                 head, body = page.split("</head>")
-                self.assertRegex(head, r'<script src="/sky\.js\?v=[0-9a-f]{10}"></script>')
-                self.assertEqual(body.count("skyStart()</script>"), 1)
-                self.assertLess(body.index("skyStart()</script>"), body.index("<main"))
+                self.assertRegex(head, r'<script defer src="/sky\.js\?v=[0-9a-f]{10}"></script>')
+                self.assertIn('class="cover', body)
+
+    def test_nothing_but_the_stylesheet_holds_back_the_first_paint(self):
+        for name, url in URLS.items():
+            head = (ROOT / url.strip("/") / "index.html").read_text(encoding="utf-8").split("</head>")[0]
+            with self.subTest(page=name):
+                for tag in re.findall(r"<script[^>]*\ssrc=[^>]*>", head):
+                    self.assertIn(" defer ", tag)
+                # the theme is set before the first paint, so a dark page never flashes light
+                self.assertLess(head.index("localStorage.getItem('mp-theme')"), head.index("<script defer"))
+                # Analytics is on every page, but waits until the page has loaded
+                self.assertGreater(head.index("googletagmanager.com"), head.index("addEventListener('load'"))
+
+    def test_back_to_top_on_every_page(self):
+        for name, url in URLS.items():
+            page = (ROOT / url.strip("/") / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(page.count('class="to-top" href="#" aria-label="Back to top"'), 1, name)
+
+    def test_footer_cells_wait_for_the_reader(self):
+        # the page only names the file; script.js loads it when the footer is near
+        for name, url in URLS.items():
+            page = (ROOT / url.strip("/") / "index.html").read_text(encoding="utf-8")
+            with self.subTest(page=name):
+                self.assertRegex(page, r'<canvas class="site-footer__cells" data-src="/cells\.js\?v=[0-9a-f]{10}" aria-hidden="true">')
+                self.assertNotIn('src="/cells.js', page.replace('data-src="/cells.js', ""))
 
     def test_portraits_are_only_on_their_own_pages_and_exist(self):
         for name, url in URLS.items():
@@ -743,7 +813,8 @@ class LiveSky(unittest.TestCase):
             files = re.findall(r"/portraits/([a-z0-9-]+\.webp)\?v=[0-9a-f]{10}", page)
             own = self.PORTRAITS.get(name)
             with self.subTest(page=name):
-                self.assertEqual(set(files), {f"{own}.webp", f"{own}-400.webp"} if own else set())
+                middle = {f"{own}-600.webp"} if own != "blog" else set()  # the blog one is no wider than that
+                self.assertEqual(set(files), {f"{own}.webp", f"{own}-400.webp"} | middle if own else set())
                 for f in files:
                     self.assertTrue((ROOT / "portraits" / f).exists())
 

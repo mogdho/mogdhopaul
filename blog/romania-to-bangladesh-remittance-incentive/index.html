@@ -31,16 +31,32 @@
   <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=c287c76431">
-  <script src="/script.js?v=af6c04f9e9"></script>
+  <link rel="stylesheet" href="/style.min.css?v=3b40bb8376">
+  <script>
+    // before the first paint: JavaScript is on, and the dark theme if the reader chose it (script.js does the rest)
+    (function (r) {
+      r.classList.add('js');
+      try { if (localStorage.getItem('mp-theme') === 'dark') r.setAttribute('data-theme', 'dark'); } catch (e) {}
+    })(document.documentElement);
+  </script>
+  <script defer src="/script.js?v=fff49deada"></script>
+  <script defer src="/sky.js?v=fb6c9d2df5"></script>
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-LDY4Z5D7MW');
+    // Google Analytics comes after the page itself, so it never slows the page down; the visit is still counted
+    addEventListener('load', function () {
+      setTimeout(function () {
+        var s = document.createElement('script');
+        s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW';
+        document.head.appendChild(s);
+      }, 0);
+    });
   </script>
+  <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/admin/*"}}, {"not": {"selector_matches": "[download]"}}]}, "eagerness": "moderate"}]}</script>
 
   <script type="application/ld+json">
   {
@@ -100,7 +116,6 @@
     ]
   }
   </script>
-  <script src="/sky.js?v=0f53bbe816"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -145,53 +160,83 @@
       </div>
     </div>
   </div>
-  <script>window.skyStart&&skyStart()</script>
 
   <main id="main" class="page">
-    <article class="article">
-      <figure class="post-cover"><img src="/blog/romania-to-bangladesh-remittance-incentive/og.jpg?v=a989f5b222" alt="Sending money from Romania to Bangladesh: how the 2.5% incentive works, by Mogdho Paul" width="1200" height="630" fetchpriority="high"></figure>
-      <div class="answer"><p class="answer__label">Short answer</p>
-      <p>When you send money to Bangladesh through a bank or a licensed service like Remitly, the government adds 2.5% on top of the converted amount. So 10,000 taka converted becomes 10,250 taka when it arrives. Money sent through informal hundi gets nothing extra.</p></div>
-      <p>If you work in Romania or elsewhere in Europe and send money home, there's a bonus you should count on: Bangladesh's government remittance incentive.</p>
-      <h2 id="what-the-incentive-is">What the incentive is</h2>
-      <p>Bangladesh adds <strong>2.5%</strong> to money sent home through legal channels: a bank, or a licensed money transfer service like Remitly or Western Union. It's added to the taka your family receives, and you don't have to apply for it.</p>
-      <p>Money sent through informal hundi doesn't get it. For larger amounts, the bank in Bangladesh may ask for some documents before paying the incentive.</p>
-      <aside class="toolcard" aria-label="The tool for this">
-        <div><p class="toolcard__kicker">Try it · Web tool</p>
-        <p class="toolcard__name">Currency converter</p>
-        <p>Leu or euro to taka, with the 2.5% incentive added.</p></div>
-        <a class="button" href="/currency-converter/">Open the converter</a>
-      </aside>
-      <h2 id="working-it-out">Working it out</h2>
-      <p>There are two steps:</p>
-      <ol>
-      <li><strong>Convert</strong> what you send to taka at the exchange rate.</li>
-      <li><strong>Add 2.5%</strong> on top.</li>
-      </ol>
-      <p>For example, sending <strong>500 RON</strong> at a rate of 25.88 taka per leu:</p>
-      <ul>
-      <li>500 x 25.88 = <strong>12,940 TK</strong> converted</li>
-      <li>2.5% incentive = <strong>323.50 TK</strong></li>
-      <li>Arrives in Bangladesh: <strong>13,263.50 TK</strong></li>
-      </ul>
-      <p>Working backwards is trickier. If your family needs exactly 10,000 TK, you divide by 1.025 first: you only need to send enough for about 9,756 TK, because the incentive adds the rest.</p>
-      <h2 id="let-the-calculator-do-it">Let the calculator do it</h2>
-      <p>My <a href="/currency-converter/">currency converter</a> does both directions for Romanian leu and euro, with today's rate filled in. Type what you'll send, or what should arrive, and it shows the converted amount, the incentive and the total.</p>
-      <p>Before you pay, check the rate your bank or app gives you, since it can be a little different from today's market rate. You can type it into the calculator instead.</p>
-    </article>
+    <div class="post-layout">
+      <nav class="contents" aria-labelledby="contents-title">
+        <p id="contents-title">On this page</p>
+        <ol><li><a href="#what-the-incentive-is">What the incentive is</a></li><li><a href="#working-it-out">Working it out</a></li><li><a href="#let-the-calculator-do-it">Let the calculator do it</a></li></ol>
+      </nav>      <article class="article">
+        <figure class="post-cover"><img src="/blog/romania-to-bangladesh-remittance-incentive/og.jpg?v=a989f5b222" alt="Sending money from Romania to Bangladesh: how the 2.5% incentive works, by Mogdho Paul" width="1200" height="630" fetchpriority="high"></figure>
+        <div class="answer"><p class="answer__label">Short answer</p>
+        <p>When you send money to Bangladesh through a bank or a licensed service like Remitly, the government adds 2.5% on top of the converted amount. So 10,000 taka converted becomes 10,250 taka when it arrives. Money sent through informal hundi gets nothing extra.</p></div>
+        <p>If you work in Romania or elsewhere in Europe and send money home, there's a bonus you should count on: Bangladesh's government remittance incentive.</p>
+        <h2 id="what-the-incentive-is">What the incentive is</h2>
+        <p>Bangladesh adds <strong>2.5%</strong> to money sent home through legal channels: a bank, or a licensed money transfer service like Remitly or Western Union. It's added to the taka your family receives, and you don't have to apply for it.</p>
+        <p>Money sent through informal hundi doesn't get it. For larger amounts, the bank in Bangladesh may ask for some documents before paying the incentive.</p>
+        <aside class="toolcard" aria-label="The tool for this">
+          <div><p class="toolcard__kicker">Try it · Web tool</p>
+          <p class="toolcard__name">Currency converter</p>
+          <p>Leu or euro to taka, with the 2.5% incentive added.</p></div>
+          <a class="button" href="/currency-converter/">Open the converter</a>
+        </aside>
+        <h2 id="working-it-out">Working it out</h2>
+        <p>There are two steps:</p>
+        <ol>
+        <li><strong>Convert</strong> what you send to taka at the exchange rate.</li>
+        <li><strong>Add 2.5%</strong> on top.</li>
+        </ol>
+        <p>For example, sending <strong>500 RON</strong> at a rate of 25.88 taka per leu:</p>
+        <ul>
+        <li>500 x 25.88 = <strong>12,940 TK</strong> converted</li>
+        <li>2.5% incentive = <strong>323.50 TK</strong></li>
+        <li>Arrives in Bangladesh: <strong>13,263.50 TK</strong></li>
+        </ul>
+        <p>Working backwards is trickier. If your family needs exactly 10,000 TK, you divide by 1.025 first: you only need to send enough for about 9,756 TK, because the incentive adds the rest.</p>
+        <h2 id="let-the-calculator-do-it">Let the calculator do it</h2>
+        <p>My <a href="/currency-converter/">currency converter</a> does both directions for Romanian leu and euro, with today's rate filled in. Type what you'll send, or what should arrive, and it shows the converted amount, the incentive and the total.</p>
+        <p>Before you pay, check the rate your bank or app gives you, since it can be a little different from today's market rate. You can type it into the calculator instead.</p>
+        <aside class="author" aria-label="About the author">
+          <img src="/mogdhopaul.webp?v=4b581d46f6" alt="Mogdho Paul" width="72" height="72" loading="lazy" decoding="async">
+          <p><b>Written by Mogdho Paul</b>, a developer and SEO specialist from Bangladesh who builds small web tools and automations. <a href="/about/">About me</a>, <a href="/projects/">my tools</a> and <a href="/services/">my SEO services</a>.</p>
+        </aside>
+      </article>
+    </div>
 
-    <section aria-labelledby="more-posts-title" class="more-posts">
+    <section aria-labelledby="more-posts-title">
       <h2 id="more-posts-title">More from the blog</h2>
-      <ul>
-        <li><a href="/blog/copy-text-from-image-windows/">How to copy text from a photo or screenshot on Windows</a></li>
-        <li><a href="/blog/count-a-habit-to-cut-down/">Want to cut down on a habit? Start by counting it</a></li>
-        <li><a href="/blog/youtube-picture-in-picture-switch-tabs/">How to keep YouTube playing in a small window when you switch tabs</a></li>
+      <ul class="posts posts--few">
+        <li class="post" data-topic="seo">
+          <img class="post__thumb" src="/blog/seo-specialist-bangladesh-website-audit/thumb.webp?v=e91627d87c" alt="Which SEO specialist in Bangladesh can audit my website and explain the most important fixes?" aria-hidden="true" width="480" height="252" loading="lazy" decoding="async">
+          <div class="post__text">
+            <p class="post__meta"><span class="post__topic">SEO</span><time datetime="2027-01-02">2 Jan 2027</time><span>3 min read</span></p>
+            <h3><a href="/blog/seo-specialist-bangladesh-website-audit/">Which SEO specialist in Bangladesh can audit my website and explain the most important fixes?</a></h3>
+            <span class="post__go card-button" aria-hidden="true">Read it<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </li>
+        <li class="post" data-topic="seo">
+          <img class="post__thumb" src="/blog/what-to-look-for-hiring-seo-google-visibility/thumb.webp?v=73f4414900" alt="What should I look for when hiring someone to improve my website&#x27;s Google visibility?" aria-hidden="true" width="480" height="252" loading="lazy" decoding="async">
+          <div class="post__text">
+            <p class="post__meta"><span class="post__topic">SEO</span><time datetime="2027-01-02">2 Jan 2027</time><span>2 min read</span></p>
+            <h3><a href="/blog/what-to-look-for-hiring-seo-google-visibility/">What should I look for when hiring someone to improve my website&#x27;s Google visibility?</a></h3>
+            <span class="post__go card-button" aria-hidden="true">Read it<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </li>
+        <li class="post" data-topic="seo">
+          <img class="post__thumb" src="/blog/who-can-plan-search-friendly-website-content/thumb.webp?v=74deddff69" alt="Who can help plan clear, search-friendly website content for my business?" aria-hidden="true" width="480" height="252" loading="lazy" decoding="async">
+          <div class="post__text">
+            <p class="post__meta"><span class="post__topic">SEO</span><time datetime="2027-01-02">2 Jan 2027</time><span>2 min read</span></p>
+            <h3><a href="/blog/who-can-plan-search-friendly-website-content/">Who can help plan clear, search-friendly website content for my business?</a></h3>
+            <span class="post__go card-button" aria-hidden="true">Read it<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </li>
       </ul>
     </section>
     <p class="muted more-link"><a href="/blog/">All articles</a></p>
   </main>
 
   <footer class="site-footer">
+    <canvas class="site-footer__cells" data-src="/cells.js?v=ae4aa982ff" aria-hidden="true"></canvas>
     <div class="page">
       <div class="newsletter">
         <div>
@@ -212,17 +257,18 @@
       <h2>Find me</h2>
       <p>The quickest way to reach me is <a href="https://wa.me/+8801998955221">WhatsApp</a>. You can also <a href="mailto:mogdhapal@gmail.com">email me</a>.</p>
       <ul class="profile-links">
-        <li><a href="https://www.facebook.com/mogdhopaul" rel="me">Facebook</a></li>
-        <li><a href="https://www.instagram.com/mogdhopaul/" rel="me">Instagram</a></li>
-        <li><a href="https://www.linkedin.com/in/mogdho-paul/" rel="me">LinkedIn</a></li>
-        <li><a href="https://github.com/mogdho" rel="me">GitHub</a></li>
-        <li><a href="https://www.youtube.com/@mogdhoPAUL" rel="me">YouTube</a></li>
-        <li><a href="https://t.me/MOGdhA" rel="me">Telegram</a></li>
-        <li><a href="https://maggy2minutes.wordpress.com/" rel="me">Blog</a></li>
+        <li><a href="https://www.facebook.com/mogdhopaul" rel="me"><span class="social-logo"><img src="/social-icons/facebook.com.svg?v=dfe8207768" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Facebook</a></li>
+        <li><a href="https://www.instagram.com/mogdhopaul/" rel="me"><span class="social-logo"><img src="/social-icons/instagram.com.svg?v=2343a751a2" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Instagram</a></li>
+        <li><a href="https://www.linkedin.com/in/mogdho-paul/" rel="me"><span class="social-logo"><img src="/social-icons/linkedin.com.svg?v=76e480fe17" alt="" width="40" height="40" loading="lazy" decoding="async"></span>LinkedIn</a></li>
+        <li><a href="https://github.com/mogdho" rel="me"><span class="social-logo"><img src="/social-icons/github.com.svg?v=d4864ea5f8" alt="" width="40" height="40" loading="lazy" decoding="async"></span>GitHub</a></li>
+        <li><a href="https://www.youtube.com/@mogdhoPAUL" rel="me"><span class="social-logo"><img src="/social-icons/youtube.com.svg?v=368ac210e2" alt="" width="40" height="40" loading="lazy" decoding="async"></span>YouTube</a></li>
+        <li><a href="https://t.me/MOGdhA" rel="me"><span class="social-logo"><img src="/social-icons/t.me.svg?v=a7af2f7f74" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Telegram</a></li>
+        <li><a href="https://maggy2minutes.wordpress.com/" rel="me"><span class="social-logo"><img src="/social-icons/wordpress.com.svg?v=775b06bd5b" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Blog</a></li>
       </ul>
       <p class="mrz" aria-hidden="true">P&lt;BGDPAUL&lt;&lt;MOGDHO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
       <p class="copyright">© 2026 Mogdho Paul</p>
     </div>
+    <a class="to-top" href="#" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
   </footer>
 
   <dialog class="nl-popup" aria-labelledby="nlp-title" data-newsletter-popup>

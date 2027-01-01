@@ -26,7 +26,7 @@ IDENTITY_NAME = "Mogdho Paul"
 IDENTITY_BANNED = re.compile(r"video editor|motion designer|bucharest", re.I)
 # Blog: topics a post can have, its address (lowercase words joined by -), and the summary length
 # that fits in a Google result together with " By Mogdho Paul."
-TOPICS = {"windows": "Windows", "chrome": "Chrome", "money": "Money", "other": "Life"}
+TOPICS = {"windows": "Windows", "chrome": "Chrome", "money": "Money", "automation": "Automation", "seo": "SEO", "other": "Life"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SUMMARY_MAX = 140
 FAQ_ANSWER_MAX_WORDS = 80
@@ -126,6 +126,18 @@ def _get(obj, key, field):
     return obj[key]
 
 
+def _validate_story_photo(photo, field):
+    """A photo inside the About story. "after" is the paragraph it follows; the files are in about/img."""
+    for key in ("caption", "alt"):
+        _check_text(_get(photo, key, f"{field}.{key}"), f"{field}.{key}")
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", str(_get(photo, "file", f"{field}.file"))):
+        raise ContentError(f"{field}.file: small letters, numbers and dashes only")
+    for key in ("after", "width", "height"):
+        value = _get(photo, key, f"{field}.{key}")
+        if type(value) is not int or value < (0 if key == "after" else 1):
+            raise ContentError(f"{field}.{key}: must be a whole number")
+
+
 def validate(content):
     site = _get(content, "site", "site")
     _check_text(_get(site, "identity", "site.identity"), "site.identity")
@@ -155,6 +167,8 @@ def validate(content):
     for i, sec in enumerate(_get(about, "sections", "site.about.sections")):
         for key in ("heading", "text"):
             _check_text(_get(sec, key, f"site.about.sections[{i}].{key}"), f"site.about.sections[{i}].{key}")
+        for j, photo in enumerate(sec.get("photos", [])):
+            _validate_story_photo(photo, f"site.about.sections[{i}].photos[{j}]")
     contact = _get(site, "contact", "site.contact")
     _check_url(_get(contact, "whatsapp", "site.contact.whatsapp"), "site.contact.whatsapp")
     email = _get(contact, "email", "site.contact.email")
@@ -194,6 +208,8 @@ def validate(content):
         for key in ("width", "height"):
             if not isinstance(_get(ph, key, f"{f}.{key}"), int) or ph[key] <= 0:
                 raise ContentError(f"{f}.{key}: must be a positive number")
+        if "first_on_home" in ph and not isinstance(ph["first_on_home"], bool):
+            raise ContentError(f"{f}.first_on_home: must be true or false")
         if "focus" in ph and not _is_focus(ph["focus"]):
             raise ContentError(f"{f}.focus: must be x and y from 0 to 100")
 
@@ -235,7 +251,7 @@ SAMPLE_SAID = re.compile(r"lorem|sample (review|quote|text)|placeholder", re.I)
 
 # ids the Services page already uses for its own sections (templates/services.html, build_site.py and
 # the shared page chrome). A service or group with one of these would steal its jump target.
-SERVICES_PAGE_IDS = {"main", "audit", "audit-title", "shift-title", "case-study-title", "reviews-title",
+SERVICES_PAGE_IDS = {"main", "audit", "audit-title", "intro-title", "shift-title", "case-study-title", "reviews-title",
                      "faq-title", "nl-title", "nl-email", "audit-name", "audit-email", "audit-website",
                      "audit-message"}
 
@@ -261,6 +277,9 @@ def _validate_services(services):
     """content/services.json: badges, the "search has changed" note, SEO services in groups, three steps,
     a case study, the free audit offer, real reviews only, and questions."""
     _check_text_list(_get(services, "badges", "services.badges"), "services.badges")
+    intro = _get(services, "intro", "services.intro")
+    for key in ("heading", "text"):
+        _check_text(_get(intro, key, f"services.intro.{key}"), f"services.intro.{key}")
     shift = _get(services, "shift", "services.shift")
     for key in ("heading", "text"):
         _check_text(_get(shift, key, f"services.shift.{key}"), f"services.shift.{key}")
@@ -283,7 +302,8 @@ def _validate_services(services):
         _check_slug(_get(group, "id", f"{f}.id"), f"{f}.id", ids)
         if f"{group['id']}-title" in SERVICES_PAGE_IDS | ids:  # the group's heading gets the id <id>-title
             raise ContentError(f"{f}.id: {group['id']}-title is already used by the page; pick another")
-        _check_text(_get(group, "heading", f"{f}.heading"), f"{f}.heading")
+        for key in ("heading", "summary"):
+            _check_text(_get(group, key, f"{f}.{key}"), f"{f}.{key}")
         items = _get(group, "services", f"{f}.services")
         if not isinstance(items, list):
             raise ContentError(f"{f}.services: must be a list")

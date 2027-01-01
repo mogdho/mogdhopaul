@@ -38,7 +38,7 @@ class RenderPhotos(unittest.TestCase):
         self.assertIn('class="empty-note"', render_items([], None))
 
     def test_limit(self):
-        self.assertEqual(render_items([photo(pid=str(i)) for i in range(8)], 6).count("<figure"), 6)
+        self.assertEqual(render_items([photo(pid=str(i)) for i in range(8)], 6).count("<img"), 6)
 
     def test_crop_position(self):
         out = render_items([{**photo(), "focus": {"x": 30, "y": 80}}], None)
@@ -48,14 +48,13 @@ class RenderPhotos(unittest.TestCase):
         for p in (photo(), {**photo(), "focus": {"x": 50, "y": 50}}):
             self.assertNotIn("object-position", render_items([p], None))
 
-    def test_label_date_only(self):
-        out = render_items([photo(place=None)], None)
-        self.assertIn(">14 May 2025<", out)
-        self.assertNotIn("photo__place", out)
+    def test_nothing_written_on_the_photo(self):
+        out = render_items([photo()], None)
+        self.assertEqual(re.sub(r"<[^>]*>", "", out).strip(), "")
 
     def test_item_markup(self):
         out = render_items([photo()], None)
-        self.assertIn('class="photo fade"', out)
+        self.assertIn('<a class="photo" id="photo-1" href="/photos/img/1-1200.webp">', out)
         self.assertIn('srcset="/photos/img/1-600.webp 600w, /photos/img/1-1200.webp 1200w"', out)
         self.assertIn('width="1200" height="1500"', out)
         self.assertIn('loading="lazy"', out)
@@ -63,7 +62,7 @@ class RenderPhotos(unittest.TestCase):
         self.assertNotIn("instagram", out)
 
     def test_first_prints_eager(self):
-        out = render_items([photo(pid=str(i)) for i in range(5)], None, eager=3).split("<figure")[1:]
+        out = render_items([photo(pid=str(i)) for i in range(5)], None, eager=3).split("<img")[1:]
         self.assertEqual(['loading="lazy"' in f for f in out], [False, False, False, True, True])
 
 
@@ -115,10 +114,13 @@ class Build(unittest.TestCase):
     def test_committed_admin_page_is_fresh(self):
         self.assertEqual((ROOT / "admin" / "index.html").read_text(encoding="utf-8"), build_site._admin_page())
 
+    def test_committed_small_css_is_fresh(self):
+        self.assertEqual((ROOT / "style.min.css").read_text(encoding="utf-8"), build_site.small_css(ROOT))
+
     def test_changed_files_get_new_addresses(self):
         # The site sits behind a cache that keeps files for hours: every changing file is linked with a version.
         home = self.pages["index.html"]
-        self.assertRegex(home, r'href="/style\.css\?v=\w+"')
+        self.assertRegex(home, r'href="/style\.min\.css\?v=\w+"')
         self.assertRegex(home, r'src="/script\.js\?v=\w+"')
         admin = build_site._admin_page()
         for name in ("/style.css", "/admin/admin.css", "/admin/app.js"):
@@ -128,9 +130,16 @@ class Build(unittest.TestCase):
                  for m in re.finditer(r"from '\./([\w.]+)'", f.read_text(encoding="utf-8"))}
         self.assertEqual({k.rsplit("/", 1)[1] for k in imports}, found, "every imported admin module is versioned")
 
-    def test_featured_on_home(self):
-        cards = re.findall(r'<h3><a href="([^"]+)"', self.pages["index.html"])
-        self.assertEqual(cards, [build_site.project_href(p) for p in self.content["projects"] if p["featured"]])
+    def test_every_project_on_home_featured_first(self):
+        cards = re.findall(r'<h3><a href="([^"]+)" draggable="false"', self.pages["index.html"])
+        projects = self.content["projects"]
+        order = [p for p in projects if p["featured"]] + [p for p in projects if not p["featured"]]
+        self.assertEqual(cards, [build_site.project_href(p) for p in order])
+
+    def test_project_logo_or_initials(self):
+        known = {"name": "QuickOCR", "url": "https://github.com/mogdho/QuickOCR/"}
+        self.assertRegex(build_site._project_logo(known), r'src="/project-logos/quickocr\.webp\?v=\w+" alt="QuickOCR logo"')
+        self.assertIn(">NT</span>", build_site._project_logo({"name": "New Thing", "url": "https://github.com/mogdho/new-thing"}))
 
     def test_home_blurb_used_on_home_description_on_projects(self):
         # Any featured project with a short version; which ones are featured is the owner's choice.
@@ -185,11 +194,11 @@ class Main(unittest.TestCase):
 
     def test_unused_images_deleted(self):
         img = self.tmp / "photos" / "img"
-        for name in ("keep-1200.webp", "keep-600.webp", "old-600.webp"):
+        for name in ("keep-1200.webp", "keep-450.webp", "keep-600.webp", "old-450.webp", "old-600.webp"):
             (img / name).write_bytes(b"x")
         self.edit("photos", lambda ps: ps.append(photo(pid="keep")))
         self.assertEqual(build_site.main([]), 0)
-        self.assertEqual(sorted(p.name for p in img.iterdir()), ["keep-1200.webp", "keep-600.webp"])
+        self.assertEqual(sorted(p.name for p in img.iterdir()), ["keep-1200.webp", "keep-450.webp", "keep-600.webp"])
         self.assertIn("Paris, France", (self.tmp / "photos" / "index.html").read_text(encoding="utf-8"))
 
     def test_text_link_rendered(self):
@@ -217,11 +226,19 @@ class Main(unittest.TestCase):
         self.assertNotIn("<dt>Tools</dt>", home)  # empty group hidden
 
     def test_skill_icon_from_its_file(self):
+        self.icon_file("simple-icons:blender")
+        self.edit("site", lambda s: s.update(skills={"stack": [self.skill("Blender", "simple-icons:blender")], "tools": []}))
+        build_site.main([])
+        home = (self.tmp / "index.html").read_text(encoding="utf-8")
+        self.assertIn("--icon: url(/skill-icons/simple-icons--blender.svg)", home)
+
+    def test_skill_with_a_live_logo(self):
         self.icon_file("simple-icons:python")
         self.edit("site", lambda s: s.update(skills={"stack": [self.skill("Python", "simple-icons:python")], "tools": []}))
         build_site.main([])
         home = (self.tmp / "index.html").read_text(encoding="utf-8")
-        self.assertIn("--icon: url(/skill-icons/simple-icons--python.svg)", home)
+        self.assertIn('<svg class="live live--py"', home)
+        self.assertNotIn("simple-icons--python.svg", home)
 
     def test_skill_without_icon_gets_group_default(self):
         self.icon_file("tabler:tools")
@@ -264,19 +281,31 @@ class Main(unittest.TestCase):
         for page in (first, second):
             self.assertEqual(len(re.findall(r'mogdhopaul\.jpeg"', page)), 0, "every photo link is versioned")
 
-    def test_home_shows_three_newest_linked_to_photos_page(self):
+    def test_home_carousel_shows_all_newest_first_linked_to_photos_page(self):
         self.edit("photos", lambda ps: (ps.clear(), ps.extend(
             photo(pid=f"p{i}", date=f"2025-05-1{i}") for i in range(5))))
         build_site.main([])
         home = (self.tmp / "index.html").read_text(encoding="utf-8")
         photos_page = (self.tmp / "photos" / "index.html").read_text(encoding="utf-8")
-        strip = home[home.index('class="photo-strip"'):home.index("</section>", home.index('class="photo-strip"'))]
-        self.assertEqual(strip.count("<figure"), 3)
-        self.assertEqual(re.findall(r'href="/photos/#photo-(\w+)"', strip), ["p4", "p3", "p2"])  # newest first
-        for pid in ("p4", "p3", "p2"):
+        order = ["p4", "p3", "p2", "p1", "p0"]
+        self.assertEqual(re.findall(r'class="carousel__item" href="/photos/#photo-(\w+)"', home), order)
+        for pid in order:
             self.assertIn(f'id="photo-{pid}"', photos_page)
-        self.assertEqual(photos_page.count("<figure"), 5)
-        self.assertNotIn("photo__link", photos_page)
+        self.assertEqual(photos_page.count('class="photo"'), 5)
+        self.assertNotIn("carousel", photos_page)
+
+    def test_marked_photo_always_opens_the_home_carousel(self):
+        self.edit("photos", lambda ps: (ps.clear(), ps.extend(
+            photo(pid=f"p{i}", date=f"2025-05-1{i}") for i in range(4)), ps[1].update(first_on_home=True)))
+        build_site.main([])
+        home = (self.tmp / "index.html").read_text(encoding="utf-8")
+        photos_page = (self.tmp / "photos" / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'class="carousel__item" href="/photos/#photo-(\w+)"', home), ["p1", "p3", "p2", "p0"])
+        self.assertEqual(re.findall(r'id="photo-(\w+)"', photos_page), ["p3", "p2", "p1", "p0"])
+
+    def test_small_css_says_the_same_in_less(self):
+        (self.tmp / "style.css").write_text('/* a "note" */\n.a > .b,\n.c { width: calc(1px + 2px); content: "x ; /y"; }\n', encoding="utf-8")
+        self.assertEqual(build_site.small_css(self.tmp), '.a > .b,.c{width: calc(1px + 2px);content: "x ; /y"}\n')
 
     def test_same_day_uploads_newest_first(self):
         # Uploads are added at the end of the list; on the same date the last upload is the newest.
@@ -285,7 +314,7 @@ class Main(unittest.TestCase):
             photo(pid="b", date="2025-06-01"), photo(pid="c", date="2025-06-01"), photo(pid="d", date="2025-06-01")])))
         build_site.main([])
         home = (self.tmp / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(re.findall(r'href="/photos/#photo-(\w+)"', home), ["d", "c", "b"])
+        self.assertEqual(re.findall(r'href="/photos/#photo-(\w+)"', home), ["d", "c", "b", "a", "old"])
         photos_page = (self.tmp / "photos" / "index.html").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r'id="photo-(\w+)"', photos_page), ["d", "c", "b", "a", "old"])
 

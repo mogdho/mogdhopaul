@@ -1,4 +1,4 @@
-// mogdhopaul.com: marks that JS is running, then lets photos and their stamps land once as they scroll in.
+// mogdhopaul.com: marks that JS is running, then the small moving parts of every page.
 // Loaded in <head> (not deferred) so the js class is set before first paint.
 document.documentElement.classList.add('js');
 
@@ -37,27 +37,6 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-document.addEventListener('DOMContentLoaded', function () {
-  var items = document.querySelectorAll('.fade');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (reduce || !('IntersectionObserver' in window)) {
-    items.forEach(function (el) { el.classList.add('is-visible'); });
-    return;
-  }
-
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 });
-
-  items.forEach(function (el) { observer.observe(el); });
-});
-
 // The "More" menu opens on its own (it's a <details>); this closes it on an outside click or Escape.
 document.addEventListener('DOMContentLoaded', function () {
   var menu = document.querySelector('.site-nav__more details');
@@ -71,6 +50,42 @@ document.addEventListener('DOMContentLoaded', function () {
       menu.querySelector('summary').focus();
     }
   });
+});
+
+// The moving skill logos on the home page rest while they are off the screen.
+document.addEventListener('DOMContentLoaded', function () {
+  var skills = document.querySelector('.skills');
+  if (!skills || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (entries) {
+    skills.classList.toggle('is-away', !entries[entries.length - 1].isIntersecting);
+  }).observe(skills);
+});
+
+// The round arrow that goes back to the top shows once the reader reaches the footer.
+document.addEventListener('DOMContentLoaded', function () {
+  var up = document.querySelector('.to-top');
+  if (!up || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (entries) {
+    up.classList.toggle('is-on', entries[entries.length - 1].isIntersecting);
+  }, { rootMargin: '0px 0px -80px 0px' }).observe(up.parentNode);
+  up.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+});
+
+// The moving cells behind the footer (cells.js) load only when the reader comes near the footer.
+document.addEventListener('DOMContentLoaded', function () {
+  var cells = document.querySelector('.site-footer__cells');
+  if (!cells || !('IntersectionObserver' in window)) return;
+  var near = new IntersectionObserver(function (entries) {
+    if (!entries.some(function (e) { return e.isIntersecting; })) return;
+    near.disconnect();
+    var s = document.createElement('script');
+    s.src = cells.getAttribute('data-src');
+    document.head.appendChild(s);
+  }, { rootMargin: '500px 0px' });
+  near.observe(cells);
 });
 
 // Newsletter: remembers on this device that the popup was shown or the reader subscribed.
@@ -249,6 +264,41 @@ document.addEventListener('DOMContentLoaded', function () {
         sel.addRange(range);
         try { return document.execCommand('copy'); } catch (err) { return false; }
       }
+    });
+  });
+});
+
+// "On this page" beside an article: the section being read is marked (dark and bold, see .contents).
+document.addEventListener('DOMContentLoaded', function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.contents a'));
+  if (!links.length) return;
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var waiting = false;
+  function mark() {
+    waiting = false;
+    var now = -1;
+    heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top <= window.innerHeight * 0.35) now = i; });
+    links.forEach(function (a, i) {
+      if (i === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  function ask() { if (!waiting) { waiting = true; requestAnimationFrame(mark); } }
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  mark();
+});
+
+// Projects page on phones: Windows, Chrome and Web apps buttons show one list at a time (see .shelf-tabs).
+document.addEventListener('DOMContentLoaded', function () {
+  var shelves = document.querySelector('.shelves');
+  if (!shelves) return;
+  var buttons = shelves.querySelectorAll('.shelf-tabs button');
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      shelves.setAttribute('data-show', button.getAttribute('data-group'));
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+      // pressed from further down the list: start the new list at its top
+      if (shelves.getBoundingClientRect().top < 0) shelves.scrollIntoView({ behavior: 'instant' });
     });
   });
 });

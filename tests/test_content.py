@@ -98,8 +98,10 @@ class ServicesValidate(unittest.TestCase):
         self.c = copy.deepcopy(load_content(ROOT))
         self.c["services"] = {
             "badges": ["AEO focus"],
+            "intro": {"heading": "What I do", "text": "I help."},
             "shift": {"heading": "Search has changed", "text": "People ask AI now."},
-            "groups": [{"id": "ai-search", "heading": "AI answers", "services": [a_service()]}],
+            "groups": [{"id": "ai-search", "heading": "AI answers", "summary": "Why it matters.",
+                        "services": [a_service()]}],
             "steps": [{"title": "Free audit", "text": "A."}, {"title": "Plan", "text": "B."},
                       {"title": "Fixes", "text": "C."}],
             "case_study": {"heading": "This site", "text": "Text.", "points": ["One point."]},
@@ -118,6 +120,12 @@ class ServicesValidate(unittest.TestCase):
 
     def test_sample_setup_is_valid(self):
         validate(self.c)
+
+    def test_intro_and_group_summary_needed(self):
+        del self.s["groups"][0]["summary"]
+        self.assertRejects(r"services\.groups\[0\]\.summary")
+        del self.s["intro"]
+        self.assertRejects(r"services\.intro")
 
     def test_service_needs_short(self):
         del self.s["groups"][0]["services"][0]["short"]
@@ -140,7 +148,7 @@ class ServicesValidate(unittest.TestCase):
         self.assertRejects(r"services\.groups\[0\]\.services\[0\]\.result")
 
     def test_duplicate_id(self):
-        self.s["groups"].append({"id": "speed", "heading": "Speed", "services": [a_service()]})
+        self.s["groups"].append({"id": "speed", "heading": "Speed", "summary": "Fast.", "services": [a_service()]})
         self.assertRejects("twice")
 
     def test_id_cannot_take_a_page_id(self):
@@ -194,7 +202,8 @@ class ServicesContent(unittest.TestCase):
         self.cards = [c for g in self.s["groups"] for c in g["services"]]
 
     def all_text(self):
-        parts = [*self.s["badges"], self.s["shift"]["heading"], self.s["shift"]["text"],
+        parts = [*self.s["badges"], *self.s["intro"].values(), *(g["summary"] for g in self.s["groups"]),
+                 self.s["shift"]["heading"], self.s["shift"]["text"],
                  self.s["case_study"]["heading"], self.s["case_study"]["text"], *self.s["case_study"]["points"],
                  self.s["audit"]["heading"], self.s["audit"]["lead"], *self.s["audit"]["points"]]
         parts += [x for step in self.s["steps"] for x in (step["title"], step["text"])]

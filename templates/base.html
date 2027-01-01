@@ -28,18 +28,33 @@ $image_size  <meta property="og:image:alt" content="$image_alt">
   <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css$css_v">
-  <script src="/script.js$js_v"></script>
+  <link rel="stylesheet" href="/style.min.css$css_v">
+  <script>
+    // before the first paint: JavaScript is on, and the dark theme if the reader chose it (script.js does the rest)
+    (function (r) {
+      r.classList.add('js');
+      try { if (localStorage.getItem('mp-theme') === 'dark') r.setAttribute('data-theme', 'dark'); } catch (e) {}
+    })(document.documentElement);
+  </script>
+  <script defer src="/script.js$js_v"></script>
+  <script defer src="/sky.js$sky_v"></script>
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-LDY4Z5D7MW');
+    // Google Analytics comes after the page itself, so it never slows the page down; the visit is still counted
+    addEventListener('load', function () {
+      setTimeout(function () {
+        var s = document.createElement('script');
+        s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW';
+        document.head.appendChild(s);
+      }, 0);
+    });
   </script>
-$jsonld  <script src="/sky.js$sky_v"></script>
-</head>
+  <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/admin/*"}}, {"not": {"selector_matches": "[download]"}}]}, "eagerness": "moderate"}]}</script>
+$jsonld</head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -57,13 +72,13 @@ $nav
 $cover
     </div>
   </div>
-  <script>window.skyStart&&skyStart()</script>
 
   <main id="main" class="page">
 $main
   </main>
 
   <footer class="site-footer">
+    <canvas class="site-footer__cells" data-src="/cells.js$cells_v" aria-hidden="true"></canvas>
     <div class="page">
       <div class="newsletter">
         <div>
@@ -89,6 +104,7 @@ $profiles
       <p class="mrz" aria-hidden="true">P&lt;BGDPAUL&lt;&lt;MOGDHO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
       <p class="copyright">© 2026 Mogdho Paul</p>
     </div>
+    <a class="to-top" href="#" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
   </footer>
 $popup</body>
 </html>

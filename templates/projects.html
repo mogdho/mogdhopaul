@@ -3,19 +3,41 @@
       <p>I also help websites get found on Google and in AI answers: see my <a href="/services/">SEO services</a>.</p>
     </div>
 
-    <h2>Windows, made calmer</h2>
-    <ul class="project-list">
+    <div class="shelves" data-show="windows">
+      <div class="shelf-tabs" role="group" aria-label="Show projects">
+        <button type="button" data-group="windows" aria-pressed="true">Windows <span>$windows_n</span></button>
+        <button type="button" data-group="extensions" aria-pressed="false">Chrome <span>$extensions_n</span></button>
+        <button type="button" data-group="browser" aria-pressed="false">Web apps <span>$browser_n</span></button>
+      </div>
+    <section class="shelf" data-group="windows">
+      <div class="shelf__head">
+        <h2>Windows section</h2>
+        <p>Small apps, each for one annoyance.</p>
+      </div>
+      <ul class="shelf__items">
 $windows
-    </ul>
+      </ul>
+    </section>
 
-    <h2>Chrome extensions</h2>
-    <ul class="project-list">
+    <section class="shelf" data-group="extensions">
+      <div class="shelf__head">
+        <h2>Chrome extensions</h2>
+        <p>Little helpers for the browser you already use.</p>
+      </div>
+      <ul class="shelf__items">
 $extensions
-    </ul>
+      </ul>
+    </section>
 
-    <h2>In the browser</h2>
-    <ul class="project-list">
+    <section class="shelf" data-group="browser">
+      <div class="shelf__head">
+        <h2>Browser web apps</h2>
+        <p>Web tools and pages. Nothing to install.</p>
+      </div>
+      <ul class="shelf__items">
 $browser
-    </ul>
+      </ul>
+    </section>
+    </div>
 
     <p class="muted more-link">More experiments live on <a href="https://github.com/mogdho">my GitHub profile</a>.</p>

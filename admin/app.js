@@ -488,7 +488,7 @@ function renderProjects() {
   const panel = $('panel-projects');
   panel.replaceChildren(
     el('h1', { text: 'Projects' }),
-    el('p', { class: 'panel-intro', text: `Tick “Show on home page” for exactly ${FEATURED_COUNT} projects.` }),
+    el('p', { class: 'panel-intro', text: `The home page shows every project. Tick “Show first on home page” for exactly ${FEATURED_COUNT} of them.` }),
     el('p', { class: 'field__error', 'data-error-for': 'projects', role: 'alert' }),
   );
   const featuredCount = state.projects.filter((p) => p.featured).length;
@@ -513,8 +513,8 @@ function renderProjects() {
       field({ label: 'Short version for the home page (optional)', value: p.home_blurb, field: `${f}.home_blurb`, required: false, onInput: (v) => { p.home_blurb = v; } }),
       el('div', { class: 'entry__row' },
         field({ label: 'Language', value: p.language, field: `${f}.language`, onInput: (v) => { p.language = v; } }),
-        field({ label: 'Section', value: p.group, field: `${f}.group`, options: [['windows', 'Windows, made calmer'], ['extensions', 'Chrome extensions'], ['browser', 'In the browser']], onInput: (v) => { p.group = v; } })),
-      el('label', { class: 'field--check', for: `feat${i}` }, box, 'Show on home page'));
+        field({ label: 'Section', value: p.group, field: `${f}.group`, options: [['windows', 'Windows section'], ['extensions', 'Chrome extensions'], ['browser', 'Browser web apps']], onInput: (v) => { p.group = v; } })),
+      el('label', { class: 'field--check', for: `feat${i}` }, box, 'Show first on home page'));
   })));
   panel.append(el('button', { type: 'button', class: 'button', onclick: () => {
     state.projects.push({ name: '', url: 'https://github.com/mogdho/', description: '', home_blurb: '', language: '', group: 'windows', featured: false });

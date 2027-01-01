@@ -112,8 +112,7 @@ All three are free fonts served from `fonts/`, not from Google.
 - **Button**: Amber Red block, white bold label, 4 px corners, at least 44 px tall. One style
   everywhere: on paper, on the cover, in the footer, in the popup and on cards.
 - **Theme toggle**: a pill with an icon and a word ("Dark" with a moon, "Light" with a sun), in the cover's text colour. At the end of the menu on wide screens; beside the name at the top right below 48 rem, where the menu takes its own row.
-- **Photo print**: light card, soft shadow, tilted between −1.2° and +1.4°, with a blue stamp of
-  the place and date.
+- **Photo tile**: 4:5, three in a row with a 3 to 4 px gap, nothing written on it; opens whole on a dark backdrop.
 - **Skill stamp**: round double ring, pressed slightly crooked, holding a single-colour icon.
 - **Steps**: numbered rings in `--stamp`; a note box has a 3 px `--stamp` left edge.
 - **Ask your AI box, popup, tool card**: prints (light in both themes) with a red button.
@@ -132,7 +131,7 @@ Changing `DESIGN` in `scripts/post_images.py` remakes every blog cover.
 
 ## Motion
 
-Kept small: prints fade in once as you scroll, the popup slides in, and nothing moves for visitors
+Kept small: the popup slides in, and nothing moves for visitors
 who ask for reduced motion.
 
 ## Voice

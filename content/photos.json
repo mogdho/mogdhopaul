@@ -10,7 +10,8 @@
     "focus": {
       "x": 50,
       "y": 100
-    }
+    },
+    "first_on_home": true
   },
   {
     "id": "2024-05-21-alutila",
@@ -67,6 +68,19 @@
     "focus": {
       "x": 50,
       "y": 44
+    }
+  },
+  {
+    "id": "2025-05-21-paris-2",
+    "place": "Paris, France",
+    "date": "2025-05-21",
+    "src": "/photos/img/2025-05-21-paris-2-1084.webp",
+    "thumb": "/photos/img/2025-05-21-paris-2-600.webp",
+    "width": 1084,
+    "height": 957,
+    "focus": {
+      "x": 50,
+      "y": 35
     }
   },
   {

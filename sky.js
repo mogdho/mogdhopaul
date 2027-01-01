@@ -1,6 +1,6 @@
 /* Live sky in the blue cover: ray-marched clouds, lit by the sun or the moon.
    This file runs twice: in the head of the page, and as a worker that does all the drawing, so the page
-   never waits for the graphics chip. skyStart() runs just after the cover. Without WebGL the plain blue stays. */
+   never waits for the graphics chip. It loads with defer, so the cover is there when it runs. Without WebGL the plain blue stays. */
 (function () {
   var FRAG = `precision highp float;
 uniform vec2 R; uniform float T, D, S; uniform vec4 M, B; uniform sampler2D N; // M: sun or moon x, y, size; B: the text block, left, right, bottom, and the bottom of the menu; S: canvas px per css px
@@ -166,7 +166,7 @@ void main(){
     } catch (e) { here(); }
   } else here();
 
-  window.skyStart = function () {
+  function start() {
     cover = document.querySelector('.cover');
     if (!cover) return;
     cover.prepend(cv);
@@ -183,7 +183,7 @@ void main(){
     new IntersectionObserver(function (e) { if (e[0].isIntersecting !== seen) { seen = !seen; update(); } }).observe(cover);
     document.addEventListener('visibilitychange', update); still.addEventListener('change', update);
     new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  };
+  }
 
   // the text under the menu as one block: left, right, bottom, and the bottom of the menu
   function block(cover, r) {
@@ -209,4 +209,7 @@ void main(){
     var x = mix(r.width * side, Math.max(r.width * .88, edge + Math.min(67, room / 2)), out), y = menu + 33;
     return [x, mix(y, r.height * .46, down), mix(.62, 1, down), 0];
   }
+
+  // after the first paint, so measuring the page never holds it back
+  requestAnimationFrame(function () { setTimeout(start, 0); });
 })();

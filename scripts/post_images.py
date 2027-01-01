@@ -21,12 +21,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DESIGN = "glass-dark-2"  # change this to remake every card after a design change
-TOPIC_LABEL = {"windows": "Windows", "chrome": "Chrome", "money": "Money", "other": "Life"}
+TOPIC_LABEL = {"windows": "Windows", "chrome": "Chrome", "money": "Money", "automation": "Automation", "seo": "SEO", "other": "Life"}
 # the site's blues glowing through a near-black background, placed a little differently per topic
 GLOWS = {
     "windows": ["#0099ff", "#0a3a66", "#4db8ff"],
     "chrome": ["#0a3a66", "#0070c9", "#4db8ff"],
     "money": ["#0070c9", "#0099ff", "#b5cce2"],
+    "automation": ["#0070c9", "#0a3a66", "#4db8ff"],
+    "seo": ["#0099ff", "#0070c9", "#0a3a66"],
     "other": ["#4db8ff", "#0a3a66", "#0070c9"],
 }
 SIZE, THUMB = (1200, 630), (480, 252)

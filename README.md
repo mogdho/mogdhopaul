@@ -25,7 +25,7 @@ designed like a passport notebook: a sky-blue cover, cloudy-white visa paper, bl
 ## Design
 
 The whole site borrows from one object, a passport. The header and footer are the **cover**, the
-page behind the content is the **visa paper**, photos are **prints** with a stamped place and date,
+page behind the content is the **visa paper**, photos are plain **tiles**, three in a row,
 and the footer ends with a real **passport code line**.
 
 ### Colour palette
@@ -76,11 +76,11 @@ Sizes that say "52–96 px" grow smoothly with the screen width.
 
 ### Details
 
-- **Photos** are paper prints with a soft shadow, each tilted a little (−1.2° to +1.4°), and a blue stamp with the place and date.
+- **Photos** sit side by side in a 4:5 grid, three in a row, with nothing written on them; tapping one opens it whole.
 - **Skills** are round double-ring entry stamps, pressed slightly crooked, holding single-colour icons.
 - **Profile photo** sits on the cover like a passport photo, tilted −1.5°.
 - **Logo** is “MP” in Share Tech Mono, cloudy white on sky blue, with an amber-red underline.
-- **Motion** is kept small: prints fade in as you scroll, and nothing moves for visitors who ask for reduced motion.
+- **Motion** is kept small: a few small loops (skill logos, the photo arrows on phones), and nothing moves for visitors who ask for reduced motion.
 
 <br>
 
@@ -97,7 +97,7 @@ flowchart LR
 
 - **Content** lives in four files: `content/site.json` (text, links, skills), `content/projects.json`, `content/photos.json` and `content/posts.json` (blog articles).
 - **The admin** (`/admin/`) edits them in the browser and saves straight to this repository with a GitHub key. Photos are resized and stripped of location data on the device before upload. See the [admin guide](docs/admin-guide.md).
-- **The build** (`scripts/build_site.py`) turns content and `templates/` into the pages: home, about, projects, photos, the blog and its articles, the currency converter and one page per tool (AlwaysNumLock, NN-tab, How Many Times and the rest; listed in `TOOLS` in the build script). Links to files that change carry a content hash (`style.css?v=…`), so the hosting cache never serves an old copy.
+- **The build** (`scripts/build_site.py`) turns content and `templates/` into the pages: home, about, projects, photos, the blog and its articles, the currency converter and one page per tool (AlwaysNumLock, NN-tab, How Many Times and the rest; listed in `TOOLS` in the build script). Links to files that change carry a content hash (`style.css?v=…`), so the hosting cache never serves an old copy. Edit `style.css`; the build writes `style.min.css`, the smaller copy that the pages load. `scripts/photo_sizes.py` adds 450 and 800 pixel copies of new travel photos. The photo marked `"first_on_home": true` in `content/photos.json` always opens the home page's carousel.
 - **Blog images** (`scripts/post_images.py`) draw each post's cover card with headless Chrome, only for new or renamed posts; the online build runs it before building the pages.
 - **The tests** check content rules, page structure, SEO basics and style rules before anything goes live.
 

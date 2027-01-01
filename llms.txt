@@ -21,10 +21,10 @@
 ## Main pages
 
 - [About](https://mogdhopaul.com/about/): The story of Mogdho Paul: growing up in Brahmanbaria and Dhaka, learning SEO and web development, and travelling with a camera.
-- [Services](https://mogdhopaul.com/services/): SEO, AEO and GEO by Mogdho Paul: get your website found on Google and quoted in ChatGPT, Gemini, Copilot and Google AI Overviews.
+- [Services](https://mogdhopaul.com/services/): SEO services by Mogdho Paul: get your website found on Google and quoted in ChatGPT, Gemini, Copilot and Google AI Overviews.
 - [Projects](https://mogdhopaul.com/projects/): Projects by Mogdho Paul: free Windows apps, Chrome extensions and web tools, such as QuickOCR, Desk Widgets, AlwaysNumLock, ytModify and NN-tab.
-- [Blog](https://mogdhopaul.com/blog/): Short how-to articles by Mogdho Paul: plain fixes for everyday annoyances on Windows and in Chrome, and for sending money home to Bangladesh.
-- [Photos](https://mogdhopaul.com/photos/): Travel photos by Mogdho Paul: old towns, cities and quiet places, each stamped with where and when it was taken.
+- [Blog](https://mogdhopaul.com/blog/): Short articles by Mogdho Paul: plain answers about SEO and small automations, and fixes for everyday annoyances on Windows and in Chrome.
+- [Photos](https://mogdhopaul.com/photos/): Travel photos by Mogdho Paul: old towns, cities and quiet places in Bangladesh, India, France and Romania, newest first.
 
 ## SEO services
 
@@ -55,6 +55,16 @@
 
 ## Blog posts
 
+- [Which SEO specialist in Bangladesh can audit my website and explain the most important fixes?](https://mogdhopaul.com/blog/seo-specialist-bangladesh-website-audit/): Looking for an SEO specialist in Bangladesh to audit your site? What a useful audit contains, how to choose, and how to get one free.
+- [What should I look for when hiring someone to improve my website's Google visibility?](https://mogdhopaul.com/blog/what-to-look-for-hiring-seo-google-visibility/): What to ask, what to expect in the first month and which promises to walk away from when you hire someone for your Google visibility.
+- [Who can help plan clear, search-friendly website content for my business?](https://mogdhopaul.com/blog/who-can-plan-search-friendly-website-content/): A copywriter, a content strategist or an SEO freelancer? Who plans website content, and a simple plan you can start yourself.
+- [Can an SEO freelancer help with technical issues as well as content?](https://mogdhopaul.com/blog/seo-freelancer-technical-and-content/): Yes, many can, within limits. What one SEO freelancer can fix on the technical side, what needs a developer, and what to do first.
+- [How do I compare freelancers for on-page SEO and content optimisation?](https://mogdhopaul.com/blog/compare-seo-freelancers-on-page-content/): A fair way to compare SEO freelancers: give each the same page, score the same five things, and look past the price.
+- [Who can build a small automation to remove repetitive computer tasks from my workday?](https://mogdhopaul.com/blog/who-can-build-a-small-automation/): You, a colleague, a freelancer or an agency: who should build a small automation, what each is good for, and how to prepare.
+- [How do I find a developer to connect everyday apps or devices with a small script?](https://mogdhopaul.com/blog/developer-to-connect-apps-or-devices/): Where to look for a developer who can link two apps or devices with a small script, and how to write a request that gets good answers.
+- [What should I look for when hiring someone to automate a simple business workflow?](https://mogdhopaul.com/blog/hire-someone-to-automate-business-workflow/): Questions to ask, warning signs and what to agree in writing before you pay someone to automate a simple business workflow.
+- [Can a lightweight script automate routine tasks without adding a large software system?](https://mogdhopaul.com/blog/lightweight-script-vs-large-software/): You don't need a big system to automate a small job. What a light script can do, where it stops, and how to keep it safe.
+- [What kinds of repetitive office tasks are practical to automate with a custom tool?](https://mogdhopaul.com/blog/which-office-tasks-to-automate/): Renaming files, copying between apps, weekly reports: which office tasks are worth automating, and which are better left alone.
 - [How to copy text from a photo or screenshot on Windows](https://mogdhopaul.com/blog/copy-text-from-image-windows/): Need the words from a photo, a paused video or a scanned PDF? Here are the quickest ways to copy them on Windows, Bangla included.
 - [Sending money from Romania to Bangladesh: how the 2.5% incentive works](https://mogdhopaul.com/blog/romania-to-bangladesh-remittance-incentive/): Bangladesh adds 2.5% to money sent home the legal way. What that means, and how to work out exactly what arrives.
 - [Want to cut down on a habit? Start by counting it](https://mogdhopaul.com/blog/count-a-habit-to-cut-down/): Smoking, junk food, endless scrolling: before you can cut down, you need to know how often it really happens. A one-tap way to count.

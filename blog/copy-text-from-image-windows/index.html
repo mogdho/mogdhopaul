@@ -31,16 +31,32 @@
   <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=c287c76431">
-  <script src="/script.js?v=af6c04f9e9"></script>
+  <link rel="stylesheet" href="/style.min.css?v=3b40bb8376">
+  <script>
+    // before the first paint: JavaScript is on, and the dark theme if the reader chose it (script.js does the rest)
+    (function (r) {
+      r.classList.add('js');
+      try { if (localStorage.getItem('mp-theme') === 'dark') r.setAttribute('data-theme', 'dark'); } catch (e) {}
+    })(document.documentElement);
+  </script>
+  <script defer src="/script.js?v=fff49deada"></script>
+  <script defer src="/sky.js?v=fb6c9d2df5"></script>
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-LDY4Z5D7MW');
+    // Google Analytics comes after the page itself, so it never slows the page down; the visit is still counted
+    addEventListener('load', function () {
+      setTimeout(function () {
+        var s = document.createElement('script');
+        s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-LDY4Z5D7MW';
+        document.head.appendChild(s);
+      }, 0);
+    });
   </script>
+  <script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/admin/*"}}, {"not": {"selector_matches": "[download]"}}]}, "eagerness": "moderate"}]}</script>
 
   <script type="application/ld+json">
   {
@@ -100,7 +116,6 @@
     ]
   }
   </script>
-  <script src="/sky.js?v=0f53bbe816"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -145,64 +160,94 @@
       </div>
     </div>
   </div>
-  <script>window.skyStart&&skyStart()</script>
 
   <main id="main" class="page">
-    <article class="article">
-      <figure class="post-cover"><img src="/blog/copy-text-from-image-windows/og.jpg?v=b3425cf986" alt="How to copy text from a photo or screenshot on Windows, by Mogdho Paul" width="1200" height="630" fetchpriority="high"></figure>
-      <div class="answer"><p class="answer__label">Short answer</p>
-      <p>On Windows 11, Snipping Tool can copy text from a screenshot with Text actions, and Microsoft PowerToys adds a Text Extractor for any part of the screen. For photos, videos and Bangla text, a free app like QuickOCR copies it with a double-tap of Right Alt.</p></div>
-      <p>You've got a photo of a poster, a screenshot of a booking or a paused video with the exact words you need. You can see the text, but you can't select it, so you end up typing it out letter by letter. There are faster ways.</p>
-      <h2 id="what-windows-can-already-do">What Windows can already do</h2>
-      <ul>
-      <li><strong>Snipping Tool</strong> (Windows 11): take a screenshot with <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>, open it in Snipping Tool and click <strong>Text actions</strong>. You can then select the words or click <strong>Copy all text</strong>. It's built in, but it's a few clicks every time.</li>
-      <li><strong>PowerToys Text Extractor</strong>: Microsoft's free PowerToys adds a shortcut, <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd>, that lets you draw a box anywhere on the screen and copies the text inside it. It reads English and other languages Windows supports well.</li>
-      <li><strong>Google Lens in Chrome</strong>: right-click a picture on a website and choose <strong>Search image with Google Lens</strong>, then pick <strong>Text</strong>. Handy for images online, less so for photos on your PC.</li>
-      </ul>
-      <p>These work fine for clean English text. They struggle with blurry photos, handwriting-style fonts and languages like Bangla, where most built-in readers return a jumble of letters.</p>
-      <aside class="toolcard" aria-label="The tool for this">
-        <div><p class="toolcard__kicker">The one-click fix · Windows app</p>
-        <p class="toolcard__name">QuickOCR</p>
-        <p>Copy text from any photo, video or app, even in Bangla.</p></div>
-        <a class="button" href="/quickocr/">Get QuickOCR</a>
-      </aside>
-      <h2 id="copy-text-from-a-photo-step-by-step">Copy text from a photo, step by step</h2>
-      <ol>
-      <li>Open the photo, video or PDF so the text is on your screen. Pause the video on the right frame.</li>
-      <li>Zoom in if the text is small. Bigger text is read more accurately by every tool.</li>
-      <li>Use one of the tools above, or the easy way below, and draw a tight box around just the words you want.</li>
-      <li>Paste with <kbd>Ctrl</kbd> + <kbd>V</kbd> and check numbers and names before you send them on.</li>
-      </ol>
-      <h2 id="text-you-normally-can-t-copy">Text you normally can't copy</h2>
-      <p>A few places where this saves the most time:</p>
-      <ul>
-      <li>A phone number or address in a photo someone sent on WhatsApp.</li>
-      <li>A recipe, a slide or subtitles in a paused YouTube video.</li>
-      <li>A scanned PDF where nothing can be selected.</li>
-      <li>An error message on screen that you want to search for.</li>
-      </ul>
-      <h2 id="the-easy-way-double-tap-right-alt">The easy way: double-tap Right Alt</h2>
-      <p>I wanted this to take one second, so I made <a href="/quickocr/">QuickOCR</a>, a free little Windows app. Tap <kbd>Right Alt</kbd> twice, drag over any text on your screen, and it's copied. It reads photos, videos, PDFs and apps, in Bangla, English, Hindi and more, because it uses Google Gemini to read the text.</p>
-      <ol>
-      <li>Download <a href="/quickocr/">QuickOCR</a> and double-click the file. There's nothing to install.</li>
-      <li>The first time, it helps you get a <strong>free Gemini key</strong> in about a minute: click <strong>Open AI Studio</strong>, then <strong>Create API key</strong>, then <strong>Test</strong> and <strong>Save</strong>.</li>
-      <li>Double-tap <kbd>Right Alt</kbd>, drag a box, and paste.</li>
-      </ol>
-      <p>Right Alt keeps working as normal; only a quick double-tap starts a scan. One honest note: only the box you drag is sent to Google, but on the free plan Google may use it to improve its products, so don't scan passwords or bank details.</p>
-    </article>
+    <div class="post-layout">
+      <nav class="contents" aria-labelledby="contents-title">
+        <p id="contents-title">On this page</p>
+        <ol><li><a href="#what-windows-can-already-do">What Windows can already do</a></li><li><a href="#copy-text-from-a-photo-step-by-step">Copy text from a photo, step by step</a></li><li><a href="#text-you-normally-can-t-copy">Text you normally can't copy</a></li><li><a href="#the-easy-way-double-tap-right-alt">The easy way: double-tap Right Alt</a></li></ol>
+      </nav>      <article class="article">
+        <figure class="post-cover"><img src="/blog/copy-text-from-image-windows/og.jpg?v=b3425cf986" alt="How to copy text from a photo or screenshot on Windows, by Mogdho Paul" width="1200" height="630" fetchpriority="high"></figure>
+        <div class="answer"><p class="answer__label">Short answer</p>
+        <p>On Windows 11, Snipping Tool can copy text from a screenshot with Text actions, and Microsoft PowerToys adds a Text Extractor for any part of the screen. For photos, videos and Bangla text, a free app like QuickOCR copies it with a double-tap of Right Alt.</p></div>
+        <p>You've got a photo of a poster, a screenshot of a booking or a paused video with the exact words you need. You can see the text, but you can't select it, so you end up typing it out letter by letter. There are faster ways.</p>
+        <h2 id="what-windows-can-already-do">What Windows can already do</h2>
+        <ul>
+        <li><strong>Snipping Tool</strong> (Windows 11): take a screenshot with <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>, open it in Snipping Tool and click <strong>Text actions</strong>. You can then select the words or click <strong>Copy all text</strong>. It's built in, but it's a few clicks every time.</li>
+        <li><strong>PowerToys Text Extractor</strong>: Microsoft's free PowerToys adds a shortcut, <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd>, that lets you draw a box anywhere on the screen and copies the text inside it. It reads English and other languages Windows supports well.</li>
+        <li><strong>Google Lens in Chrome</strong>: right-click a picture on a website and choose <strong>Search image with Google Lens</strong>, then pick <strong>Text</strong>. Handy for images online, less so for photos on your PC.</li>
+        </ul>
+        <p>These work fine for clean English text. They struggle with blurry photos, handwriting-style fonts and languages like Bangla, where most built-in readers return a jumble of letters.</p>
+        <aside class="toolcard" aria-label="The tool for this">
+          <div><p class="toolcard__kicker">The one-click fix · Windows app</p>
+          <p class="toolcard__name">QuickOCR</p>
+          <p>Copy text from any photo, video or app, even in Bangla.</p></div>
+          <a class="button" href="/quickocr/">Get QuickOCR</a>
+        </aside>
+        <h2 id="copy-text-from-a-photo-step-by-step">Copy text from a photo, step by step</h2>
+        <ol>
+        <li>Open the photo, video or PDF so the text is on your screen. Pause the video on the right frame.</li>
+        <li>Zoom in if the text is small. Bigger text is read more accurately by every tool.</li>
+        <li>Use one of the tools above, or the easy way below, and draw a tight box around just the words you want.</li>
+        <li>Paste with <kbd>Ctrl</kbd> + <kbd>V</kbd> and check numbers and names before you send them on.</li>
+        </ol>
+        <h2 id="text-you-normally-can-t-copy">Text you normally can't copy</h2>
+        <p>A few places where this saves the most time:</p>
+        <ul>
+        <li>A phone number or address in a photo someone sent on WhatsApp.</li>
+        <li>A recipe, a slide or subtitles in a paused YouTube video.</li>
+        <li>A scanned PDF where nothing can be selected.</li>
+        <li>An error message on screen that you want to search for.</li>
+        </ul>
+        <h2 id="the-easy-way-double-tap-right-alt">The easy way: double-tap Right Alt</h2>
+        <p>I wanted this to take one second, so I made <a href="/quickocr/">QuickOCR</a>, a free little Windows app. Tap <kbd>Right Alt</kbd> twice, drag over any text on your screen, and it's copied. It reads photos, videos, PDFs and apps, in Bangla, English, Hindi and more, because it uses Google Gemini to read the text.</p>
+        <ol>
+        <li>Download <a href="/quickocr/">QuickOCR</a> and double-click the file. There's nothing to install.</li>
+        <li>The first time, it helps you get a <strong>free Gemini key</strong> in about a minute: click <strong>Open AI Studio</strong>, then <strong>Create API key</strong>, then <strong>Test</strong> and <strong>Save</strong>.</li>
+        <li>Double-tap <kbd>Right Alt</kbd>, drag a box, and paste.</li>
+        </ol>
+        <p>Right Alt keeps working as normal; only a quick double-tap starts a scan. One honest note: only the box you drag is sent to Google, but on the free plan Google may use it to improve its products, so don't scan passwords or bank details.</p>
+        <aside class="author" aria-label="About the author">
+          <img src="/mogdhopaul.webp?v=4b581d46f6" alt="Mogdho Paul" width="72" height="72" loading="lazy" decoding="async">
+          <p><b>Written by Mogdho Paul</b>, a developer and SEO specialist from Bangladesh who builds small web tools and automations. <a href="/about/">About me</a>, <a href="/projects/">my tools</a> and <a href="/services/">my SEO services</a>.</p>
+        </aside>
+      </article>
+    </div>
 
-    <section aria-labelledby="more-posts-title" class="more-posts">
+    <section aria-labelledby="more-posts-title">
       <h2 id="more-posts-title">More from the blog</h2>
-      <ul>
-        <li><a href="/blog/romania-to-bangladesh-remittance-incentive/">Sending money from Romania to Bangladesh: how the 2.5% incentive works</a></li>
-        <li><a href="/blog/count-a-habit-to-cut-down/">Want to cut down on a habit? Start by counting it</a></li>
-        <li><a href="/blog/youtube-picture-in-picture-switch-tabs/">How to keep YouTube playing in a small window when you switch tabs</a></li>
+      <ul class="posts posts--few">
+        <li class="post" data-topic="windows">
+          <img class="post__thumb" src="/blog/copilot-key-open-gemini-chatgpt/thumb.webp?v=a41e5e495b" alt="How to make the Copilot key open Gemini (or ChatGPT) instead" aria-hidden="true" width="480" height="252" loading="lazy" decoding="async">
+          <div class="post__text">
+            <p class="post__meta"><span class="post__topic">Windows</span><time datetime="2026-10-23">23 Oct 2026</time><span>2 min read</span></p>
+            <h3><a href="/blog/copilot-key-open-gemini-chatgpt/">How to make the Copilot key open Gemini (or ChatGPT) instead</a></h3>
+            <span class="post__go card-button" aria-hidden="true">Read it<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </li>
+        <li class="post" data-topic="windows">
+          <img class="post__thumb" src="/blog/caps-lock-copy-paste-windows/thumb.webp?v=ad030f56d2" alt="How to use Caps Lock as copy and paste on Windows" aria-hidden="true" width="480" height="252" loading="lazy" decoding="async">
+          <div class="post__text">
+            <p class="post__meta"><span class="post__topic">Windows</span><time datetime="2026-10-22">22 Oct 2026</time><span>2 min read</span></p>
+            <h3><a href="/blog/caps-lock-copy-paste-windows/">How to use Caps Lock as copy and paste on Windows</a></h3>
+            <span class="post__go card-button" aria-hidden="true">Read it<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </li>
+        <li class="post" data-topic="windows">
+          <img class="post__thumb" src="/blog/num-lock-turns-off-after-sleep-windows/thumb.webp?v=074607fe05" alt="Why Num Lock turns off after sleep in Windows 11, and how to keep it on" aria-hidden="true" width="480" height="252" loading="lazy" decoding="async">
+          <div class="post__text">
+            <p class="post__meta"><span class="post__topic">Windows</span><time datetime="2026-10-20">20 Oct 2026</time><span>3 min read</span></p>
+            <h3><a href="/blog/num-lock-turns-off-after-sleep-windows/">Why Num Lock turns off after sleep in Windows 11, and how to keep it on</a></h3>
+            <span class="post__go card-button" aria-hidden="true">Read it<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </div>
+        </li>
       </ul>
     </section>
     <p class="muted more-link"><a href="/blog/">All articles</a></p>
   </main>
 
   <footer class="site-footer">
+    <canvas class="site-footer__cells" data-src="/cells.js?v=ae4aa982ff" aria-hidden="true"></canvas>
     <div class="page">
       <div class="newsletter">
         <div>
@@ -223,17 +268,18 @@
       <h2>Find me</h2>
       <p>The quickest way to reach me is <a href="https://wa.me/+8801998955221">WhatsApp</a>. You can also <a href="mailto:mogdhapal@gmail.com">email me</a>.</p>
       <ul class="profile-links">
-        <li><a href="https://www.facebook.com/mogdhopaul" rel="me">Facebook</a></li>
-        <li><a href="https://www.instagram.com/mogdhopaul/" rel="me">Instagram</a></li>
-        <li><a href="https://www.linkedin.com/in/mogdho-paul/" rel="me">LinkedIn</a></li>
-        <li><a href="https://github.com/mogdho" rel="me">GitHub</a></li>
-        <li><a href="https://www.youtube.com/@mogdhoPAUL" rel="me">YouTube</a></li>
-        <li><a href="https://t.me/MOGdhA" rel="me">Telegram</a></li>
-        <li><a href="https://maggy2minutes.wordpress.com/" rel="me">Blog</a></li>
+        <li><a href="https://www.facebook.com/mogdhopaul" rel="me"><span class="social-logo"><img src="/social-icons/facebook.com.svg?v=dfe8207768" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Facebook</a></li>
+        <li><a href="https://www.instagram.com/mogdhopaul/" rel="me"><span class="social-logo"><img src="/social-icons/instagram.com.svg?v=2343a751a2" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Instagram</a></li>
+        <li><a href="https://www.linkedin.com/in/mogdho-paul/" rel="me"><span class="social-logo"><img src="/social-icons/linkedin.com.svg?v=76e480fe17" alt="" width="40" height="40" loading="lazy" decoding="async"></span>LinkedIn</a></li>
+        <li><a href="https://github.com/mogdho" rel="me"><span class="social-logo"><img src="/social-icons/github.com.svg?v=d4864ea5f8" alt="" width="40" height="40" loading="lazy" decoding="async"></span>GitHub</a></li>
+        <li><a href="https://www.youtube.com/@mogdhoPAUL" rel="me"><span class="social-logo"><img src="/social-icons/youtube.com.svg?v=368ac210e2" alt="" width="40" height="40" loading="lazy" decoding="async"></span>YouTube</a></li>
+        <li><a href="https://t.me/MOGdhA" rel="me"><span class="social-logo"><img src="/social-icons/t.me.svg?v=a7af2f7f74" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Telegram</a></li>
+        <li><a href="https://maggy2minutes.wordpress.com/" rel="me"><span class="social-logo"><img src="/social-icons/wordpress.com.svg?v=775b06bd5b" alt="" width="40" height="40" loading="lazy" decoding="async"></span>Blog</a></li>
       </ul>
       <p class="mrz" aria-hidden="true">P&lt;BGDPAUL&lt;&lt;MOGDHO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
       <p class="copyright">© 2026 Mogdho Paul</p>
     </div>
+    <a class="to-top" href="#" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
   </footer>
 
   <dialog class="nl-popup" aria-labelledby="nlp-title" data-newsletter-popup>

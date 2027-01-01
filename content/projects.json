@@ -3,7 +3,7 @@
     "name": "ytModify",
     "url": "https://github.com/mogdho/ytModify-extension",
     "description": "Makes YouTube nicer to watch: a soft glow around the video, auto pop-out when you switch tabs, the quality you want for each view and a bigger player.",
-    "home_blurb": "",
+    "home_blurb": "A soft glow around the video, auto pop-out and a bigger player for YouTube.",
     "language": "JavaScript",
     "group": "extensions",
     "featured": true
@@ -12,7 +12,7 @@
     "name": "QuickOCR",
     "url": "https://github.com/mogdho/QuickOCR",
     "description": "Copies text from anything on your screen, such as photos, videos, PDFs and apps, in any language, including Bangla. Double-tap Right Alt and drag over it.",
-    "home_blurb": "",
+    "home_blurb": "Copies text from anything on your screen, in any language, including Bangla.",
     "language": "AutoHotkey",
     "group": "windows",
     "featured": false
@@ -21,7 +21,7 @@
     "name": "Desk Widgets",
     "url": "https://github.com/mogdho/deskwidget",
     "description": "Light, good-looking widgets for the Windows desktop: clocks, a calendar, weather, world times, a Wi-Fi, Bluetooth and sound panel, a photo and a daily quote.",
-    "home_blurb": "",
+    "home_blurb": "Light, good-looking clocks, weather, a calendar and more for the Windows desktop.",
     "language": "C#",
     "group": "windows",
     "featured": true
@@ -30,7 +30,7 @@
     "name": "NN-tab",
     "url": "https://github.com/mogdho/NN-tab",
     "description": "A very minimal new tab page for Chrome, for people who want a quiet screen when they open a tab.",
-    "home_blurb": "",
+    "home_blurb": "A very minimal new tab page for Chrome, for a quiet screen.",
     "language": "JavaScript",
     "group": "extensions",
     "featured": true
@@ -75,7 +75,7 @@
     "name": "remit-bd (discontinued)",
     "url": "https://github.com/mogdho/remit-bd",
     "description": "A calculator for sending money home: converts Romanian leu to Bangladeshi taka at current rates and adds Bangladesh's 2.5% government remittance incentive.",
-    "home_blurb": "",
+    "home_blurb": "Worked out how much taka a Romanian leu transfer becomes, with the 2.5% incentive.",
     "language": "HTML",
     "group": "browser",
     "featured": false
@@ -93,7 +93,7 @@
     "name": "video-showcase-paul",
     "url": "https://github.com/mogdho/video-showcase-paul",
     "description": "The code behind my [video editing showcase](https://video-showcase.mogdhopaul.com/), a single-page portfolio for my edits.",
-    "home_blurb": "",
+    "home_blurb": "The code behind my video editing showcase, a single-page portfolio.",
     "language": "TypeScript",
     "group": "browser",
     "featured": false

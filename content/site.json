@@ -44,7 +44,49 @@
     "sections": [
       {
         "heading": "Where I'm from",
-        "text": "I'm Mogdho Paul, and I'm from Bangladesh. I was born in Brahmanbaria, a small town on the east side of the country, and went to Annada Government High School there before moving to Dhaka. In Dhaka I studied at Government Laboratory High School in Dhanmondi, then at Birshrestha Munshi Abdur Rouf Public College, and later at the University of Chittagong.\n\nGrowing up between a small town and a huge city shaped me more than I expected. Dhaka has almost everything you could want, but it doesn't leave much room to just wander outside and play. I spent a lot of my childhood indoors, and I think that's part of why I grew up an introvert. I'm not good with big gatherings. I'm much happier somewhere quiet, ideally close to trees, water and open sky.\n\nStudying abroad later took me to Europe, and that is where the camera came out. Walking through old towns, standing under the Eiffel Tower, watching snow settle on a winter street: those moments are most of what you'll find on my [photos page](/photos/)."
+        "text": "I'm Mogdho Paul, and I'm from Bangladesh. I was born in Brahmanbaria, a small town on the east side of the country, and went to Annada Government High School there before moving to Dhaka. In Dhaka I studied at Government Laboratory High School in Dhanmondi, then at Birshrestha Munshi Abdur Rouf Public College, and later at the University of Chittagong.\n\nBrahmanbaria, for me, is open fields, the Titas river and, every so often, a mela: a local fair where somebody hands you an air gun and you do your best to look like you know what you're doing.\n\nGrowing up between a small town and a huge city shaped me more than I expected. Dhaka has almost everything you could want, but it doesn't leave much room to just wander outside and play. I spent a lot of my childhood indoors, and I think that's part of why I grew up an introvert. I'm not good with big gatherings. I'm much happier somewhere quiet, ideally close to trees, water and open sky.\n\nDhaka also taught me patience, mostly from inside a bus that wasn't moving. But get through the traffic and there are places like Ahsan Manzil, the Pink Palace, where I stood for a photo in 2019.\n\nStudying abroad later took me to Europe, and that is where the camera came out. Walking through old towns, standing under the Eiffel Tower, watching snow settle on a winter street: those moments are most of what you'll find on my [photos page](/photos/).",
+        "photos": [
+          {
+            "after": 1,
+            "file": "mogdho-paul-in-brahmanbaria",
+            "width": 1200,
+            "height": 900,
+            "caption": "Brahmanbaria",
+            "alt": "Mogdho Paul standing in a rice field in Brahmanbaria, Bangladesh"
+          },
+          {
+            "after": 2,
+            "file": "titas-river-brahmanbaria-by-mogdho-paul",
+            "width": 1200,
+            "height": 900,
+            "caption": "The Titas river, Brahmanbaria",
+            "alt": "The Titas river in Brahmanbaria, Bangladesh, photographed by Mogdho Paul"
+          },
+          {
+            "after": 2,
+            "file": "mogdho-paul-at-a-mela-in-brahmanbaria",
+            "width": 900,
+            "height": 1125,
+            "caption": "At a mela in Brahmanbaria",
+            "alt": "Mogdho Paul aiming an air gun at a mela, a local fair, in Brahmanbaria"
+          },
+          {
+            "after": 4,
+            "file": "mogdho-paul-in-a-dhaka-bus-jam",
+            "width": 900,
+            "height": 1125,
+            "caption": "Stuck in a Dhaka bus jam",
+            "alt": "Mogdho Paul on a bus stuck in a Dhaka traffic jam"
+          },
+          {
+            "after": 4,
+            "file": "mogdho-paul-at-ahsan-manzil-dhaka-2019",
+            "width": 900,
+            "height": 1125,
+            "caption": "The Pink Palace, Dhaka, 2019",
+            "alt": "Mogdho Paul in front of Ahsan Manzil, the Pink Palace, in Dhaka in 2019"
+          }
+        ]
       },
       {
         "heading": "How I work",
@@ -52,11 +94,31 @@
       },
       {
         "heading": "What I'm into",
-        "text": "I love learning. My quiet goal is to be the kind of person who can talk for at least two minutes about any topic in the world. That means a lot of documentaries and a lot of YouTube: Johnny Harris, Enayet Chowdhury and Dhruv Rathee are on repeat. At school and college I read constantly, books and PDFs of anything I could find. These days it's more often films, series and documentaries.\n\nMusic for me is Rabindranath Tagore's songs. I sing them too, though only for an audience of one in the bathroom. I watch anime, play games with friends, and enjoy a good Marvel or DC film, and I'll always watch Shah Rukh Khan.\n\nRight now I'm learning Morse code, which is why my name is written in dots and dashes on the home page. I've also tried my hand at calligraphy. Neither is useful in any practical way, and that's exactly why I like them."
+        "text": "I love learning. My quiet goal is to be the kind of person who can talk for at least two minutes about any topic in the world. That means a lot of documentaries and a lot of YouTube: Johnny Harris, Enayet Chowdhury and Dhruv Rathee are on repeat. At school and college I read constantly, books and PDFs of anything I could find. These days it's more often films, series and documentaries.\n\nMusic for me is Rabindranath Tagore's songs. I sing them too, though only for an audience of one in the bathroom. I watch anime, play games with friends, and enjoy a good Marvel or DC film, and I'll always watch Shah Rukh Khan. The photo here is me in Kurama mode, so you can see how seriously I take the anime part.\n\nRight now I'm learning Morse code, which is why my name is written in dots and dashes on the home page. I've also tried my hand at calligraphy. Neither is useful in any practical way, and that's exactly why I like them.",
+        "photos": [
+          {
+            "after": 1,
+            "file": "mogdho-paul-kurama-mode",
+            "width": 806,
+            "height": 1008,
+            "caption": "Kurama mode",
+            "alt": "Mogdho Paul in Kurama mode: a black and white selfie with glowing red fox ears drawn on"
+          }
+        ]
       },
       {
         "heading": "Someday",
-        "text": "I want to do something meaningful for Bangladesh. I'm not sure yet exactly what shape that takes, but technology feels like the right road for it, and I'm learning as much as I can along the way.\n\nAnd one day, far from the noise of the city, I'd like a farmhouse with a hundred acres of land around it, and a slow, simple life to go with it.\n\nIf you'd like to say hello, the links are just below. I also write now and then on my blog, [maggy2minutes](https://maggy2minutes.wordpress.com/)."
+        "text": "I want to do something meaningful for Bangladesh. I'm not sure yet exactly what shape that takes, but technology feels like the right road for it, and I'm learning as much as I can along the way.\n\nAnd one day, far from the noise of the city, I'd like a farmhouse with a hundred acres of land around it, and a slow, simple life to go with it.\n\nIf you'd like to say hello, the links are just below. I also write now and then on my blog, [maggy2minutes](https://maggy2minutes.wordpress.com/).\n\nAnd a story like this should end with the people it started with. This is my family.",
+        "photos": [
+          {
+            "after": 4,
+            "file": "mogdho-paul-family",
+            "width": 1200,
+            "height": 900,
+            "caption": "My family",
+            "alt": "Family photo of Mogdho Paul at the India border gate, with two guards in uniform"
+          }
+        ]
       }
     ]
   },

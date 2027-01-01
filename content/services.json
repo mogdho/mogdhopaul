@@ -4,6 +4,10 @@
     "Remote, worldwide",
     "Plain-language reports"
   ],
+  "intro": {
+    "heading": "What I can do for your website",
+    "text": "I'm Mogdho Paul, an SEO specialist and developer from Bangladesh. I help businesses get found in two places: in Google's search results, and in the answers people get from ChatGPT, Gemini, Copilot and Google's AI Overviews.\n\nPart of the work is in your words: clear pages that answer what your customers ask. Part of it is underneath: indexing, speed, links and structured data. I build websites and tools as well, so I work on both.\n\nIt starts with a free audit. I look at your site, tell you in plain language what's holding it back, and then fix the most important things first. I work remotely, in English, with businesses in any country. I don't promise rankings, because nobody can. I do promise honest work and clear reports."
+  },
   "shift": {
     "heading": "Search has changed",
     "text": "People ask AI now, and the AI picks just a few names. I help yours be one of them."
@@ -12,6 +16,7 @@
     {
       "id": "ai-search",
       "heading": "Get found in AI answers",
+      "summary": "More and more people ask an assistant instead of scrolling through results. To be named in that answer, your business has to be easy to find, easy to understand and described the same way everywhere. I work on this for each assistant separately, because each one finds its sources in its own way.",
       "services": [
         {
           "id": "ai-seo",
@@ -58,6 +63,7 @@
     {
       "id": "site-health",
       "heading": "Find what's holding your site back",
+      "summary": "Before adding anything new, it pays to know what's wrong. I check how Google sees your site and separate the problems that cost you visitors from the ones that only look bad in a report. You get a short list in order, for me or your developer to fix.",
       "services": [
         {
           "id": "website-audit",
@@ -80,6 +86,7 @@
     {
       "id": "speed",
       "heading": "Make it fast",
+      "summary": "People leave slow pages, and Google measures how pages feel to real visitors. Slow sites often come down to a few heavy causes. I find them, fix them and show you the numbers before and after.",
       "services": [
         {
           "id": "page-speed",
@@ -102,6 +109,7 @@
     {
       "id": "pages",
       "heading": "Pages people and AI understand",
+      "summary": "Good pages start with what your customers ask, not with a list of keywords. I find out what they search for, decide which page should answer it, and shape that page so that a person, Google and an AI assistant all get the point in seconds.",
       "services": [
         {
           "id": "keyword-research",
@@ -124,6 +132,7 @@
     {
       "id": "links",
       "heading": "Earn trust",
+      "summary": "Search engines and AI tools trust a business more when other good sites mention it. That takes time, and there's no safe shortcut. I look for sites your customers already read and give them a real reason to link to you.",
       "services": [
         {
           "id": "link-building",
@@ -157,7 +166,7 @@
       "Questions on every tool page, written the way people search",
       "Structured data Google and AI tools can read",
       "A sitemap that lists every page",
-      "Plain, fast pages with no heavy scripts"
+      "A title, a description and internal links on every page"
     ]
   },
   "audit": {

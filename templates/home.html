@@ -3,9 +3,8 @@
         <h2 id="photos-title">Lately, on the road</h2>
         <a href="/photos/">All travel photos</a>
       </div>
-      <div class="photo-strip">
 $photos
-      </div>
+      <script defer src="/carousel.js$carousel_v"></script>
     </section>
 
     <section aria-labelledby="hello">
@@ -23,8 +22,41 @@ $skills
         <h2 id="projects-title">Things I've built</h2>
         <a href="/projects/">All projects</a>
       </div>
-      <ul class="project-list">
+      <div class="tickets" role="group" aria-label="Projects">
+        <ul class="tickets__row">
 $projects
+        </ul>
+        <div class="tickets__arrows">
+          <button class="tickets__arrow" type="button" aria-label="Previous projects" data-by="-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="tickets__arrow" type="button" aria-label="Next projects" data-by="1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="gigs-title">
+      <div class="section-head">
+        <h2 id="gigs-title">My Fiverr gigs</h2>
+        <a href="https://www.fiverr.com/mogdha" target="_blank" rel="noopener">My Fiverr profile<span class="visually-hidden"> (opens in a new tab)</span></a>
+      </div>
+      <ul class="gigs">
+        <li class="gig">
+          <img src="/gigs/chatgpt-ads-setup.webp" srcset="/gigs/chatgpt-ads-setup-400.webp 400w, /gigs/chatgpt-ads-setup.webp 800w" sizes="(min-width: 48rem) 12rem, 32vw" alt="ChatGPT ads setup by Mogdho Paul" width="800" height="481" loading="lazy" decoding="async">
+          <div class="gig__text">
+            <h3><a href="https://www.fiverr.com/mogdha/set-up-your-chatgpt-ads-campaign-with-gdpr-consent-tracking" target="_blank" rel="noopener">Setup &amp; Strategy Consultation<span class="visually-hidden"> (opens in a new tab)</span></a></h3>
+            <p>I will set up your ChatGPT ads campaign with GDPR consent tracking</p>
+          </div>
+          <p class="gig__price">From<span><strong>€25</strong> / project</span></p>
+          <span class="gig__more" aria-hidden="true">More details</span>
+        </li>
+        <li class="gig">
+          <img src="/gigs/ai-visibility-audit.webp" srcset="/gigs/ai-visibility-audit-400.webp 400w, /gigs/ai-visibility-audit.webp 800w" sizes="(min-width: 48rem) 12rem, 32vw" alt="AI visibility audit by Mogdho Paul" width="800" height="481" loading="lazy" decoding="async">
+          <div class="gig__text">
+            <h3><a href="https://www.fiverr.com/mogdha/audit-your-local-business-visibility-in-chatgpt-gemini-and-google-maps" target="_blank" rel="noopener">Generative Engine Optimization<span class="visually-hidden"> (opens in a new tab)</span></a></h3>
+            <p>I will audit your local business visibility in ChatGPT, Gemini and Google Maps</p>
+          </div>
+          <p class="gig__price">From<span><strong>€15</strong> / project</span></p>
+          <span class="gig__more" aria-hidden="true">More details</span>
+        </li>
       </ul>
     </section>
 
