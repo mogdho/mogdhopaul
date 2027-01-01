@@ -16,7 +16,6 @@ PAGES = {
     "capslock-copypaste": ROOT / "capslock-copypaste" / "index.html",
     "copilot2gemini": ROOT / "copilot2gemini" / "index.html",
     "nn-tab": ROOT / "nn-tab" / "index.html",
-    "yt-mini-pip": ROOT / "yt-mini-pip" / "index.html",
     "ytmodify": ROOT / "ytmodify" / "index.html",
     "how-many-time": ROOT / "how-many-time" / "index.html",
     "converter": ROOT / "currency-converter" / "index.html",

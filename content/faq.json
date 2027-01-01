@@ -26,7 +26,7 @@
     },
     {
       "q": "How can I contact or hire Mogdho Paul?",
-      "a": "The quickest way to reach him is [WhatsApp](https://wa.me/+8801998955221). You can also email him, using the link at the bottom of every page. He is building a freelance career around web tools, SEO and video editing."
+      "a": "The quickest way to reach him is [WhatsApp](https://wa.me/+8801998955221). You can also email him, using the link at the bottom of every page. He is building a freelance career around web tools, SEO and video editing, and his [SEO services page](/services/) lists what he offers and has a free audit form."
     },
     {
       "q": "Why is there Morse code on Mogdho Paul's website?",
@@ -184,32 +184,6 @@
       {
         "q": "How do I update or remove NN-tab?",
         "a": "To update, download it again, unzip it into the same NN-tab folder, then click the reload arrow on NN-tab in chrome://extensions. To remove it, click Remove on NN-tab there, then delete the NN-tab folder."
-      }
-    ],
-    "yt-mini-pip": [
-      {
-        "q": "Is yt-mini-PIP still being updated?",
-        "a": "No. yt-mini-PIP is no longer developed. [ytModify](/ytmodify/) does the same pop-out, and adds a soft glow around the video, the quality you want and a bigger player."
-      },
-      {
-        "q": "How do I add yt-mini-PIP to Chrome?",
-        "a": "It isn't in the Chrome Web Store yet, so you add it by hand. Download yt-mini-pip-v1.1.zip, right-click it, choose Extract All, then move the yt-mini-pip-v1.1 folder somewhere it can stay, like Documents. Open chrome://extensions, switch on Developer mode at the top right, click Load unpacked and choose the yt-mini-pip-v1.1 folder."
-      },
-      {
-        "q": "Why didn't my video pop out?",
-        "a": "yt-mini-PIP only pops out a video that is playing. A paused video stays where it is."
-      },
-      {
-        "q": "Where are yt-mini-PIP's settings?",
-        "a": "There are none, and no buttons either: once it's added, it just works."
-      },
-      {
-        "q": "Can I use yt-mini-PIP together with ytModify?",
-        "a": "Use one or the other, not both. ytModify already includes the same pop-out."
-      },
-      {
-        "q": "How do I update or remove yt-mini-PIP?",
-        "a": "To update, download it again, unzip it into the same yt-mini-pip-v1.1 folder, then click the reload arrow on yt-mini-PIP in chrome://extensions. To remove it, click Remove on yt-mini-PIP there, then delete the yt-mini-pip-v1.1 folder."
       }
     ],
     "ytmodify": [

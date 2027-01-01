@@ -96,19 +96,6 @@ TOOLS = {
         "description": "A minimal new tab page for Chrome with a clock, bookmarks, notes and a quote. Free, private extension by Mogdho Paul: nothing leaves your computer.",
         "short": "A calm new tab page for Chrome: clock, bookmarks, notes.",
     },
-    "yt-mini-pip": {
-        "kind": "chrome",
-        "name": "yt-mini-PIP",
-        "repo": "https://github.com/mogdho/yt-mini-PIP",
-        # The release file name carries its version; rename it here when a new version comes out.
-        "file": "yt-mini-pip-v1.1.zip",
-        "discontinued": True,  # keeps its page, but other pages don't point to it
-        "lead": "Your YouTube video keeps playing in a small floating window when you switch tabs, "
-                "and slides back when you return.",
-        "title": "Auto Picture-in-Picture for YouTube – yt-mini-PIP | Mogdho Paul",
-        "description": "Pop a YouTube video into picture-in-picture automatically when you switch tabs or apps, and back when you return. Free Chrome extension by Mogdho Paul.",
-        "short": "Pops YouTube into a floating window when you switch tabs.",
-    },
     "ytmodify": {
         "kind": "chrome",
         "name": "ytModify",

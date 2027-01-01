@@ -90,15 +90,6 @@
     "featured": false
   },
   {
-    "name": "yt-mini-PIP (discontinued)",
-    "url": "https://github.com/mogdho/yt-mini-PIP",
-    "description": "Keeps a YouTube video playing in a small floating window when you switch tabs, and puts it back when you return.",
-    "home_blurb": "",
-    "language": "JavaScript",
-    "group": "extensions",
-    "featured": false
-  },
-  {
     "name": "video-showcase-paul",
     "url": "https://github.com/mogdho/video-showcase-paul",
     "description": "The code behind my [video editing showcase](https://video-showcase.mogdhopaul.com/), a single-page portfolio for my edits.",

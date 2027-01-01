@@ -17,7 +17,7 @@ CONTACT = [f"mailto:{_SITE['contact']['email']}", _SITE["contact"]["whatsapp"]]
 BANNED = ("Mugdho", "Mogdha", "AI-Assisted")
 URLS = {"home": "/", "about": "/about/", "projects": "/projects/", "services": "/services/", "photos": "/photos/",
         "quickocr": "/quickocr/", "deskwidget": "/deskwidget/", "alwaysnumlock": "/alwaysnumlock/", "capslock-copypaste": "/capslock-copypaste/",
-        "copilot2gemini": "/copilot2gemini/", "nn-tab": "/nn-tab/", "yt-mini-pip": "/yt-mini-pip/",
+        "copilot2gemini": "/copilot2gemini/", "nn-tab": "/nn-tab/",
         "ytmodify": "/ytmodify/", "how-many-time": "/how-many-time/",
         "converter": "/currency-converter/", "blog": "/blog/"}
 _POSTS = json.loads((ROOT / "content" / "posts.json").read_text(encoding="utf-8"))
@@ -375,10 +375,6 @@ class NNTabPage(ToolPageRules, unittest.TestCase):
         self.assertIn("only-dark", self.p.html)
 
 
-class YtMiniPipPage(ToolPageRules, unittest.TestCase):
-    page_key = "yt-mini-pip"
-
-
 class YtModifyPage(ToolPageRules, unittest.TestCase):
     page_key = "ytmodify"
 
@@ -614,6 +610,13 @@ class UninstallFromTheTray(unittest.TestCase):
             remove = next(i["a"] for i in _FAQ["tools"][slug] if i["q"].startswith("How do I remove"))
             self.assertIn(item, remove, slug)
             self.assertTrue(any(item in fact for fact in AI_FACTS[slug]["facts"]), slug)
+
+
+class YtMiniPipIsGone(unittest.TestCase):
+    def test_no_page_or_list_mentions_it(self):
+        self.assertFalse((ROOT / "yt-mini-pip").exists())
+        for path in [*PAGES.values(), ROOT / "sitemap.xml", ROOT / "llms.txt", ROOT / "admin" / "core.js"]:
+            self.assertNotIn("yt-mini-pip", path.read_text(encoding="utf-8").lower(), str(path))
 
 
 class QuickNotesIsNowQuickOCR(unittest.TestCase):

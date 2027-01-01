@@ -33,6 +33,11 @@ class ContentSnapshot(unittest.TestCase):
             main = PAGES[key].read_text(encoding="utf-8").split("<main", 1)[1]
             self.assertIn('<a href="/projects/">projects page</a>', main, key)
 
+    def test_home_about_and_projects_text_link_to_services(self):
+        for key in ("home", "about", "projects"):
+            main = PAGES[key].read_text(encoding="utf-8").split("<main", 1)[1].split("</main>", 1)[0]
+            self.assertIn('href="/services/', main, key)
+
     def test_known_projects_listed(self):
         p = parse(PAGES["projects"])
         for name in ("Copilot2Gemini", "NN-tab", "leaflet", "video-showcase-paul"):

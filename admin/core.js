@@ -10,7 +10,7 @@ export const SKILL_GROUPS = ['stack', 'tools'];
 export const TOPICS = { windows: 'Windows', chrome: 'Chrome', money: 'Money', other: 'Life' };
 export const POST_TOOLS = [
   ['', 'None'], ['quickocr', 'QuickOCR'], ['deskwidget', 'Desk Widgets'], ['alwaysnumlock', 'AlwaysNumLock'], ['capslock-copypaste', 'Capslock-CopyPaste'],
-  ['copilot2gemini', 'Copilot2Gemini'], ['nn-tab', 'NN-tab'], ['yt-mini-pip', 'yt-mini-PIP'], ['ytmodify', 'ytModify'],
+  ['copilot2gemini', 'Copilot2Gemini'], ['nn-tab', 'NN-tab'], ['ytmodify', 'ytModify'],
   ['how-many-time', 'How Many Times'], ['currency-converter', 'Currency converter'],
 ];
 export const SUMMARY_MAX = 140;
