@@ -11,6 +11,8 @@ on:
       - "mogdhopaul.jpeg"
       - "style.css"
       - "script.js"
+      - "sky.js"
+      - "portraits/**"
       - "templates/**"
       - "scripts/**"
       - "admin/**"

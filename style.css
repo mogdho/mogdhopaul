@@ -313,55 +313,6 @@ a {
   font-size: clamp(2.5rem, 1.4rem + 5vw, 4.5rem);
 }
 
-/* passport photo inset */
-.passport-photo {
-  width: clamp(7.5rem, 22vw, 11rem);
-  margin: 0;
-  padding: 0.35rem;
-  background: var(--print);
-  box-shadow: var(--shadow);
-  transform: rotate(-1.5deg);
-}
-
-.passport-photo img {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: center 20%;
-}
-
-/* home cover: photo sits beside the name on phones, beside the whole block on wider screens */
-.cover__body--home {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "name photo"
-    "lead lead";
-  column-gap: var(--s4);
-  row-gap: 0;
-  align-items: end;
-}
-
-.cover__text {
-  display: contents;
-}
-
-.cover__body--home .cover__name { grid-area: name; }
-.cover__body--home .cover__lead { grid-area: lead; }
-.cover__body--home .passport-photo { grid-area: photo; width: clamp(5.5rem, 24vw, 11rem); }
-
-@media (min-width: 48rem) {
-  .cover__body--home {
-    grid-template-areas:
-      "name photo"
-      "lead photo";
-    column-gap: var(--s6);
-  }
-
-  .passport-photo {
-    margin-bottom: var(--s2);
-  }
-}
-
 /* ---------- Morse line ---------- */
 .morse {
   margin: var(--s7) 0 0;
@@ -2884,3 +2835,49 @@ html.js .theme-toggle {
 :root[data-theme="dark"] .only-dark {
   display: block;
 }
+
+/* live sky (sky.js): the plain blue only shows where WebGL is missing */
+.cover { position: relative; z-index: 2; isolation: isolate; min-height: 29rem; background: #0061b5; }
+:root[data-theme="dark"] .cover { background: #0c2f55; }
+.cover__sky { position: absolute; inset: 0; width: 100%; height: calc(100% + 1px); z-index: -2; opacity: 0; transition: opacity 0.25s ease-out; }
+.cover__sky.is-on { opacity: 1; }
+
+/* one cover height on every page */
+@media (min-width: 48rem) { .cover { min-height: max(33rem, 55vh); min-height: max(33rem, 55svh); } }
+@media (max-width: 47.99rem) {
+  .site-header { padding-block: var(--s4) var(--s3); row-gap: var(--s2); }
+  .site-nav__theme { top: calc(var(--s4) - 0.35rem); }
+  .site-nav > ul { flex-wrap: nowrap; justify-content: space-between; gap: 0; }
+  .site-nav > ul > li > a, .site-nav summary { font-size: clamp(0.8rem, 3.7vw, 0.95rem); }
+  .site-nav .site-nav__menu { left: auto; right: 0; }
+  .cover--short .cover__body { padding-block: var(--s4); }
+  .cover--short .cover__name { font-size: clamp(2rem, 1.2rem + 4.6vw, 3rem); }
+  .cover--short .cover__lead { margin-top: var(--s4); font-size: 1.05rem; max-width: 38ch; }
+  .cover__kicker { margin-bottom: var(--s2); font-size: 0.78rem; }
+  .cover .download { margin-top: var(--s4); gap: var(--s2) var(--s4); }
+  .cover .download__note { font-size: 0.78rem; }
+}
+
+/* the portrait stands between the sky and the text */
+.cover__portrait { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.cover__portrait img { position: absolute; bottom: 0; right: max(2rem, (100% - 72rem) / 2); width: auto; height: 86%; max-width: none; }
+.cover__body--portrait { display: block; }
+@media (max-width: 59.99rem) { .cover__body--portrait .cover__name { max-width: 5.5em; } } /* two lines, so the name stays beside the face */
+@media (max-width: 47.99rem) {
+  .cover__portrait img { height: min(83vw, 23rem); right: max(-7vw, -1.75rem); }
+  .cover__body--home .cover__name { font-size: clamp(2.6rem, 13vw, 4.6rem); }
+  .cover__body--portrait .cover__lead { max-width: min(56vw, 18rem); margin-top: var(--s4); font-size: 1.05rem; }
+}
+/* Services has a button and tags too: smaller and in one column, so the raised hand and the shirt stay clear */
+@media (max-width: 47.99rem) {
+  .cover__body--services .cover__portrait img { right: max(-17vw, -4.5rem); }
+  .cover--short .cover__body--services { padding-block: 0.8rem 0.3rem; }
+  .cover__body--services .cover__lead { max-width: min(53vw, 17rem); margin-top: var(--s3); font-size: 1rem; }
+  .cover__body--services .cover__actions { margin-top: var(--s3); }
+  .cover__body--services .button { padding: 0.55rem 0.8rem; font-size: 0.9rem; }
+  .cover__body--services .badges { flex-direction: column; align-items: flex-start; gap: 0.3rem; margin-top: var(--s3); }
+  .cover__body--services .badges li { padding-block: 0.1rem; font-size: 0.75rem; }
+}
+@media (min-width: 48rem) and (max-width: 59.99rem) { .cover--short .cover__body--services { padding-bottom: 0.9rem; } .cover__body--services .cover__lead { max-width: 25ch; } .cover__body--services .badges { max-width: 24rem; } }
+@media (min-width: 60rem) and (max-width: 79.99rem) { .cover__body--portrait .cover__name { max-width: 8em; } } /* a long title takes two lines before it reaches the face */
+@media (max-width: 47.99rem) { .cover__portrait--wide img { right: max(-12vw, -3.25rem); } } /* a wider picture: this puts the face where it is on the other pages */

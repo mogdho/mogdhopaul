@@ -33,6 +33,9 @@ NAV = [("/", "Home"), ("/about/", "About"), ("/photos/", "Photos"), ("/projects/
 MORE = [("/blog/", "Blog"), ("/currency-converter/", "Currency converter")]  # the "More" dropdown at the end of the menu
 STRIP_COUNT = 3  # newest photos on the home page; all of them are on the Photos page
 PORTRAIT_FILES = ("mogdhopaul.webp", "mogdhopaul.jpeg")  # replaced by the admin's Profile photo
+# The portrait in the blue cover of a page: file in /portraits/ (also in half size as <name>-400.webp), width, height
+COVER_PORTRAITS = {"home": ("home", 808, 1024), "about": ("about", 808, 1024), "projects": ("projects", 808, 1024),
+                   "services": ("services", 870, 1024), "blog": ("blog", 598, 700), "photos": ("blog", 598, 700)}
 AUTHOR = {"@type": "Person", "name": "Mogdho Paul", "url": f"{SITE}/"}  # for structured data
 FREE = {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
 e = html.escape
@@ -180,6 +183,20 @@ def _version(*names):
             h.update((ROOT / name).read_bytes())
             found = True
     return f"?v={h.hexdigest()[:10]}" if found else ""
+
+
+def _cover_portrait(page):
+    """The portrait that stands between the live sky and the text, or nothing."""
+    if page not in COVER_PORTRAITS:
+        return ""
+    name, width, height = COVER_PORTRAITS[page]
+    large, small = (f"/portraits/{f}{_version(f'portraits/{f}')}" for f in (f"{name}.webp", f"{name}-400.webp"))
+    wide = " cover__portrait--wide" if name == "blog" else ""
+    return (f'  <div class="cover__portrait{wide}">\n'
+            f'    <img src="{large}" srcset="{small} {width // 2}w, {large} {width}w" '
+            'sizes="(min-width: 48rem) 22rem, 16rem" alt="Portrait of Mogdho Paul" '
+            f'width="{width}" height="{height}" fetchpriority="high">\n'
+            '  </div>\n')
 
 
 def _portrait_version():
@@ -344,18 +361,12 @@ def _cover(page, site, v="", posts=None):
             '</div>', 6)
     if page == "home":
         return _indent(
-            '<div class="cover__body cover__body--home">\n'
-            '  <div class="cover__text">\n'
+            '<div class="cover__body cover__body--portrait cover__body--home">\n'
+            f'{_cover_portrait(page)}'
+            '  <div>\n'
             '    <h1 class="cover__name">Mogdho Paul</h1>\n'
             f'    <p class="cover__lead">{e(site["identity"])}</p>\n'
             '  </div>\n'
-            '  <figure class="passport-photo">\n'
-            '    <picture>\n'
-            f'      <source srcset="/mogdhopaul.webp{v}" type="image/webp">\n'
-            f'      <img src="/mogdhopaul.jpeg{v}" alt="Portrait of Mogdho Paul" '
-            'width="480" height="600" fetchpriority="high">\n'
-            '    </picture>\n'
-            '  </figure>\n'
             '</div>', 6)
     heading, lead = {
         "about": ("About Mogdho Paul", inline(site["about"]["lead"])),
@@ -372,7 +383,8 @@ def _cover(page, site, v="", posts=None):
                    'More on <a href="https://www.instagram.com/mogdhopaul/">my Instagram</a>.'),
     }[page]
     return _indent(
-        '<div class="cover__body">\n'
+        f'<div class="cover__body{" cover__body--portrait" if page in COVER_PORTRAITS else ""}">\n'
+        f'{_cover_portrait(page)}'
         '  <div>\n'
         f'    <h1 class="cover__name">{heading}</h1>\n'
         f'    <p class="cover__lead">{lead}</p>\n'
@@ -755,7 +767,8 @@ def _services_page(services, site):
 def _services_cover(services):
     badges = "".join(f"<li>{e(b, quote=False)}</li>" for b in services["badges"])
     return _indent(
-        '<div class="cover__body">\n'
+        '<div class="cover__body cover__body--portrait cover__body--services">\n'
+        f'{_cover_portrait("services")}'
         '  <div>\n'
         '    <h1 class="cover__name">SEO services</h1>\n'
         '    <p class="cover__lead">Get found on Google, and inside the answers people get from ChatGPT, '
@@ -1143,7 +1156,7 @@ def build(root=None):
                                  for p in site["profiles"]), 8)
     v = _portrait_version()
     portrait = f"{SITE}/mogdhopaul.jpeg{v}"
-    css_v, js_v = _version("style.css"), _version("script.js")
+    css_v, js_v, sky_v = _version("style.css"), _version("script.js"), _version("sky.js")
     pages = {}
     for rel, page in {**PAGES, **post_pages(posts)}.items():
         title, description, og_type, jsonld = _meta(page, site, v, content["photos"], posts)
@@ -1160,7 +1173,7 @@ def build(root=None):
         pages[rel] = _template("base").substitute(
             title=e(title), description=e(description), canonical=f"{SITE}{path}", og_type=og_type,
             jsonld=jsonld, cover_class="" if page == "home" else " cover--short", nav=_indent(_nav(path), 12),
-            css_v=css_v, js_v=js_v, image=_og_image(rel, fallback), **_og_image_details(rel, title),
+            css_v=css_v, js_v=js_v, sky_v=sky_v, image=_og_image(rel, fallback), **_og_image_details(rel, title),
             cover=_services_cover(content["services"]) if page == "services" else _cover(page, site, v, posts),
             main=_main_block(page, content).rstrip("\n"), whatsapp=e(site["contact"]["whatsapp"]),
             email=e(site["contact"]["email"]), profiles=profiles, popup=_newsletter_popup(page),

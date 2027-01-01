@@ -724,5 +724,29 @@ class AdminPrivacy(unittest.TestCase):
         self.assertNotIn("/admin", (ROOT / "sitemap.xml").read_text(encoding="utf-8"))
 
 
+class LiveSky(unittest.TestCase):
+    PORTRAITS = {"home": "home", "about": "about", "projects": "projects", "services": "services",
+                 "blog": "blog", "photos": "blog"}
+
+    def test_sky_loads_and_starts_on_every_page(self):
+        for name, url in URLS.items():
+            page = (ROOT / url.strip("/") / "index.html").read_text(encoding="utf-8")
+            with self.subTest(page=name):
+                head, body = page.split("</head>")
+                self.assertRegex(head, r'<script src="/sky\.js\?v=[0-9a-f]{10}"></script>')
+                self.assertEqual(body.count("skyStart()</script>"), 1)
+                self.assertLess(body.index("skyStart()</script>"), body.index("<main"))
+
+    def test_portraits_are_only_on_their_own_pages_and_exist(self):
+        for name, url in URLS.items():
+            page = (ROOT / url.strip("/") / "index.html").read_text(encoding="utf-8")
+            files = re.findall(r"/portraits/([a-z0-9-]+\.webp)\?v=[0-9a-f]{10}", page)
+            own = self.PORTRAITS.get(name)
+            with self.subTest(page=name):
+                self.assertEqual(set(files), {f"{own}.webp", f"{own}-400.webp"} if own else set())
+                for f in files:
+                    self.assertTrue((ROOT / "portraits" / f).exists())
+
+
 if __name__ == "__main__":
     unittest.main()
