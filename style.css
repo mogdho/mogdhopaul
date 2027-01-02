@@ -2673,17 +2673,17 @@ html.js .theme-toggle {
   .cover__body--home .cover__name { font-size: clamp(2.6rem, 13vw, 4.6rem); }
   .cover__body--portrait .cover__lead { max-width: min(56vw, 18rem); margin-top: var(--s4); font-size: 1.05rem; }
 }
-/* Services has a button and tags too: smaller and in one column, so the raised hand and the shirt stay clear */
+/* Services has a button too: smaller, so the raised hand, the shirt and the clouds stay clear */
+.cover__body--services .cover__name span { display: block; white-space: nowrap; }
 @media (max-width: 47.99rem) {
   .cover__body--services .cover__portrait img { right: max(-17vw, -4.5rem); }
   .cover--short .cover__body--services { padding-block: 0.8rem 0.3rem; }
   .cover__body--services .cover__lead { max-width: min(53vw, 17rem); margin-top: var(--s3); font-size: 1rem; }
   .cover__body--services .cover__actions { margin-top: var(--s3); }
   .cover__body--services .button { padding: 0.55rem 0.8rem; font-size: 0.9rem; }
-  .cover__body--services .badges { flex-direction: column; align-items: flex-start; gap: 0.3rem; margin-top: var(--s3); }
-  .cover__body--services .badges li { padding-block: 0.1rem; font-size: 0.75rem; }
+  .cover--short .cover__body--services .cover__name { font-size: clamp(1.7rem, 8.6vw, 3rem); line-height: 1; }
 }
-@media (min-width: 48rem) and (max-width: 59.99rem) { .cover--short .cover__body--services { padding-bottom: 0.9rem; } .cover__body--services .cover__lead { max-width: 25ch; } .cover__body--services .badges { max-width: 24rem; } }
+@media (min-width: 48rem) and (max-width: 59.99rem) { .cover--short .cover__body--services { padding-bottom: 0.9rem; } .cover__body--services .cover__lead { max-width: 25ch; } }
 @media (min-width: 60rem) and (max-width: 79.99rem) { .cover__body--portrait .cover__name { max-width: 8em; } } /* a long title takes two lines before it reaches the face */
 @media (min-width: 60rem) { .cover__body--services .cover__name { max-width: 8em; } } /* the longest title: two lines on every desktop width */
 @media (max-width: 47.99rem) { .cover__portrait--wide img { right: max(-12vw, -3.25rem); } } /* a wider picture: this puts the face where it is on the other pages */

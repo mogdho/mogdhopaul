@@ -476,7 +476,10 @@ class ServicesPage(FaqRules, CommonPageRules, unittest.TestCase):
                 self.assertIn(f"<b>What you get:</b> {html.escape(s['result'], quote=False)}", tile.split("<details")[0])
 
     def test_intro_says_who_and_links_every_group(self):
-        self.assertIn(">SEO services by Mogdho Paul</h1>", self.p.html)
+        self.assertIn(">SEO services by <span>Mogdho Paul</span></h1>", self.p.html)
+        # the tags stand under the introduction, so the clouds in the header stay in sight
+        self.assertNotIn('class="badges"', self.p.html.split("<main")[0])
+        self.assertIn('class="badges"', self.p.html.split("<main")[1])
         intro = self.p.html[self.p.html.index('class="services-intro"'):self.p.html.index('class="shift"')]
         self.assertIn("Mogdho Paul", intro)
         for g in _SERVICES["groups"]:

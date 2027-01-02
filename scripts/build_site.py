@@ -904,6 +904,7 @@ def _services_page(services, site):
     return _template("services").substitute(
         intro_heading=e(services["intro"]["heading"], quote=False),
         intro_text=_indent(render_text(services["intro"]["text"]), 8), overview=_service_overview(services),
+        badges="".join(f"<li>{e(b, quote=False)}</li>" for b in services["badges"]),
         shift_heading=e(services["shift"]["heading"], quote=False), shift_text=inline(services["shift"]["text"]),
         groups=_service_groups(services),
         steps="\n".join(f'      <li><b>{e(s["title"], quote=False)}</b> {inline(s["text"])}</li>'
@@ -914,17 +915,15 @@ def _services_page(services, site):
         faq=faq_section(services["faq"]))
 
 
-def _services_cover(services):
-    badges = "".join(f"<li>{e(b, quote=False)}</li>" for b in services["badges"])
+def _services_cover():
     return _indent(
         '<div class="cover__body cover__body--portrait cover__body--services">\n'
         f'{_cover_portrait("services")}'
         '  <div>\n'
-        '    <h1 class="cover__name">SEO services by Mogdho Paul</h1>\n'
+        '    <h1 class="cover__name">SEO services by <span>Mogdho Paul</span></h1>\n'
         '    <p class="cover__lead">Get found on Google, and inside the answers people get from ChatGPT, '
         'Gemini and Copilot.</p>\n'
         '    <p class="cover__actions"><a class="button" href="#audit">Get a free SEO audit</a></p>\n'
-        f'    <ul class="badges">{badges}</ul>\n'
         '  </div>\n'
         '</div>', 6)
 
@@ -1330,7 +1329,7 @@ def build(root=None):
             title=e(title), description=e(description), canonical=f"{SITE}{path}", og_type=og_type,
             jsonld=jsonld, cover_class="" if page == "home" else " cover--short", nav=_indent(_nav(path), 12),
             css_v=css_v, js_v=js_v, sky_v=sky_v, cells_v=cells_v, image=_og_image(rel, fallback), **_og_image_details(rel, title),
-            cover=_services_cover(content["services"]) if page == "services" else _cover(page, site, v, posts),
+            cover=_services_cover() if page == "services" else _cover(page, site, v, posts),
             main=_main_block(page, content).rstrip("\n"), whatsapp=e(site["contact"]["whatsapp"]),
             email=e(site["contact"]["email"]), profiles=profiles, popup=_newsletter_popup(page),
         )
