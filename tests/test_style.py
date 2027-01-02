@@ -9,9 +9,13 @@ class StyleRules(unittest.TestCase):
         self.css = (ROOT / "style.css").read_text(encoding="utf-8")
         self.js = (ROOT / "script.js").read_text(encoding="utf-8")
 
-    def test_no_gradients_glass_or_gradient_text(self):
-        for bad in ("linear-gradient", "radial-gradient", "conic-gradient", "background-clip: text", "backdrop-filter"):
+    def test_no_gradients_and_glass_only_in_the_phone_bar(self):
+        for bad in ("linear-gradient", "radial-gradient", "conic-gradient", "background-clip: text"):
             self.assertNotIn(bad, self.css)
+        # one piece of frosted glass: the bar that stays at the top on phones
+        glass = [line for line in self.css.splitlines() if "backdrop-filter" in line]
+        self.assertEqual(len(glass), 1)
+        self.assertIn(".site-header.is-stuck", glass[0])
 
     def test_only_the_skill_logos_and_the_swipe_hint_move_without_end(self):
         # and only for readers who have not asked for less motion

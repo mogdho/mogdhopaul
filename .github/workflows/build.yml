@@ -10,6 +10,7 @@ on:
       - "skill-icons/**"
       - "project-logos/**"
       - "gigs/**"
+      - "youtube/**"
       - "social-icons/**"
       - "mogdhopaul.webp"
       - "mogdhopaul.jpeg"

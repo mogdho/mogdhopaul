@@ -64,7 +64,7 @@ their light-mode values in both themes, because the print itself stays light.
    on the cover.
 3. **Links and stamps use `--stamp`** (`#0070C9`), which is 5:1 on white paper.
 4. **Use the tokens.** No new hex colours in `style.css` outside the two token blocks at the top.
-5. No gradients, glass effects or gradient text on the site itself (the tests check this).
+5. No gradients or gradient text on the site itself, and frosted glass only on the bar that stays at the top on phones (the tests check this).
 
 Contrast of the main pairs:
 

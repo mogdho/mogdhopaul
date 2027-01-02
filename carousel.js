@@ -139,3 +139,36 @@
   row.addEventListener('scroll', ends, { passive: true });
   new ResizeObserver(ends).observe(row);
 })();
+
+/* Fiverr gigs and YouTubing on phones: the row scrolls and snaps by itself (style.css); this makes the cards
+   beside the front one small and soft, and brings one forward when it, or the arrow on it, is tapped. */
+document.querySelectorAll('.pair').forEach(function (box) {
+  var row = box.querySelector('.gigs'), cards = [].slice.call(row.children), n = cards.length, due = 0;
+  if (n < 2) return;
+  var phone = matchMedia('(max-width: 47.99rem)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  var arrows = [-1, 1].map(function (by) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'pair__arrow'; b.setAttribute('data-by', by);
+    b.setAttribute('aria-label', by < 0 ? 'Previous card' : 'Next card');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (by < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>';
+    b.addEventListener('click', function () { show(Math.round(at()) + by); });
+    box.appendChild(b);
+    return b;
+  });
+  function most() { return row.scrollWidth - row.clientWidth; }
+  function at() { return most() > 0 ? row.scrollLeft / most() * (n - 1) : 0; }  // which card is in front, in steps
+  function show(i) { row.scrollTo({ left: most() * Math.max(0, Math.min(n - 1, i)) / (n - 1), behavior: calm.matches ? 'auto' : 'smooth' }); }
+  function place() {
+    due = 0;
+    var p = at();
+    cards.forEach(function (c, i) { c.style.setProperty('--d', Math.min(1, Math.abs(p - i)).toFixed(3)); });
+    arrows[0].hidden = p < 0.5; arrows[1].hidden = p > n - 1.5;
+  }
+  row.addEventListener('scroll', function () { if (!due) due = requestAnimationFrame(place); }, { passive: true });
+  row.addEventListener('click', function (e) {
+    var i = cards.indexOf(e.target.closest('li'));
+    if (phone.matches && i >= 0 && Math.abs(at() - i) > 0.5) { e.preventDefault(); show(i); }
+  });
+  new ResizeObserver(place).observe(row);
+  place();
+});

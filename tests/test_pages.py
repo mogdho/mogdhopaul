@@ -203,6 +203,20 @@ class HomePage(CommonPageRules, unittest.TestCase):
         for link in re.findall(r'href="(https://www\.fiverr\.com/[^"]+)"', h):
             self.assertNotIn("?", link)  # no tracking parts
 
+    def test_gigs_and_audiobooks_are_carousels_on_phones(self):
+        self.assertEqual(self.p.html.count('<div class="pair"><ul class="gigs">'), 2)
+        self.assertEqual(self.p.html.count("</ul></div>\n    </section>"), 2)
+
+    def test_audiobooks_after_gigs(self):
+        h = self.p.html
+        self.assertLess(h.index('id="gigs-title"'), h.index('id="youtube-title"'))
+        box = h[h.index('id="youtube-title"'):]
+        box = box[:box.index("</section>")]
+        self.assertEqual(box.count('class="gig gig--video"'), 2)
+        self.assertEqual(box.count("AI voices"), 2)  # the voices are clones, so each card says so
+        for f in re.findall(r"/youtube/[\w-]+\.webp", box):
+            self.assertTrue((ROOT / f[1:]).exists(), f)
+
     def test_morse_name(self):
         self.assertIn(MORSE, self.p.text)
 

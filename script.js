@@ -52,6 +52,38 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
+// The menu's light pill slides to the link under the mouse and back to the page being read (wide screens).
+document.addEventListener('DOMContentLoaded', function () {
+  var bar = document.querySelector('.site-nav > ul');
+  if (!bar || !('ResizeObserver' in window)) return;
+  var wide = window.matchMedia('(min-width: 48rem)');
+  var links = Array.prototype.slice.call(bar.querySelectorAll(':scope > li > a, summary'));
+  var home = bar.querySelector(':scope > li > a[aria-current], .is-current summary');
+  function glide(to) {
+    links.forEach(function (a) { a.classList.toggle('is-lit', wide.matches && a === to); });
+    if (to) bar.style.setProperty('--glide-x', (to.getBoundingClientRect().left - bar.getBoundingClientRect().left - bar.clientLeft) + 'px');
+    bar.style.setProperty('--glide-w', (to ? to.offsetWidth : 0) + 'px');
+  }
+  function rest() { glide(home); }
+  links.forEach(function (a) {
+    a.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') glide(a); });
+    a.addEventListener('focus', function () { if (a.matches(':focus-visible')) glide(a); });
+    a.addEventListener('blur', rest);
+  });
+  bar.addEventListener('pointerleave', rest);
+  new ResizeObserver(function () { bar.classList.toggle('has-glide', wide.matches); rest(); }).observe(bar);
+  requestAnimationFrame(function () { requestAnimationFrame(function () { bar.classList.add('is-ready'); }); });
+});
+
+// On phones the top bar stays in place and turns into frosted glass once the page has moved (style.css).
+document.addEventListener('DOMContentLoaded', function () {
+  var head = document.querySelector('.site-header');
+  if (!head) return;
+  function stick() { head.classList.toggle('is-stuck', window.scrollY > 8); }
+  window.addEventListener('scroll', stick, { passive: true });
+  stick();
+});
+
 // The moving skill logos on the home page rest while they are off the screen.
 document.addEventListener('DOMContentLoaded', function () {
   var skills = document.querySelector('.skills');

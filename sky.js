@@ -185,6 +185,9 @@ void main(){
     new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
+  // on phones the menu is fixed to the top of the screen; its place in the sky is the one before any scrolling
+  function top(cover, r) { return getComputedStyle(cover.querySelector('.site-header')).position === 'fixed' ? 0 : r.top; }
+
   // the text under the menu as one block: left, right, bottom, and the bottom of the menu
   function block(cover, r) {
     var b = [r.width, 0, 0, 0];
@@ -192,7 +195,7 @@ void main(){
       var g = document.createRange(); g.selectNodeContents(e); g = g.getBoundingClientRect();
       if (g.width) { b[0] = Math.min(b[0], g.left - r.left); b[1] = Math.max(b[1], g.right - r.left); b[2] = Math.max(b[2], g.bottom - r.top); }
     });
-    var h = cover.querySelector('.site-header'); b[3] = h ? h.getBoundingClientRect().bottom - r.top : 80;
+    var h = cover.querySelector('.site-header'); b[3] = h ? h.getBoundingClientRect().bottom - top(cover, r) : 80;
     return b;
   }
 
@@ -201,7 +204,7 @@ void main(){
   function sun(cover, r) {
     var menu = 0, edge = cover.querySelector('.theme-toggle').getBoundingClientRect().right - r.left, room = r.width - edge;
     cover.querySelectorAll('.site-nav>ul>li>a,.site-nav summary').forEach(function (e) {
-      var g = document.createRange(); g.selectNodeContents(e); menu = Math.max(menu, g.getBoundingClientRect().bottom - r.top);
+      var g = document.createRange(); g.selectNodeContents(e); menu = Math.max(menu, g.getBoundingClientRect().bottom - top(cover, r));
     });
     function step(a, b, v) { var t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
     function mix(a, b, t) { return a + (b - a) * t; }
